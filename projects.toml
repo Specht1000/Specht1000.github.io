@@ -32,7 +32,7 @@ languages = "Portuguese (native), English (C1, TOEIC), French (B1, DELF)"
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
 # ---- Experiência: um bloco [[experience]] por item ----
-# Na página, experiência e formação entram numa linha do tempo só, ordenada por "start" (ano-mês).
+# Na página, experiência e formação entram numa linha do tempo só, ordenada por "start" (ano-mês), a mais nova em cima.
 # logo = arquivo em img/ sem .webp (pode apagar a linha)
 [[experience]]
 title = "Member and Researcher, Academic League of Artificial Intelligence (LIA)"
@@ -94,12 +94,14 @@ bullets = [
 [[education]]
 when = "2025 to 2027, Montpellier"
 school = "Polytech Montpellier, University of Montpellier"
+logo = "logo-polytech"
 start = "2025"
 degree = "Master's and double degree in Microelectronics and Automation."
 
 [[education]]
 when = "2020 to 2025, Porto Alegre"
 school = "PUCRS"
+logo = "logo-pucrs"
 start = "2020"
 degree = "B.Sc. in Computer Engineering."
 

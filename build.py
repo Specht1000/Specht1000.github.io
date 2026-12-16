@@ -38,17 +38,20 @@ def dialog(p):
 
 def entry(title, when, bullets, logo=None, start=None):
     lis = ''.join(f'<li>{e(b)}</li>' for b in bullets)
-    img = f'<img class="logo" src="img/{logo}.webp" alt="" width="48" height="48">' if logo else ''
-    return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{img}{e(title)}</h3><ul>{lis}</ul></div></div>'
+    return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{logo_img(logo)}{e(title)}</h3><ul>{lis}</ul></div></div>'
 
 
-def study(school, when, degree, start=None):
-    return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{e(school)}</h3><p>{e(degree)}</p></div></div>'
+def logo_img(logo):
+    return f'<img class="logo" src="img/{logo}.webp" alt="" width="48" height="48">' if logo else ''
+
+
+def study(school, when, degree, logo=None, start=None):
+    return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{logo_img(logo)}{e(school)}</h3><p>{e(degree)}</p></div></div>'
 
 
 def timeline():
-    """Work and studies together, oldest first."""
-    items = sorted(DATA['experience'] + DATA['education'], key=lambda x: x['start'])
+    """Work and studies together, newest first."""
+    items = sorted(DATA['experience'] + DATA['education'], key=lambda x: x['start'], reverse=True)
     return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
 
 
