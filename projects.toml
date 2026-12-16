@@ -32,8 +32,8 @@ languages = [
 [skills]
 "Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
 "Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt"]
-"Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus RTU/TCP", "MQTT"]
-"Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Cadence Virtuoso"]
+"Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus", "MQTT"]
+"Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
 # Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
@@ -44,10 +44,10 @@ languages = [
 "SPI" = "tech-spi"
 "I2C" = "tech-i2c"
 "CAN" = "tech-can"
-"Modbus RTU/TCP" = "tech-modbus.png"
+"Modbus" = "tech-modbus.png"
 "VHDL" = "tech-vhdl"
 "FPGA" = "tech-fpga"
-"Cadence Virtuoso" = "tech-cadence"
+"Virtuoso" = "tech-cadence"
 "C" = "tech-c"
 "C++" = "tech-cplusplus"
 "Python" = "tech-python"
