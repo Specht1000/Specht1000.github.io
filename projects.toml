@@ -84,13 +84,6 @@ bullets = [
   "User accounts, permissions and access requests across institutional platforms.",
 ]
 
-[[experience]]
-title = "Research final project, SM4 fault injection"
-when = "With STMicroelectronics"
-bullets = [
-  "Fault injection attacks against embedded SM4 implementations and evaluation of countermeasures.",
-]
-
 # ---- Formação ----
 [[education]]
 when = "2025 to 2027, Montpellier"
