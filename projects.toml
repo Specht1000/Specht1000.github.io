@@ -22,6 +22,30 @@ paragraphs = [
   "Away from work: video games and trophy hunting, animals, music, and building gadgets of my own.",
 ]
 languages = "Portuguese (native), English (C1, TOEIC), French (B1, DELF)"
+# logos embaixo do quadro: ["arquivo em img/ sem .svg", "nome"]
+logos = [
+  ["tech-c", "C"],
+  ["tech-cplusplus", "C++"],
+  ["tech-python", "Python"],
+  ["tech-csharp", "C#"],
+  ["tech-matlab", "MATLAB"],
+  ["tech-cuda", "CUDA"],
+  ["tech-stm32", "STM32"],
+  ["tech-esp32", "ESP32"],
+  ["tech-qt", "Qt"],
+  ["tech-mqtt", "MQTT"],
+  ["tech-vivado", "Vivado"],
+  ["tech-kicad", "KiCad"],
+  ["tech-linux", "Linux"],
+  ["tech-git", "Git"],
+  ["tech-github", "GitHub"],
+  ["tech-docker", "Docker"],
+]
+flags = [
+  ["flag-br", "Portuguese"],
+  ["flag-gb", "English"],
+  ["flag-fr", "French"],
+]
 
 # ---- Tecnologias: "grupo" = [itens] ----
 [skills]

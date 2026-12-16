@@ -55,6 +55,11 @@ def timeline():
     return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
 
 
+def icons(key, label):
+    lis = ''.join(f'<li><img src="img/{f}.svg" alt="" width="34" height="34"><span>{e(n)}</span></li>' for f, n in ABOUT[key])
+    return f'<ul class="logos {key}" aria-label="{e(label)}">{lis}</ul>'
+
+
 def trace():
     with open('assets/demo_record.txt') as f:
         v = [int(x) for x in f.read().split(',')]
@@ -96,7 +101,10 @@ page = f'''<!DOCTYPE html>
 <section id="about"><h2>About</h2>
 <div class="about"><div class="prose">
 {''.join(f'<p>{e(x)}</p>' + chr(10) for x in ABOUT['paragraphs'])}</div>
-<dl class="skills">{''.join(f'<div><dt>{e(k)}</dt><dd>{e(", ".join(v))}</dd></div>' for k, v in DATA['skills'].items())}<div><dt>Spoken languages</dt><dd>{e(ABOUT['languages'])}</dd></div></dl></div>
+<div><dl class="skills">{''.join(f'<div><dt>{e(k)}</dt><dd>{e(", ".join(v))}</dd></div>' for k, v in DATA['skills'].items())}<div><dt>Spoken languages</dt><dd>{e(ABOUT['languages'])}</dd></div></dl>
+{icons('logos', 'Technologies')}
+{icons('flags', 'Spoken languages')}
+</div></div>
 </section>
 
 <section id="path"><h2>Experience and education</h2>
