@@ -21,30 +21,11 @@ paragraphs = [
   "Next, I want to grow in embedded systems, artificial intelligence, digital hardware design and research. My interests also reach automotive, biomedical engineering and cryptography.",
   "Away from work: video games and trophy hunting, animals, music, and building gadgets of my own.",
 ]
-languages = "Portuguese (native), English (C1, TOEIC), French (B1, DELF)"
-# logos embaixo do quadro: ["arquivo em img/ sem .svg", "nome"]
-logos = [
-  ["tech-c", "C"],
-  ["tech-cplusplus", "C++"],
-  ["tech-python", "Python"],
-  ["tech-csharp", "C#"],
-  ["tech-matlab", "MATLAB"],
-  ["tech-cuda", "CUDA"],
-  ["tech-stm32", "STM32"],
-  ["tech-esp32", "ESP32"],
-  ["tech-qt", "Qt"],
-  ["tech-mqtt", "MQTT"],
-  ["tech-vivado", "Vivado"],
-  ["tech-kicad", "KiCad"],
-  ["tech-linux", "Linux"],
-  ["tech-git", "Git"],
-  ["tech-github", "GitHub"],
-  ["tech-docker", "Docker"],
-]
-flags = [
-  ["flag-br", "Portuguese"],
-  ["flag-gb", "English"],
-  ["flag-fr", "French"],
+# [bandeira em img/ sem .svg, idioma, nível]
+languages = [
+  ["flag-br", "Portuguese", "native"],
+  ["flag-gb", "English", "C1, TOEIC"],
+  ["flag-fr", "French", "B1, DELF"],
 ]
 
 # ---- Tecnologias: "grupo" = [itens] ----
@@ -54,6 +35,25 @@ flags = [
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus RTU/TCP", "MQTT"]
 "Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Cadence Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
+
+# Ícone de cada tecnologia: arquivo em img/ sem .svg. Sem ícone aqui, aparece só o nome.
+[icons]
+"C" = "tech-c"
+"C++" = "tech-cplusplus"
+"Python" = "tech-python"
+"C#" = "tech-csharp"
+"MATLAB" = "tech-matlab"
+"CUDA" = "tech-cuda"
+"STM32" = "tech-stm32"
+"ESP32" = "tech-esp32"
+"Qt" = "tech-qt"
+"MQTT" = "tech-mqtt"
+"Vivado" = "tech-vivado"
+"KiCad" = "tech-kicad"
+"Linux" = "tech-linux"
+"Git" = "tech-git"
+"GitHub" = "tech-github"
+"Docker" = "tech-docker"
 
 # ---- Experiência: um bloco [[experience]] por item ----
 # Na página, experiência e formação entram numa linha do tempo só, ordenada por "start" (ano-mês), a mais nova em cima.

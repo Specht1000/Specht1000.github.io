@@ -55,9 +55,17 @@ def timeline():
     return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
 
 
-def icons(key, label):
-    lis = ''.join(f'<li><img src="img/{f}.svg" alt="" width="34" height="34"><span>{e(n)}</span></li>' for f, n in ABOUT[key])
-    return f'<ul class="logos {key}" aria-label="{e(label)}">{lis}</ul>'
+def chip(name, icon, note=''):
+    if not icon:
+        return f'<li class="text">{e(name)}</li>'
+    extra = f'<small>{e(note)}</small>' if note else ''
+    return f'<li><img src="img/{icon}.svg" alt="" width="52" height="52"><span>{e(name)}</span>{extra}</li>'
+
+
+def skills():
+    groups = [(group, [chip(n, DATA['icons'].get(n)) for n in names]) for group, names in DATA['skills'].items()]
+    groups.append(('Spoken languages', [chip(name, flag, level) for flag, name, level in ABOUT['languages']]))
+    return '<dl class="skills">' + ''.join(f'<div><dt>{e(g)}</dt><dd><ul>{"".join(c)}</ul></dd></div>' for g, c in groups) + '</dl>'
 
 
 def trace():
@@ -101,10 +109,7 @@ page = f'''<!DOCTYPE html>
 <section id="about"><h2>About</h2>
 <div class="about"><div class="prose">
 {''.join(f'<p>{e(x)}</p>' + chr(10) for x in ABOUT['paragraphs'])}</div>
-<div><dl class="skills">{''.join(f'<div><dt>{e(k)}</dt><dd>{e(", ".join(v))}</dd></div>' for k, v in DATA['skills'].items())}<div><dt>Spoken languages</dt><dd>{e(ABOUT['languages'])}</dd></div></dl>
-{icons('logos', 'Technologies')}
-{icons('flags', 'Spoken languages')}
-</div></div>
+{skills()}</div>
 </section>
 
 <section id="path"><h2>Experience and education</h2>

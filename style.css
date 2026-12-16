@@ -67,10 +67,11 @@ dt{font-weight:750;color:var(--cyan)}
 .row::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--cyan)}
 .row:last-child{padding-bottom:0}
 .when{color:var(--amber);font-size:.95rem;font-weight:550}
-.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;list-style:none;margin-top:16px}
-.logos li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.8rem;color:var(--mute)}
-.logos img{width:56px;height:56px;padding:10px;background:#fff;border-radius:10px;object-fit:contain}
-.logos.flags img{padding:8px}
+.skills ul{display:flex;flex-wrap:wrap;gap:12px 10px;list-style:none;margin-top:10px}
+.skills li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;font-size:.8rem}
+.skills li img{width:52px;height:52px;padding:9px;background:#fff;border-radius:10px;object-fit:contain}
+.skills li small{color:var(--mute)}
+.skills li.text{justify-content:center;height:52px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600}
 h3 .logo{width:48px;height:48px;flex:none;border-radius:6px}
 .row h3:has(.logo){display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .row ul{padding-left:18px;max-width:42em;color:#c3cfea}
