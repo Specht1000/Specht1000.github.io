@@ -1,4 +1,4 @@
-"""Generates index.html. Card texts live in projects.toml, the rest of the page here. Run: python build.py"""
+"""Generates index.html. Page texts live in projects.toml, the layout here. Run: python build.py"""
 import os, tomllib
 from html import escape as e
 
@@ -8,30 +8,7 @@ LINKEDIN = 'https://www.linkedin.com/in/guilherme-martins-specht-01277a233/'
 with open('projects.toml', 'rb') as f:
     DATA = tomllib.load(f)
 
-SKILLS = {
- 'Programming': ['C','C++','Python','C#','MATLAB','CUDA','VHDL'],
- 'Embedded systems': ['STM32','ESP32','FreeRTOS','TouchGFX','Qt'],
- 'Protocols': ['UART','SPI','I2C','CAN','Modbus RTU/TCP','MQTT'],
- 'Hardware & digital design': ['FPGA','Vivado','KiCad','Cadence Virtuoso'],
- 'Tools': ['Linux','Git','GitHub','Docker'],
-}
-
-EXPERIENCE = [
- ('Firmware Engineer Intern, Rivinnov', 'Jun to Aug 2026, Montpellier, France', [
-  'Embedded C/C++ firmware for biomedical and robotics applications.',
-  'STM32 control firmware for the SOCRYO biomedical system: sensors, actuators, pumps, valves and power monitoring.',
-  'TouchGFX screens for configuration, monitoring, alarms and treatment control.',
-  'Hardware bring-up, debugging, testing and prototype integration.']),
- ('Firmware Engineer Intern, iGoal Tecnologia', 'Sep 2024 to Apr 2025, Porto Alegre, Brazil', [
-  'Production C/C++ firmware for ESP32 industrial IoT gateways with FreeRTOS.',
-  'Modbus RTU/TCP communication with industrial sensors and controllers.',
-  'MQTT telemetry, remote monitoring, configuration and command handling.',
-  'Reusable Modbus acquisition modules and hardware validation.']),
- ('Researcher, Academic League of Artificial Intelligence (LIA)', 'Nov 2026 to present, Araranguá, Brazil', [
-  'Research and collaborative activities in artificial intelligence and machine learning.']),
- ('Research final project, SM4 fault injection', 'With STMicroelectronics', [
-  'Fault injection attacks against embedded SM4 implementations and evaluation of countermeasures.']),
-]
+ABOUT = DATA['about']
 
 
 def projects():
@@ -86,9 +63,9 @@ page = f'''<!DOCTYPE html>
 <header class="top">
 <nav class="wrap" aria-label="Main"><a href="#work">Projects</a><a href="#about">About</a><a href="#path">Experience</a><a href="#contact">Contact</a></nav>
 <div class="wrap hero">
-<div class="who"><img src="img/me.webp" alt="Photo of Guilherme" width="400" height="400"><p>Embedded Software &amp; Firmware Engineer<br><span>Montpellier, France</span></p></div>
+<div class="who"><img src="img/me.webp" alt="Photo of Guilherme" width="400" height="400"><p>{e(ABOUT['role'])}<br><span>{e(ABOUT['location'])}</span></p></div>
 <h1>Guilherme Martins Specht</h1>
-<p class="lede">I write firmware and design the hardware around it: STM32, ESP32, FreeRTOS and embedded AI. Looking for a 4 to 6 month final-year internship from March 2027.</p>
+<p class="lede">{e(ABOUT['intro'])}</p>
 <p class="actions"><a class="btn solid" href="#work">See projects</a><a class="btn" href="mailto:gmspecht27@gmail.com">Email me</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
 <figure class="scope">
@@ -103,20 +80,14 @@ page = f'''<!DOCTYPE html>
 
 <section id="about"><h2>About</h2>
 <div class="about"><div class="prose">
-<p>I am in my final year of Microelectronics and Automation at Polytech Montpellier, on a double degree with Computer Engineering at PUCRS in Brazil. Most of my work is C and C++ on STM32 and ESP32: FreeRTOS, industrial communication, bringing up boards and finding why they do not work.</p>
-<p>Next, I want to grow in embedded systems, artificial intelligence, digital hardware design and research. My interests also reach automotive, biomedical engineering and cryptography.</p>
-<!-- Hobbies inferred from the projects: confirm or edit. -->
-<p>Away from work: video games and trophy hunting, dogs, Star Wars, and building gadgets of my own.</p>
-</div>
-<dl class="skills">{''.join(f'<div><dt>{e(k)}</dt><dd>{e(", ".join(v))}</dd></div>' for k, v in SKILLS.items())}<div><dt>Spoken languages</dt><dd>Portuguese (native), English (C1, TOEIC), French (B1, DELF)</dd></div></dl></div>
+{''.join(f'<p>{e(x)}</p>' + chr(10) for x in ABOUT['paragraphs'])}</div>
+<dl class="skills">{''.join(f'<div><dt>{e(k)}</dt><dd>{e(", ".join(v))}</dd></div>' for k, v in DATA['skills'].items())}<div><dt>Spoken languages</dt><dd>{e(ABOUT['languages'])}</dd></div></dl></div>
 </section>
 
 <section id="path"><h2>Experience and education</h2>
 <div class="timeline">
-{''.join(entry(*x) for x in EXPERIENCE)}
-<div class="row"><p class="when">2025 to 2027, Montpellier</p><div><h3>Polytech Montpellier, University of Montpellier</h3><p>Master's and double degree in Microelectronics and Automation.</p></div></div>
-<div class="row"><p class="when">2020 to 2025, Porto Alegre</p><div><h3>PUCRS</h3><p>B.Sc. in Computer Engineering.</p></div></div>
-</div>
+{''.join(entry(x['title'], x['when'], x['bullets']) for x in DATA['experience'])}
+{''.join(f'<div class="row"><p class="when">{e(x["when"])}</p><div><h3>{e(x["school"])}</h3><p>{e(x["degree"])}</p></div></div>' + chr(10) for x in DATA['education'])}</div>
 </section>
 
 <section id="contact"><h2>Contact</h2>
