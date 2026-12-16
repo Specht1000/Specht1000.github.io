@@ -31,13 +31,14 @@ languages = [
 # ---- Tecnologias: "grupo" = [itens] ----
 [skills]
 "Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
-"Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt"]
+"Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt", "Raspberry Pi"]
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus", "MQTT"]
 "Hardware & digital design" = ["VHDL", "FPGA", "RISC-V", "Vivado", "KiCad", "Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
 # Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
 [icons]
+"Raspberry Pi" = "tech-raspberrypi"
 "RISC-V" = "tech-riscv"
 "FreeRTOS" = "tech-freertos"
 "TouchGFX" = "tech-touchgfx.png"
@@ -131,7 +132,7 @@ when = "2025 to 2027, Montpellier"
 school = "Polytech Montpellier, University of Montpellier"
 logo = "logo-polytech"
 start = "2025"
-degree = "Master's and double degree in Microelectronics and Automation."
+degree = "Master's and Double degree in Microelectronics and Automation (MEA)."
 
 [[education]]
 when = "2020 to 2025, Porto Alegre"
