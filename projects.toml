@@ -31,7 +31,7 @@ languages = [
 # ---- Tecnologias: "grupo" = [itens] ----
 [skills]
 "Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
-"Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt", "Raspberry Pi"]
+"Embedded systems" = ["STM32", "ESP32", "Raspberry Pi", "FreeRTOS", "TouchGFX", "Qt"]
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus", "MQTT"]
 "Hardware & digital design" = ["VHDL", "FPGA", "RISC-V", "Vivado", "KiCad", "Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
