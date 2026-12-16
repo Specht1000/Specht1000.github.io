@@ -42,6 +42,7 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .tile:nth-child(3n){--accent:var(--pink)}
 .tile.half{grid-column:span 3}
 .tile.lead{grid-column:1/-1}
+@media (min-width:861px){.tile:nth-child(n+10){grid-column:span 3}} /* 13 tiles: last four in pairs */
 .tile:hover{border-color:var(--accent)}
 .tile button{all:unset;cursor:pointer;display:flex;flex-direction:column;width:100%}
 .tile button:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}

@@ -149,6 +149,24 @@ def palletizer():
     return ''.join(out)
 
 
+def icobs():
+    out = [rect(0, 0, W, H, NIGHT)]
+    for i in range(8):  # package pins
+        d = 250 + i * 40
+        out += [rect(d, 300, 16, 40, '#8fa0c2'), rect(d, 660, 16, 40, '#8fa0c2')]
+    out += [rect(220, 340, 360, 320, '#1c2748', 18, f'stroke="{CYAN}" stroke-width="6"'),
+            text(400, 490, 'RISC-V', 72, SILK, 800, 'middle'), text(400, 570, 'FPGA', 44, CYAN, 600, 'middle'),
+            rect(580, 492, 300, 16, GOLD), text(730, 460, 'AHB-Lite', 40, GOLD, 600, 'middle'),
+            rect(880, 250, 600, 460, INK, 20, 'stroke="#2c3a62" stroke-width="14"'),
+            rect(1150, 716, 60, 60, '#2c3a62'), rect(1060, 776, 240, 20, '#2c3a62', 8),
+            text(1180, 870, 'VGA 640 x 480', 40, '#8fa0c2', 500, 'middle')]
+    for r in range(10):  # raster being scanned
+        for c in range(14):
+            if r < 6 or (r == 6 and c < 8):
+                out.append(rect(908 + c * 39, 278 + r * 41, 33, 35, (CYAN, '#1c2748', PINK)[(r + c // 2) % 3], 4))
+    return ''.join(out)
+
+
 def memory():
     out = [rect(0, 0, W, H, NIGHT), text(120, 250, '1024-byte pool, First Fit', 56, SILK, 700)]
     x = 120
@@ -211,7 +229,7 @@ def ring():
 
 
 COVERS = dict(gc=game_companion, ecg2=ecg2, ecg1=ecg1, sm4=sm4, dogs=dogs, droid=speakdroid, pallet=palletizer,
-              memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring)
+              icobs=icobs, memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring)
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

@@ -42,6 +42,11 @@ PROJECTS = [
   ['C','STM32F072','FreeRTOS','UART / DMA','Factory I/O','Tracealyzer'],
   'Real-time control of a palletizing line simulated in Factory I/O: conveyors, pusher, lift, gate and clamp coordinated by FreeRTOS tasks on an STM32F072 with 16 kB of RAM. Tasks subscribe to sensor events through a queue and block on semaphores, and UART output uses DMA. Tuning task stacks and heap with Tracealyzer took RAM use from 96% to 84% with tracing on (57% with it off), and lowering the clock from 48 to 8 MHz cut current from 14.6 to 4.1 mA. Built with Andrew Santos Machado.',
   'Photos, traces and measurements from the project.'),
+ ('GameIcobs: Pac-Man on RISC-V', 'https://github.com/raffael-daltoe/GameIcobs',
+  [('icobs-hw','Hardware hierarchy: the VGA peripheral on the AHB-Lite bus'),('icobs-map','Original map'),('icobs-quarter','The quarter of the map kept in ROM'),('icobs-rom','Reading the ROM from four corners to rebuild the map'),('icobs-flow','Game loop'),('icobs-fpga','FPGA resource use: all 50 block RAMs')],
+  ['C','VHDL','RISC-V','FPGA','AHB-Lite','VGA','Basys3'],
+  'Pac-Man with four ghosts running on ICOBS, a RISC-V microcontroller on a Basys3 FPGA board (Artix-7). The game is written in C, and a VHDL peripheral on the AHB-Lite bus draws the sprites over VGA from position registers. Board buttons move the player, switches change the background colour and difficulty, and the score shows on the 7-segment display. To fit the block RAM, only a quarter of the map is stored and the ghosts share one sprite. Course project in digital circuit architecture at Polytech Montpellier. The code is in the GitHub repository of Raffael Daltoé.',
+  'Figures from the project report.'),
  ('Memory Manager', 'Gerenciamento-de-Memoria-PSB',
   [('mem-1','Memory layout table after three allocations')],
   ['C','Pointers','Linked lists','First / Best / Worst Fit'],
@@ -76,6 +81,7 @@ EXTRA = [('ecg2', 'Pocket ECG monitor with a neural network running on an STM32.
  ('dogs', 'Dogs that walk, sleep and chase the mouse on your desktop.'),
  ('droid', 'An offline voice assistant with a Battle Droid personality.'),
  ('pallet', 'FreeRTOS control of a palletizing line in Factory I/O.'),
+ ('icobs', 'Pac-Man in C and VHDL on a RISC-V FPGA system, shown over VGA.'),
  ('memory', 'A memory allocator comparing three fit strategies.'),
  ('crossword', 'A solver that fills crossword grids by backtracking.'),
  ('lst', 'A Least Slack Time real-time scheduler simulator.'),
@@ -146,7 +152,7 @@ def tile(p):
 def dialog(p):
     shots = ''.join(f'<figure><a href="img/{n}.webp" target="_blank"><img src="img/{n}.webp" alt="{e(a)}" loading="lazy"></a>'
                     f'<figcaption>{e(a)}</figcaption></figure>' for n, a in p['images'])
-    link = (f'<a class="btn" href="{GH}{p["repo"]}" target="_blank" rel="noopener">View the code on GitHub</a>' if p['repo']
+    link = (f'<a class="btn" href="{p["repo"] if "://" in p["repo"] else GH + p["repo"]}" target="_blank" rel="noopener">View the code on GitHub</a>' if p['repo']
             else '<p class="note">The repository is private.</p>')
     return (f'<dialog id="{p["key"]}" aria-labelledby="t-{p["key"]}"><form method="dialog"><button class="close">Close</button></form>'
             f'<h2 id="t-{p["key"]}">{e(p["title"])}</h2><p>{e(p["desc"])}</p><p class="stack">{e(", ".join(p["stack"]))}</p>'
