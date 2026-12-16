@@ -59,7 +59,8 @@ def chip(name, icon, note=''):
     if not icon:
         return f'<li class="text">{e(name)}</li>'
     extra = f'<small>{e(note)}</small>' if note else ''
-    return f'<li><img src="img/{icon}.svg" alt="" width="52" height="52"><span>{e(name)}</span>{extra}</li>'
+    src = icon if '.' in icon else icon + '.svg'
+    return f'<li><img src="img/{src}" alt="" width="52" height="52"><span>{e(name)}</span>{extra}</li>'
 
 
 def skills():

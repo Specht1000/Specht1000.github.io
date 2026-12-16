@@ -36,8 +36,18 @@ languages = [
 "Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Cadence Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
-# Ícone de cada tecnologia: arquivo em img/ sem .svg. Sem ícone aqui, aparece só o nome.
+# Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
 [icons]
+"FreeRTOS" = "tech-freertos"
+"TouchGFX" = "tech-touchgfx.png"
+"UART" = "tech-uart"
+"SPI" = "tech-spi"
+"I2C" = "tech-i2c"
+"CAN" = "tech-can"
+"Modbus RTU/TCP" = "tech-modbus.png"
+"VHDL" = "tech-vhdl"
+"FPGA" = "tech-fpga"
+"Cadence Virtuoso" = "tech-cadence"
 "C" = "tech-c"
 "C++" = "tech-cplusplus"
 "Python" = "tech-python"

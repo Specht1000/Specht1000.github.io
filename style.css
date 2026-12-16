@@ -70,6 +70,7 @@ dt{font-weight:750;color:var(--cyan)}
 .skills ul{display:flex;flex-wrap:wrap;gap:12px 10px;list-style:none;margin-top:10px}
 .skills li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;font-size:.8rem}
 .skills li img{width:52px;height:52px;padding:9px;background:#fff;border-radius:10px;object-fit:contain}
+.skills li img[src*=cadence]{padding:3px} /* wide wordmark */
 .skills li small{color:var(--mute)}
 .skills li.text{justify-content:center;height:52px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600}
 h3 .logo{width:48px;height:48px;flex:none;border-radius:6px}
