@@ -33,11 +33,12 @@ languages = [
 "Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
 "Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt"]
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus", "MQTT"]
-"Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Virtuoso"]
+"Hardware & digital design" = ["VHDL", "FPGA", "RISC-V", "Vivado", "KiCad", "Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
 # Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
 [icons]
+"RISC-V" = "tech-riscv"
 "FreeRTOS" = "tech-freertos"
 "TouchGFX" = "tech-touchgfx.png"
 "UART" = "tech-uart"
