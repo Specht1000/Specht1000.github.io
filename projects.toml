@@ -25,18 +25,20 @@ languages = "Portuguese (native), English (C1, TOEIC), French (B1, DELF)"
 
 # ---- Tecnologias: "grupo" = [itens] ----
 [skills]
-"Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA", "VHDL"]
+"Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
 "Embedded systems" = ["STM32", "ESP32", "FreeRTOS", "TouchGFX", "Qt"]
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus RTU/TCP", "MQTT"]
-"Hardware & digital design" = ["FPGA", "Vivado", "KiCad", "Cadence Virtuoso"]
+"Hardware & digital design" = ["VHDL", "FPGA", "Vivado", "KiCad", "Cadence Virtuoso"]
 "Tools" = ["Linux", "Git", "GitHub", "Docker"]
 
-# ---- Experiência: um bloco [[experience]] por item, na ordem da página ----
+# ---- Experiência: um bloco [[experience]] por item ----
+# Na página, experiência e formação entram numa linha do tempo só, ordenada por "start" (ano-mês).
 # logo = arquivo em img/ sem .webp (pode apagar a linha)
 [[experience]]
 title = "Member and Researcher, Academic League of Artificial Intelligence (LIA)"
 when = "Nov 2026 to present, Araranguá, Brazil (remote)"
 logo = "logo-lia"
+start = "2026-11"
 bullets = [
   "Research and collaborative activities in artificial intelligence and machine learning.",
 ]
@@ -45,6 +47,7 @@ bullets = [
 title = "Firmware Engineer Intern, Rivinnov"
 when = "Jun to Aug 2026, Montpellier, France"
 logo = "logo-rivinnov"
+start = "2026-06"
 bullets = [
   "Embedded C/C++ firmware for biomedical and robotics applications, with a modular architecture and real-time behaviour.",
   "Firmware and HMI features for SOCRYO, a biomedical thermal management system, with STM32 and TouchGFX.",
@@ -56,6 +59,7 @@ bullets = [
 title = "Firmware Engineer Intern, iGoal Tecnologia"
 when = "Sep 2024 to Apr 2025, Porto Alegre, Brazil"
 logo = "logo-igoal"
+start = "2024-09"
 bullets = [
   "Production firmware for iGate S, an industrial IoT gateway, on ESP32 with FreeRTOS.",
   "Modbus RTU/TCP stack with polling, register parsing and multi-device support, plus a generic reader for industrial modules and sensors such as the IM2020.",
@@ -68,6 +72,7 @@ bullets = [
 title = "Back-End Developer Intern, MaxiQuim"
 when = "May to Nov 2023, Porto Alegre, Brazil (hybrid)"
 logo = "logo-maxiquim"
+start = "2023-05"
 bullets = [
   "REST APIs in Python and Django for internal and customer-facing applications.",
   "Web database platform for customer and market information.",
@@ -79,6 +84,7 @@ bullets = [
 title = "IT Support Intern, Brigada Militar do Rio Grande do Sul"
 when = "Sep 2022 to May 2023, Porto Alegre, Brazil"
 logo = "logo-brigada"
+start = "2022-09"
 bullets = [
   "Technical support to military personnel and availability of critical internal systems.",
   "User accounts, permissions and access requests across institutional platforms.",
@@ -88,11 +94,13 @@ bullets = [
 [[education]]
 when = "2025 to 2027, Montpellier"
 school = "Polytech Montpellier, University of Montpellier"
+start = "2025"
 degree = "Master's and double degree in Microelectronics and Automation."
 
 [[education]]
 when = "2020 to 2025, Porto Alegre"
 school = "PUCRS"
+start = "2020"
 degree = "B.Sc. in Computer Engineering."
 
 

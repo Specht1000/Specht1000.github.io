@@ -36,10 +36,21 @@ def dialog(p):
             f'{link}' + (f'<div class="gallery">{shots}</div>' if shots else '') + f'<p class="note">{e(p["note"])}</p></dialog>')
 
 
-def entry(title, when, bullets, logo=None):
+def entry(title, when, bullets, logo=None, start=None):
     lis = ''.join(f'<li>{e(b)}</li>' for b in bullets)
     img = f'<img class="logo" src="img/{logo}.webp" alt="" width="48" height="48">' if logo else ''
     return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{img}{e(title)}</h3><ul>{lis}</ul></div></div>'
+
+
+def study(school, when, degree, start=None):
+    return f'<div class="row"><p class="when">{e(when)}</p><div><h3>{e(school)}</h3><p>{e(degree)}</p></div></div>'
+
+
+def timeline():
+    """Work and studies together, oldest first."""
+    items = sorted(DATA['experience'] + DATA['education'], key=lambda x: x['start'])
+    return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
+
 
 def trace():
     with open('assets/demo_record.txt') as f:
@@ -87,8 +98,8 @@ page = f'''<!DOCTYPE html>
 
 <section id="path"><h2>Experience and education</h2>
 <div class="timeline">
-{''.join(entry(**x) for x in DATA['experience'])}
-{''.join(f'<div class="row"><p class="when">{e(x["when"])}</p><div><h3>{e(x["school"])}</h3><p>{e(x["degree"])}</p></div></div>' + chr(10) for x in DATA['education'])}</div>
+{timeline()}
+</div>
 </section>
 
 <section id="contact"><h2>Contact</h2>
