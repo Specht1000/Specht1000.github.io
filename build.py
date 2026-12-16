@@ -1,105 +1,12 @@
-"""Generates index.html. Edit the text here, then run: python build.py"""
-import os
+"""Generates index.html. Card texts live in projects.toml, the rest of the page here. Run: python build.py"""
+import os, tomllib
 from html import escape as e
 
 GH = 'https://github.com/Specht1000/'
 LINKEDIN = 'https://www.linkedin.com/in/guilherme-martins-specht-01277a233/'
 
-# (title, repo or None if private, images, tags, description, image note)
-PROJECTS = [
- ('ECG Intelligent Arrhythmia Monitor V2', 'ECG-Intelligent-Arrhythmia-Monitor-V2',
-  [('ecg2-1','Device screen showing normal rhythm'),('ecg2-2','Device screen showing a ventricular run'),('ecg2-3','PCB render'),('ecg2-4','Confusion matrix on unseen patients')],
-  ['C','STM32F072','Embedded AI','Pan-Tompkins','KiCad','Python'],
-  'Pocket-size ECG monitor on an STM32: live trace, heart rate, on-device neural network for beat classification and alarms. On 22 MIT-BIH patients never used in training: 99.1% QRS detection sensitivity and 91.3% ventricular beat sensitivity (64.6% precision). Supraventricular detection is still weak (15%). Research prototype, not a medical device.',
-  'Screens rendered by the firmware UI code from MIT-BIH recordings. PCB rev B is a design render, not yet built.'),
- ('ECG Intelligent Arrhythmia Monitor V1', 'ECG-Intelligent-Arrhythmia-Monitor',
-  [('ecg1-board','Prototype: ESP32-S3, AD8232, ADS1115 and OLED'),('ecg1-bench','Live monitoring with CNN classification on the PC'),('ecg1-schematic','KiCad schematic'),('ecg1-terminal','Medical terminal running in demo mode'),('ecg1-1','Raw ECG signal acquired with AD8232 and ADS1115'),('ecg1-2','Example of a ventricular beat'),('ecg1-3','System architecture')],
-  ['C++','ESP32-S3','FreeRTOS','AD8232','ADS1115','KiCad','Python','TensorFlow'],
-  'First version: low-cost ECG acquisition with an ESP32-S3, an AD8232 front end, a 16-bit ADC and an OLED, with R-peak detection and BPM estimation, plus a Python monitor that classifies heartbeats with a 1D CNN trained on the MIT-BIH database.',
-  'Photos, schematic and figures from the prototype. Not a medical device.'),
- ('SM4 Fault Injection (final-year project)', 'PFE-SM4-Fault-Injection',
-  [('sm4-1','Terminal output recovering the SM4 master key')],
-  ['Python','C','SM4','Differential Fault Analysis','ChipWhisperer','STM32F303'],
-  'Final-year project at Polytech Montpellier in collaboration with STMicroelectronics. A software differential fault analysis recovers the SM4 master key from faulty ciphertexts, followed by physical fault-injection campaigns on an STM32F303 target.',
-  'Captured by running the software DFA simulator (not the hardware campaign).'),
- ('Game Companion', None,
-  [('gc-1','Trophy overview screen'),('gc-2','Statistics screen'),('gc-3','Platinum suggestions screen'),('gc-4','White theme')],
-  ['C++17','Qt 6.8 / QML','Raspberry Pi 5','Python','KiCad'],
-  'Handheld PlayStation, Xbox and Steam companion with an ultrawide touchscreen: trophy alerts, full trophy library, statistics, suggestions for the next platinum and Spotify control. Xbox and Steam support is not yet tested against real accounts.',
-  'Demo mode screenshots; all values are simulated.'),
- ('Desktop Animal', 'Desktop_Animal',
-  [('dog-1','Dog breeds available in the app'),('dog-2','Pet picker window')],
-  ['C#','Windows Forms','Avalonia / .NET 8','GitHub Actions'],
-  'Little dogs that live on your desktop (Windows, macOS, Linux): they walk, chase the mouse, sleep and stretch. Breed-dependent behaviour, custom colours and hats, six languages.',
-  'Images from the repository documentation.'),
- ('SpeakDroid', 'SpeakDroid',
-  [],
-  ['C','ESP32-S3-Korvo-2','ESP-IDF','ESP-SR','FreeRTOS','WS2812B'],
-  'Offline voice assistant themed as a Star Wars Battle Droid. After the wake word it recognises a fixed set of commands locally and answers with sound clips and an LED ring, with no cloud service.',
-  'Runs only on the ESP32-S3-Korvo-2 board, so there is no screenshot.'),
- ('Palletizer System', 'Palettiseur-System',
-  [('pal-setup','Factory I/O simulation driven by the STM32 board'),('pal-flow','Communication flow between tasks, queues and semaphores'),('pal-2','CPU usage per task (Tracealyzer)'),('pal-stack','Unused stack per task'),('pal-ram-before','RAM use before tuning: 96%'),('pal-ram-after','RAM use with tracing off: 57%'),('pal-1','Current at 48 MHz: 14.6 mA'),('pal-4ma','Current at 8 MHz: 4.1 mA')],
-  ['C','STM32F072','FreeRTOS','UART / DMA','Factory I/O','Tracealyzer'],
-  'Real-time control of a palletizing line simulated in Factory I/O: conveyors, pusher, lift, gate and clamp coordinated by FreeRTOS tasks on an STM32F072 with 16 kB of RAM. Tasks subscribe to sensor events through a queue and block on semaphores, and UART output uses DMA. Tuning task stacks and heap with Tracealyzer took RAM use from 96% to 84% with tracing on (57% with it off), and lowering the clock from 48 to 8 MHz cut current from 14.6 to 4.1 mA. Built with Andrew Santos Machado.',
-  'Photos, traces and measurements from the project.'),
- ('GameIcobs: Pac-Man on RISC-V', 'https://github.com/raffael-daltoe/GameIcobs',
-  [('icobs-hw','Hardware hierarchy: the VGA peripheral on the AHB-Lite bus'),('icobs-map','Original map'),('icobs-quarter','The quarter of the map kept in ROM'),('icobs-rom','Reading the ROM from four corners to rebuild the map'),('icobs-flow','Game loop'),('icobs-fpga','FPGA resource use: all 50 block RAMs')],
-  ['C','VHDL','RISC-V','FPGA','AHB-Lite','VGA','Basys3'],
-  'Pac-Man with four ghosts running on ICOBS, a RISC-V microcontroller on a Basys3 FPGA board (Artix-7). The game is written in C, and a VHDL peripheral on the AHB-Lite bus draws the sprites over VGA from position registers. Board buttons move the player, switches change the background colour and difficulty, and the score shows on the 7-segment display. To fit the block RAM, only a quarter of the map is stored and the ghosts share one sprite. Course project in digital circuit architecture at Polytech Montpellier. Built with Raffael Daltoé.',
-  'Figures from the project report.'),
- ('Memory Manager', 'Gerenciamento-de-Memoria-PSB',
-  [('mem-1','Memory layout table after three allocations')],
-  ['C','Pointers','Linked lists','First / Best / Worst Fit'],
-  'Memory-pool allocator comparing First Fit, Best Fit and Worst Fit, with block release, statistics and a textual memory map. Team of three (with Eduardo Camana and Isabella Cunha).',
-  'Captured by running the program.'),
- ('Crossword AI', 'Crossword-AI',
-  [('cw-1','Solver log with the filled grid')],
-  ['Python','Trie','Backtracking','Heuristics'],
-  'Fills crossword grids using a Trie for wildcard word search, placement heuristics and recursive backtracking to satisfy crossing constraints. Built with Bianca Zuchinali.',
-  'Captured by running the solver (grid 4); the word list is not included in the repository.'),
- ('Least Slack Time First Scheduler', 'Least-Slack-Time-first',
-  [('lst-1','Task set input and resulting schedule')],
-  ['C++','Real-time systems','Scheduling'],
-  'Simulator of the LST algorithm for periodic tasks, producing the CPU timeline and the number of preemptions and context switches.',
-  'Captured by running it; output matches the five reference results in the repository.'),
- ('Betting System', 'Sistema-de-Apostas',
-  [('bet-1','Web form to register a bet')],
-  ['Python','Flask','JavaScript','SQL Server'],
-  'Lottery-style web application: register bets, draw numbers, settle winners and split the prize. Built for the DELL IT Academy selection.',
-  'Captured by running the web app without the database.'),
- ('Token Ring Network', 'TF_Redes',
-  [('ring-1','Logs of two nodes exchanging a message with acknowledgement')],
-  ['Python','UDP sockets','Threads','CRC32'],
-  'Token ring over UDP with unicast and broadcast messages, CRC32 error checking, ACK/NAK replies and lost-token recovery.',
-  'Captured by running three nodes on one machine.'),
-]
-
-EXTRA = [('ecg2', 'Pocket ECG monitor with a neural network running on an STM32.'),
- ('ecg1', 'My first ECG prototype: ESP32-S3 acquisition and a CNN on the PC.'),
- ('sm4', 'Recovering an SM4 key through injected faults, with STMicroelectronics.'),
- ('gc', 'A touchscreen companion for trophies, music and time, on a Raspberry Pi 5.'),
- ('dogs', 'Dogs that walk, sleep and chase the mouse on your desktop.'),
- ('droid', 'An offline voice assistant with a Battle Droid personality.'),
- ('pallet', 'FreeRTOS control of a palletizing line in Factory I/O.'),
- ('icobs', 'Pac-Man in C and VHDL on a RISC-V FPGA system, shown over VGA.'),
- ('memory', 'A memory allocator comparing three fit strategies.'),
- ('crossword', 'A solver that fills crossword grids by backtracking.'),
- ('lst', 'A Least Slack Time real-time scheduler simulator.'),
- ('bets', 'A lottery web app built for the DELL IT Academy.'),
- ('ring', 'A token ring network over UDP.')]
-
-GC_DESC = ('A small device with an ultrawide 8.8 inch touchscreen that sits beside you while you play. It announces new '
-    'PlayStation trophies about a minute after PSN receives them, keeps the full trophy library and statistics, suggests '
-    'the next platinum and controls Spotify. A clock mode adds weather, calendar, alarms, timer and pixel art. Setup is '
-    'done on the device or from a phone by QR code, over HTTPS with a pairing code. Updates arrive over the air with rollback.')
-GC_NOTE = ('The app runs on a Raspberry Pi 5 with real PlayStation and Spotify accounts. Xbox and Steam support has not been tried '
-    'with real accounts yet. The ESP32-S3 controller firmware, three PCBs and the 3D printed case are designed but not yet '
-    'built or tested. The screens use demo data.')
-GC_SHOTS = [('gc-start', 'Choosing a platform'), ('gc-overview', 'Trophy totals'), ('gc-notice', 'A platinum arrives'),
-    ('gc-stats', 'Statistics'), ('gc-platinums', 'What to play next'), ('gc-social', 'Friends and store sales'),
-    ('gc-clock', 'Clock mode with weather'), ('gc-calendar', 'Calendar'), ('gc-alarm', 'Alarms'), ('gc-art', 'Pixel art gallery'),
-    ('gc-white', 'White theme'), ('gc-wifi', 'Wi-Fi setup on the device'), ('gc-setup', 'Setup page on a phone or PC'),
-    ('gc-core-board', 'Core board (KiCad render)'), ('gc-left-grip', 'Left grip board'), ('gc-right-grip', 'Right grip board')]
+with open('projects.toml', 'rb') as f:
+    DATA = tomllib.load(f)
 
 SKILLS = {
  'Programming': ['C','C++','Python','C#','MATLAB','CUDA','VHDL'],
@@ -127,21 +34,14 @@ EXPERIENCE = [
 ]
 
 
-FEATURED = ['gc', 'ecg2', 'sm4']
-
-
 def projects():
-    items = []
-    for (title, repo, images, stack, desc, note), (key, short) in zip(PROJECTS, EXTRA):
-        if key == 'gc':
-            images, desc, note = GC_SHOTS, GC_DESC, GC_NOTE
-            stack = ['C++17', 'Qt 6 / QML', 'Python', 'Raspberry Pi 5', 'ESP32-S3', 'KiCad', 'OpenSCAD']
-        items.append(dict(key=key, title=title, repo=repo, images=images, stack=stack, desc=desc, note=note, short=short))
-    return sorted(items, key=lambda p: FEATURED.index(p['key']) if p['key'] in FEATURED else len(FEATURED))
+    items = [dict({'repo': None}, **p) for p in DATA['project']]
+    first = DATA['featured']
+    return sorted(items, key=lambda p: first.index(p['key']) if p['key'] in first else len(first))
 
 
 def tile(p):
-    cls = 'tile lead' if p['key'] == 'gc' else 'tile half' if p['key'] in FEATURED else 'tile'
+    cls = 'tile lead' if p['key'] == 'gc' else 'tile half' if p['key'] in DATA['featured'] else 'tile'
     alt = 'Mockup of the case design with the start screen' if p['key'] == 'gc' else ''
     return (f'<li class="{cls}"><button type="button" data-open="{p["key"]}">'
             f'<img src="img/cover-{p["key"]}.webp" alt="{alt}" width="1600" height="1000">'
@@ -239,6 +139,7 @@ import re
 missing = [s for s in re.findall(r'src="(img/[^"]+)"', page) if not os.path.exists(s)]
 assert not missing, missing
 assert GH + 'GameCompanion' not in page and 'tel:' not in page
-assert len(PROJECTS) == len(EXTRA)
+keys = [p['key'] for p in DATA['project']]
+assert len(keys) == len(set(keys)), 'two projects with the same key'
 open('index.html', 'w', encoding='utf-8').write(page)
-print('index.html ok,', len(PROJECTS), 'projects')
+print('index.html ok,', len(keys), 'projects')

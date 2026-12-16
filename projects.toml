@@ -1,0 +1,214 @@
+# Textos dos cards. Edite aqui e rode:  python build.py
+#
+# A ordem dos blocos é a ordem dos cards (os de "featured" vêm antes).
+#   key    nome interno: a capa é img/cover-<key>.webp
+#   title  título            short  frase do card
+#   desc   texto da janela   note   letra miúda no fim da janela
+#   stack  tecnologias (o card mostra as 4 primeiras)
+#   repo   nome do repositório no seu GitHub, ou link completo; apague a linha se for privado
+#   images ["arquivo em img/ sem .webp", "legenda"]
+
+featured = ["gc", "ecg2", "sm4"]
+
+
+[[project]]
+key = "ecg2"
+title = "ECG Intelligent Arrhythmia Monitor V2"
+short = "Pocket ECG monitor with a neural network running on an STM32."
+desc = "Pocket-size ECG monitor on an STM32: live trace, heart rate, on-device neural network for beat classification and alarms. On 22 MIT-BIH patients never used in training: 99.1% QRS detection sensitivity and 91.3% ventricular beat sensitivity (64.6% precision). Supraventricular detection is still weak (15%). Research prototype, not a medical device."
+note = "Screens rendered by the firmware UI code from MIT-BIH recordings. PCB rev B is a design render, not yet built."
+stack = ["C", "STM32F072", "Embedded AI", "Pan-Tompkins", "KiCad", "Python"]
+repo = "ECG-Intelligent-Arrhythmia-Monitor-V2"
+images = [
+  ["ecg2-1", "Device screen showing normal rhythm"],
+  ["ecg2-2", "Device screen showing a ventricular run"],
+  ["ecg2-3", "PCB render"],
+  ["ecg2-4", "Confusion matrix on unseen patients"],
+]
+
+
+[[project]]
+key = "ecg1"
+title = "ECG Intelligent Arrhythmia Monitor V1"
+short = "My first ECG prototype: ESP32-S3 acquisition and a CNN on the PC."
+desc = "First version: low-cost ECG acquisition with an ESP32-S3, an AD8232 front end, a 16-bit ADC and an OLED, with R-peak detection and BPM estimation, plus a Python monitor that classifies heartbeats with a 1D CNN trained on the MIT-BIH database."
+note = "Photos, schematic and figures from the prototype. Not a medical device."
+stack = ["C++", "ESP32-S3", "FreeRTOS", "AD8232", "ADS1115", "KiCad", "Python", "TensorFlow"]
+repo = "ECG-Intelligent-Arrhythmia-Monitor"
+images = [
+  ["ecg1-board", "Prototype: ESP32-S3, AD8232, ADS1115 and OLED"],
+  ["ecg1-bench", "Live monitoring with CNN classification on the PC"],
+  ["ecg1-schematic", "KiCad schematic"],
+  ["ecg1-terminal", "Medical terminal running in demo mode"],
+  ["ecg1-1", "Raw ECG signal acquired with AD8232 and ADS1115"],
+  ["ecg1-2", "Example of a ventricular beat"],
+  ["ecg1-3", "System architecture"],
+]
+
+
+[[project]]
+key = "sm4"
+title = "SM4 Fault Injection (final-year project)"
+short = "Recovering an SM4 key through injected faults, with STMicroelectronics."
+desc = "Final-year project at Polytech Montpellier in collaboration with STMicroelectronics. A software differential fault analysis recovers the SM4 master key from faulty ciphertexts, followed by physical fault-injection campaigns on an STM32F303 target."
+note = "Captured by running the software DFA simulator (not the hardware campaign)."
+stack = ["Python", "C", "SM4", "Differential Fault Analysis", "ChipWhisperer", "STM32F303"]
+repo = "PFE-SM4-Fault-Injection"
+images = [
+  ["sm4-1", "Terminal output recovering the SM4 master key"],
+]
+
+
+[[project]]
+key = "gc"
+title = "Game Companion"
+short = "A touchscreen companion for trophies, music and time, on a Raspberry Pi 5."
+desc = "A small device with an ultrawide 8.8 inch touchscreen that sits beside you while you play. It announces new PlayStation trophies about a minute after PSN receives them, keeps the full trophy library and statistics, suggests the next platinum and controls Spotify. A clock mode adds weather, calendar, alarms, timer and pixel art. Setup is done on the device or from a phone by QR code, over HTTPS with a pairing code. Updates arrive over the air with rollback."
+note = "The app runs on a Raspberry Pi 5 with real PlayStation and Spotify accounts. Xbox and Steam support has not been tried with real accounts yet. The ESP32-S3 controller firmware, three PCBs and the 3D printed case are designed but not yet built or tested. The screens use demo data."
+stack = ["C++17", "Qt 6 / QML", "Python", "Raspberry Pi 5", "ESP32-S3", "KiCad", "OpenSCAD"]
+images = [
+  ["gc-start", "Choosing a platform"],
+  ["gc-overview", "Trophy totals"],
+  ["gc-notice", "A platinum arrives"],
+  ["gc-stats", "Statistics"],
+  ["gc-platinums", "What to play next"],
+  ["gc-social", "Friends and store sales"],
+  ["gc-clock", "Clock mode with weather"],
+  ["gc-calendar", "Calendar"],
+  ["gc-alarm", "Alarms"],
+  ["gc-art", "Pixel art gallery"],
+  ["gc-white", "White theme"],
+  ["gc-wifi", "Wi-Fi setup on the device"],
+  ["gc-setup", "Setup page on a phone or PC"],
+  ["gc-core-board", "Core board (KiCad render)"],
+  ["gc-left-grip", "Left grip board"],
+  ["gc-right-grip", "Right grip board"],
+]
+
+
+[[project]]
+key = "dogs"
+title = "Desktop Animal"
+short = "Dogs that walk, sleep and chase the mouse on your desktop."
+desc = "Little dogs that live on your desktop (Windows, macOS, Linux): they walk, chase the mouse, sleep and stretch. Breed-dependent behaviour, custom colours and hats, six languages."
+note = "Images from the repository documentation."
+stack = ["C#", "Windows Forms", "Avalonia / .NET 8", "GitHub Actions"]
+repo = "Desktop_Animal"
+images = [
+  ["dog-1", "Dog breeds available in the app"],
+  ["dog-2", "Pet picker window"],
+]
+
+
+[[project]]
+key = "droid"
+title = "SpeakDroid"
+short = "An offline voice assistant with a Battle Droid personality."
+desc = "Offline voice assistant themed as a Star Wars Battle Droid. After the wake word it recognises a fixed set of commands locally and answers with sound clips and an LED ring, with no cloud service."
+note = "Runs only on the ESP32-S3-Korvo-2 board, so there is no screenshot."
+stack = ["C", "ESP32-S3-Korvo-2", "ESP-IDF", "ESP-SR", "FreeRTOS", "WS2812B"]
+repo = "SpeakDroid"
+images = []
+
+
+[[project]]
+key = "pallet"
+title = "Palletizer System"
+short = "FreeRTOS control of a palletizing line in Factory I/O."
+desc = "Real-time control of a palletizing line simulated in Factory I/O: conveyors, pusher, lift, gate and clamp coordinated by FreeRTOS tasks on an STM32F072 with 16 kB of RAM. Tasks subscribe to sensor events through a queue and block on semaphores, and UART output uses DMA. Tuning task stacks and heap with Tracealyzer took RAM use from 96% to 84% with tracing on (57% with it off), and lowering the clock from 48 to 8 MHz cut current from 14.6 to 4.1 mA. Built with Andrew Santos Machado."
+note = "Photos, traces and measurements from the project."
+stack = ["C", "STM32F072", "FreeRTOS", "UART / DMA", "Factory I/O", "Tracealyzer"]
+repo = "Palettiseur-System"
+images = [
+  ["pal-setup", "Factory I/O simulation driven by the STM32 board"],
+  ["pal-flow", "Communication flow between tasks, queues and semaphores"],
+  ["pal-2", "CPU usage per task (Tracealyzer)"],
+  ["pal-stack", "Unused stack per task"],
+  ["pal-ram-before", "RAM use before tuning: 96%"],
+  ["pal-ram-after", "RAM use with tracing off: 57%"],
+  ["pal-1", "Current at 48 MHz: 14.6 mA"],
+  ["pal-4ma", "Current at 8 MHz: 4.1 mA"],
+]
+
+
+[[project]]
+key = "icobs"
+title = "GameIcobs: Pac-Man on RISC-V"
+short = "Pac-Man in C and VHDL on a RISC-V FPGA system, shown over VGA."
+desc = "Pac-Man with four ghosts running on ICOBS, a RISC-V microcontroller on a Basys3 FPGA board (Artix-7). The game is written in C, and a VHDL peripheral on the AHB-Lite bus draws the sprites over VGA from position registers. Board buttons move the player, switches change the background colour and difficulty, and the score shows on the 7-segment display. To fit the block RAM, only a quarter of the map is stored and the ghosts share one sprite. Course project in digital circuit architecture at Polytech Montpellier. Built with Raffael Daltoé."
+note = "Figures from the project report."
+stack = ["C", "VHDL", "RISC-V", "FPGA", "AHB-Lite", "VGA", "Basys3"]
+repo = "https://github.com/raffael-daltoe/GameIcobs"
+images = [
+  ["icobs-hw", "Hardware hierarchy: the VGA peripheral on the AHB-Lite bus"],
+  ["icobs-map", "Original map"],
+  ["icobs-quarter", "The quarter of the map kept in ROM"],
+  ["icobs-rom", "Reading the ROM from four corners to rebuild the map"],
+  ["icobs-flow", "Game loop"],
+  ["icobs-fpga", "FPGA resource use: all 50 block RAMs"],
+]
+
+
+[[project]]
+key = "memory"
+title = "Memory Manager"
+short = "A memory allocator comparing three fit strategies."
+desc = "Memory-pool allocator comparing First Fit, Best Fit and Worst Fit, with block release, statistics and a textual memory map. Team of three (with Eduardo Camana and Isabella Cunha)."
+note = "Captured by running the program."
+stack = ["C", "Pointers", "Linked lists", "First / Best / Worst Fit"]
+repo = "Gerenciamento-de-Memoria-PSB"
+images = [
+  ["mem-1", "Memory layout table after three allocations"],
+]
+
+
+[[project]]
+key = "crossword"
+title = "Crossword AI"
+short = "A solver that fills crossword grids by backtracking."
+desc = "Fills crossword grids using a Trie for wildcard word search, placement heuristics and recursive backtracking to satisfy crossing constraints. Built with Bianca Zuchinali."
+note = "Captured by running the solver (grid 4); the word list is not included in the repository."
+stack = ["Python", "Trie", "Backtracking", "Heuristics"]
+repo = "Crossword-AI"
+images = [
+  ["cw-1", "Solver log with the filled grid"],
+]
+
+
+[[project]]
+key = "lst"
+title = "Least Slack Time First Scheduler"
+short = "A Least Slack Time real-time scheduler simulator."
+desc = "Simulator of the LST algorithm for periodic tasks, producing the CPU timeline and the number of preemptions and context switches."
+note = "Captured by running it; output matches the five reference results in the repository."
+stack = ["C++", "Real-time systems", "Scheduling"]
+repo = "Least-Slack-Time-first"
+images = [
+  ["lst-1", "Task set input and resulting schedule"],
+]
+
+
+[[project]]
+key = "bets"
+title = "Betting System"
+short = "A lottery web app built for the DELL IT Academy."
+desc = "Lottery-style web application: register bets, draw numbers, settle winners and split the prize. Built for the DELL IT Academy selection."
+note = "Captured by running the web app without the database."
+stack = ["Python", "Flask", "JavaScript", "SQL Server"]
+repo = "Sistema-de-Apostas"
+images = [
+  ["bet-1", "Web form to register a bet"],
+]
+
+
+[[project]]
+key = "ring"
+title = "Token Ring Network"
+short = "A token ring network over UDP."
+desc = "Token ring over UDP with unicast and broadcast messages, CRC32 error checking, ACK/NAK replies and lost-token recovery."
+note = "Captured by running three nodes on one machine."
+stack = ["Python", "UDP sockets", "Threads", "CRC32"]
+repo = "TF_Redes"
+images = [
+  ["ring-1", "Logs of two nodes exchanging a message with acknowledgement"],
+]
