@@ -17,6 +17,10 @@ h3{font-size:1.1rem;font-weight:700;margin-bottom:6px}
 nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 28px;padding-top:20px;padding-bottom:20px}
 nav a{color:var(--mute);text-decoration:none;font-weight:550}
 nav a:hover{color:var(--cyan)}
+.langs{display:flex;gap:4px}
+.langs a{padding:2px 8px;border:1px solid var(--line);border-radius:6px;font-size:.85rem}
+.langs a[aria-current]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.langs a[aria-current]:hover{color:var(--bg)}
 .hero{padding-top:40px}
 .who{display:flex;align-items:center;gap:16px;margin-bottom:28px;font-weight:700;line-height:1.35}
 .who img{width:76px;height:76px;border-radius:10px;border:2px solid var(--cyan)}
