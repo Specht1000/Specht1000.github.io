@@ -232,7 +232,7 @@ for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r
 import re
 missing = [s for s in re.findall(r'src="(img/[^"]+)"', page) if not os.path.exists(s)]
 assert not missing, missing
-assert GH + 'GameCompanion' not in page and '99578' not in page
+assert GH + 'GameCompanion' not in page and 'tel:' not in page
 assert len(PROJECTS) == len(EXTRA)
 open('index.html', 'w', encoding='utf-8').write(page)
 print('index.html ok,', len(PROJECTS), 'projects')
