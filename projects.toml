@@ -7,7 +7,7 @@
 #   stack  tecnologias (o card mostra as 4 primeiras)
 #   repo   nome do repositório no seu GitHub, ou link completo; apague a linha se for privado
 #   images ["arquivo em img/ sem .webp", "legenda"]
-#   docs   botões ["User guide" ou "Documentation", link ou arquivo em docs/]. Projeto privado só pode ter "User guide".
+#   docs   botões ["User guide" ou "Documentation", PDF em docs/ (abre direto no site) ou link]. Projeto privado só pode ter "User guide".
 
 featured = ["gc", "ecg2", "sm4"]
 
@@ -187,7 +187,7 @@ desc = "First version: low-cost ECG acquisition with an ESP32-S3, an AD8232 fron
 note = "Photos, schematic and figures from the prototype. Not a medical device."
 stack = ["C++", "ESP32-S3", "FreeRTOS", "AD8232", "ADS1115", "KiCad", "Python", "TensorFlow"]
 docs = [
-  ["Documentation", "https://github.com/Specht1000/ECG-Intelligent-Arrhythmia-Monitor/blob/HEAD/Report_ECG.pdf"],
+  ["Documentation", "docs/ecg-v1-report.pdf"],
 ]
 repo = "ECG-Intelligent-Arrhythmia-Monitor"
 images = [
@@ -209,7 +209,7 @@ desc = "Final-year project at Polytech Montpellier in collaboration with STMicro
 note = "Captured by running the software DFA simulator (not the hardware campaign)."
 stack = ["Python", "C", "SM4", "Differential Fault Analysis", "ChipWhisperer", "STM32F303"]
 docs = [
-  ["Documentation", "https://github.com/Specht1000/PFE-SM4-Fault-Injection/tree/HEAD/docs"],
+  ["Documentation", "docs/sm4-fault-analysis-notes.pdf"],
 ]
 repo = "PFE-SM4-Fault-Injection"
 images = [
@@ -255,8 +255,8 @@ desc = "Little dogs that live on your desktop (Windows, macOS, Linux): they walk
 note = "Images from the repository documentation."
 stack = ["C#", "Windows Forms", "Avalonia / .NET 8", "GitHub Actions"]
 docs = [
-  ["User guide", "https://github.com/Specht1000/Desktop_Animal/blob/HEAD/docs/USER_GUIDE.pdf"],
-  ["Documentation", "https://github.com/Specht1000/Desktop_Animal/blob/HEAD/docs/documentation.pdf"],
+  ["User guide", "docs/desktop-animal-user-guide.pdf"],
+  ["Documentation", "docs/desktop-animal-documentation.pdf"],
 ]
 repo = "Desktop_Animal"
 images = [
@@ -284,7 +284,7 @@ desc = "Real-time control of a palletizing line simulated in Factory I/O: convey
 note = "Photos, traces and measurements from the project."
 stack = ["C", "STM32F072", "FreeRTOS", "UART / DMA", "Factory I/O", "Tracealyzer"]
 docs = [
-  ["Documentation", "https://github.com/Specht1000/Palettiseur-System/blob/HEAD/report.pdf"],
+  ["Documentation", "docs/palletizer-report.pdf"],
 ]
 repo = "Palettiseur-System"
 images = [
@@ -307,7 +307,7 @@ desc = "Pac-Man with four ghosts running on ICOBS, a RISC-V microcontroller on a
 note = "Figures from the project report."
 stack = ["C", "VHDL", "RISC-V", "FPGA", "AHB-Lite", "VGA", "Basys3"]
 docs = [
-  ["Documentation", "https://github.com/raffael-daltoe/GameIcobs/blob/HEAD/Report/DALTOEROCHARaffael.pdf"],
+  ["Documentation", "docs/gameicobs-report.pdf"],
 ]
 repo = "https://github.com/raffael-daltoe/GameIcobs"
 images = [
