@@ -7,6 +7,7 @@
 #   stack  tecnologias (o card mostra as 4 primeiras)
 #   repo   nome do repositório no seu GitHub, ou link completo; apague a linha se for privado
 #   images ["arquivo em img/ sem .webp", "legenda"]
+#   docs   botões ["User guide" ou "Documentation", link ou arquivo em docs/]. Projeto privado só pode ter "User guide".
 
 featured = ["gc", "ecg2", "sm4"]
 
@@ -38,6 +39,25 @@ languages = [
 
 # Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
 [icons]
+# nomes usados só nos cards dos projetos (a pílula do card mostra o ícone quando existe)
+"C++17" = "tech-cplusplus"
+"STM32F072" = "tech-stm32"
+"STM32F303" = "tech-stm32"
+"ESP32-S3" = "tech-esp32"
+"ESP32-S3-Korvo-2" = "tech-esp32"
+"ESP-IDF" = "tech-esp32"
+"ESP-SR" = "tech-esp32"
+"Qt 6 / QML" = "tech-qt"
+"Raspberry Pi 5" = "tech-raspberrypi"
+"OpenSCAD" = "tech-openscad"
+"Avalonia / .NET 8" = "tech-dotnet"
+"Windows Forms" = "tech-dotnet"
+"GitHub Actions" = "tech-githubactions"
+"TensorFlow" = "tech-tensorflow"
+"Flask" = "tech-flask"
+"JavaScript" = "tech-javascript"
+"SQL Server" = "tech-sqlserver"
+"UART / DMA" = "tech-uart"
 "Raspberry Pi" = "tech-raspberrypi"
 "RISC-V" = "tech-riscv"
 "FreeRTOS" = "tech-freertos"
@@ -151,7 +171,6 @@ short = "Pocket ECG monitor with a neural network running on an STM32."
 desc = "Pocket-size ECG monitor on an STM32: live trace, heart rate, on-device neural network for beat classification and alarms. On 22 MIT-BIH patients never used in training: 99.1% QRS detection sensitivity and 91.3% ventricular beat sensitivity (64.6% precision). Supraventricular detection is still weak (15%). Research prototype, not a medical device."
 note = "Screens rendered by the firmware UI code from MIT-BIH recordings. PCB rev B is a design render, not yet built."
 stack = ["C", "STM32F072", "Embedded AI", "Pan-Tompkins", "KiCad", "Python"]
-repo = "ECG-Intelligent-Arrhythmia-Monitor-V2"
 images = [
   ["ecg2-1", "Device screen showing normal rhythm"],
   ["ecg2-2", "Device screen showing a ventricular run"],
@@ -167,6 +186,9 @@ short = "My first ECG prototype: ESP32-S3 acquisition and a CNN on the PC."
 desc = "First version: low-cost ECG acquisition with an ESP32-S3, an AD8232 front end, a 16-bit ADC and an OLED, with R-peak detection and BPM estimation, plus a Python monitor that classifies heartbeats with a 1D CNN trained on the MIT-BIH database."
 note = "Photos, schematic and figures from the prototype. Not a medical device."
 stack = ["C++", "ESP32-S3", "FreeRTOS", "AD8232", "ADS1115", "KiCad", "Python", "TensorFlow"]
+docs = [
+  ["Documentation", "https://github.com/Specht1000/ECG-Intelligent-Arrhythmia-Monitor/blob/HEAD/Report_ECG.pdf"],
+]
 repo = "ECG-Intelligent-Arrhythmia-Monitor"
 images = [
   ["ecg1-board", "Prototype: ESP32-S3, AD8232, ADS1115 and OLED"],
@@ -186,6 +208,9 @@ short = "Recovering an SM4 key through injected faults, with STMicroelectronics.
 desc = "Final-year project at Polytech Montpellier in collaboration with STMicroelectronics. A software differential fault analysis recovers the SM4 master key from faulty ciphertexts, followed by physical fault-injection campaigns on an STM32F303 target."
 note = "Captured by running the software DFA simulator (not the hardware campaign)."
 stack = ["Python", "C", "SM4", "Differential Fault Analysis", "ChipWhisperer", "STM32F303"]
+docs = [
+  ["Documentation", "https://github.com/Specht1000/PFE-SM4-Fault-Injection/tree/HEAD/docs"],
+]
 repo = "PFE-SM4-Fault-Injection"
 images = [
   ["sm4-1", "Terminal output recovering the SM4 master key"],
@@ -199,6 +224,9 @@ short = "A touchscreen companion for trophies, music and time, on a Raspberry Pi
 desc = "A small device with an ultrawide 8.8 inch touchscreen that sits beside you while you play. It announces new PlayStation trophies about a minute after PSN receives them, keeps the full trophy library and statistics, suggests the next platinum and controls Spotify. A clock mode adds weather, calendar, alarms, timer and pixel art. Setup is done on the device or from a phone by QR code, over HTTPS with a pairing code. Updates arrive over the air with rollback."
 note = "The app runs on a Raspberry Pi 5 with real PlayStation and Spotify accounts. Xbox and Steam support has not been tried with real accounts yet. The ESP32-S3 controller firmware, three PCBs and the 3D printed case are designed but not yet built or tested. The screens use demo data."
 stack = ["C++17", "Qt 6 / QML", "Python", "Raspberry Pi 5", "ESP32-S3", "KiCad", "OpenSCAD"]
+docs = [
+  ["User guide", "docs/game-companion-user-guide.pdf"],
+]
 images = [
   ["gc-start", "Choosing a platform"],
   ["gc-overview", "Trophy totals"],
@@ -226,6 +254,10 @@ short = "Dogs that walk, sleep and chase the mouse on your desktop."
 desc = "Little dogs that live on your desktop (Windows, macOS, Linux): they walk, chase the mouse, sleep and stretch. Breed-dependent behaviour, custom colours and hats, six languages."
 note = "Images from the repository documentation."
 stack = ["C#", "Windows Forms", "Avalonia / .NET 8", "GitHub Actions"]
+docs = [
+  ["User guide", "https://github.com/Specht1000/Desktop_Animal/blob/HEAD/docs/USER_GUIDE.pdf"],
+  ["Documentation", "https://github.com/Specht1000/Desktop_Animal/blob/HEAD/docs/documentation.pdf"],
+]
 repo = "Desktop_Animal"
 images = [
   ["dog-1", "Dog breeds available in the app"],
@@ -251,6 +283,9 @@ short = "FreeRTOS control of a palletizing line in Factory I/O."
 desc = "Real-time control of a palletizing line simulated in Factory I/O: conveyors, pusher, lift, gate and clamp coordinated by FreeRTOS tasks on an STM32F072 with 16 kB of RAM. Tasks subscribe to sensor events through a queue and block on semaphores, and UART output uses DMA. Tuning task stacks and heap with Tracealyzer took RAM use from 96% to 84% with tracing on (57% with it off), and lowering the clock from 48 to 8 MHz cut current from 14.6 to 4.1 mA. Built with Andrew Santos Machado."
 note = "Photos, traces and measurements from the project."
 stack = ["C", "STM32F072", "FreeRTOS", "UART / DMA", "Factory I/O", "Tracealyzer"]
+docs = [
+  ["Documentation", "https://github.com/Specht1000/Palettiseur-System/blob/HEAD/report.pdf"],
+]
 repo = "Palettiseur-System"
 images = [
   ["pal-setup", "Factory I/O simulation driven by the STM32 board"],
@@ -271,6 +306,9 @@ short = "Pac-Man in C and VHDL on a RISC-V FPGA system, shown over VGA."
 desc = "Pac-Man with four ghosts running on ICOBS, a RISC-V microcontroller on a Basys3 FPGA board (Artix-7). The game is written in C, and a VHDL peripheral on the AHB-Lite bus draws the sprites over VGA from position registers. Board buttons move the player, switches change the background colour and difficulty, and the score shows on the 7-segment display. To fit the block RAM, only a quarter of the map is stored and the ghosts share one sprite. Course project in digital circuit architecture at Polytech Montpellier. Built with Raffael Daltoé."
 note = "Figures from the project report."
 stack = ["C", "VHDL", "RISC-V", "FPGA", "AHB-Lite", "VGA", "Basys3"]
+docs = [
+  ["Documentation", "https://github.com/raffael-daltoe/GameIcobs/blob/HEAD/Report/DALTOEROCHARaffael.pdf"],
+]
 repo = "https://github.com/raffael-daltoe/GameIcobs"
 images = [
   ["icobs-hw", "Hardware hierarchy: the VGA peripheral on the AHB-Lite bus"],

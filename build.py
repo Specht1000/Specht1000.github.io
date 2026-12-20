@@ -34,6 +34,21 @@ def stack(names):
     return ', '.join(TR.get(x, x) for x in names)  # mostly product names: no warning
 
 
+def techs(names):
+    items = []
+    for n in names:
+        icon = DATA['icons'].get(n)
+        label = e(TR.get(n, n))
+        src = None if not icon else icon if '.' in icon else icon + '.svg'
+        items.append(f'<li><img src="img/{src}" alt="" width="28" height="28">{label}</li>' if src else f'<li class="text">{label}</li>')
+    return '<ul class="techs">' + ''.join(items) + '</ul>'
+
+
+def doc_link(label, target):
+    href = target if '://' in target else target
+    return f'<a class="btn" href="{href}" target="_blank" rel="noopener">{e(t(label))}</a>'
+
+
 def tile(p):
     cls = 'tile lead' if p['key'] == 'gc' else 'tile half' if p['key'] in DATA['featured'] else 'tile'
     alt = e(t('Mockup of the case design with the start screen')) if p['key'] == 'gc' else ''
@@ -46,10 +61,11 @@ def tile(p):
 def dialog(p):
     shots = ''.join(f'<figure><a href="img/{n}.webp" target="_blank"><img src="img/{n}.webp" alt="{e(t(a))}" loading="lazy"></a>'
                     f'<figcaption>{e(t(a))}</figcaption></figure>' for n, a in p['images'])
-    link = (f'<a class="btn" href="{p["repo"] if "://" in p["repo"] else GH + p["repo"]}" target="_blank" rel="noopener">{e(t("View the code on GitHub"))}</a>' if p['repo']
-            else f'<p class="note">{e(t("The repository is private."))}</p>')
+    repo = (f'<a class="btn" href="{p["repo"] if "://" in p["repo"] else GH + p["repo"]}" target="_blank" rel="noopener">{e(t("View the code on GitHub"))}</a>' if p['repo'] else '')
+    link = (f'<div class="doclinks">{repo}{"".join(doc_link(*d) for d in p.get("docs", []))}</div>'
+            + ('' if p['repo'] else f'<p class="note">{e(t("The repository is private."))}</p>'))
     return (f'<dialog id="{p["key"]}" aria-labelledby="t-{p["key"]}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form>'
-            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p><p class="stack">{e(stack(p["stack"]))}</p>'
+            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p>{techs(p["stack"])}'
             f'{link}' + (f'<div class="gallery">{shots}</div>' if shots else '') + f'<p class="note">{e(t(p["note"]))}</p></dialog>')
 
 
@@ -161,6 +177,8 @@ for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r
 # self-check: every image exists, the private project has no link, no phone number
 keys = [p['key'] for p in DATA['project']]
 assert len(keys) == len(set(keys)), 'two projects with the same key'
+for p in DATA['project']:  # a private project may only show its user guide
+    assert p.get('repo') or all(label == 'User guide' for label, _ in p.get('docs', [])), p['key']
 for lang, (out, _, _) in PAGES.items():
     TR.clear()
     MISSING.clear()
@@ -169,6 +187,7 @@ for lang, (out, _, _) in PAGES.items():
             TR.update(tomllib.load(f))
     page = render(lang)
     missing = [s for s in re.findall(r'src="(img/[^"]+)"', page) if not os.path.exists(s)]
+    missing += [h for h in re.findall(r'href="(docs/[^"]+)"', page) if not os.path.exists(h)]
     assert not missing, missing
     assert GH + 'GameCompanion' not in page and 'tel:' not in page
     for text in dict.fromkeys(MISSING):
