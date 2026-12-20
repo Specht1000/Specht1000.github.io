@@ -189,7 +189,7 @@ fetch('https://abacus.jasoncameron.dev/'+(sessionStorage.seen?'get':'hit')+'/spe
 </script>
 {''.join(dialog(p) for p in projects())}
 <script>
-for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => document.getElementById(b.dataset.open).showModal();
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); for (const g of d.querySelectorAll('svg.demo')) g.setCurrentTime(+g.dataset.skip || 0); }};
 for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }};
 </script>
 </body>

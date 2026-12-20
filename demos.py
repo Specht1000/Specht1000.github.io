@@ -33,8 +33,8 @@ def text(x, y, s, size=13, fill=MUT, anchor='start', weight=500):
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{s}</text>'
 
 
-def svg(body):
-    return (f'<svg class="demo" viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><rect width="{W}" height="{H}" rx="10" fill="{BG}" stroke="{LINE}"/>'
+def svg(body, skip=0):
+    return (f'<svg class="demo" data-skip="{skip}" viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><rect width="{W}" height="{H}" rx="10" fill="{BG}" stroke="{LINE}"/>'
             f'{body}</svg>')
 
 
@@ -75,9 +75,7 @@ def sm4():
                + on(.27, .66, text(W - 90, 50, 'a fault flips bits in a late round', 13, P, 'end', 700), D)
                + text(16, 118, 'correct ciphertext', 12) + row(138, good, False)
                + on(.36, .97, text(16, 162, 'faulty ciphertext', 12) + row(180, bad, True), D)
-               + on(.60, .97, text(16, 206, 'master key bytes recovered', 12, A), D) + key.replace('y="214"', 'y="224"'))
-
-
+               + on(.60, .97, text(16, 206, 'master key bytes recovered', 12, A), D) + key.replace('y="214"', 'y="224"'), 0.25)
 def gc():
     D = 15
     shots = [('gc-clock', 'Clock mode with weather'), ('gc-notice', 'A platinum arrives'), ('gc-overview', 'Trophy totals'), ('gc-stats', 'Statistics'), ('gc-platinums', 'What to play next')]
@@ -182,9 +180,7 @@ def memory():
     caps = [(.08, .18, 'malloc A: 4 blocks'), (.18, .28, 'malloc B: 3 blocks'), (.28, .44, 'malloc C: 5 blocks'), (.44, .56, 'free B: a hole opens'), (.56, .97, 'malloc D: First Fit takes the first hole that fits')]
     out += ''.join(on(a, b, text(48, 190, s, 15, INK, weight=700), D) for a, b, s in caps)
     out += text(48, 70, 'memory pool, 16 blocks', 13) + text(W - 48, 70, 'First / Best / Worst Fit', 13, A, 'end', 700)
-    return svg(out)
-
-
+    return svg(out, 0.8)
 def crossword():
     D = 10
     grid_ = {(0, 0): 'R', (0, 1): 'O', (0, 2): 'B', (0, 3): 'O', (0, 4): 'T', (1, 0): 'A', (2, 0): 'M', (1, 2): 'U', (2, 2): 'S', (1, 4): 'A', (2, 4): 'G'}
@@ -206,9 +202,7 @@ def crossword():
     wrong = on(.34, .43, f'<rect x="{X + 2 * S}" y="{Y + S}" width="{S - 4}" height="{S - 4}" rx="4" fill="{P}" fill-opacity=".25" stroke="{P}" stroke-width="2"/>' + text(X + 2 * S + S / 2 - 2, Y + S + 36, 'A', 28, P, 'middle', 800), D)
     done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
     caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
-    return svg(out + wrong + done + caps)
-
-
+    return svg(out + wrong + done + caps, 0.45)
 def lst():
     D = 10
     segs = {0: [(0, 2), (8, 10), (16, 18)], 1: [(2, 5), (10, 13)], 2: [(5, 8), (13, 16), (18, 20)]}
@@ -256,9 +250,7 @@ def bets():
     out += on(.30, .52, text(370, 110, 'nobody has all 5 numbers', 15, INK, weight=700) + text(370, 134, 'so the draw adds one more ball', 13, P), D)
     out += on(.54, .79, text(370, 110, 'extra balls, one at a time', 15, P, weight=700) + text(370, 134, 'until a bet is fully covered', 13, MUT), D)
     out += on(.80, .97, text(370, 106, 'Ana wins', 24, A, weight=800) + text(370, 132, 'the prize is split', 13, INK) + text(370, 150, 'if there are several winners', 13, INK), D)
-    return svg(out)
-
-
+    return svg(out, 0.55)
 def ring():
     D = 10
     import math
