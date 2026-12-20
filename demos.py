@@ -79,34 +79,38 @@ def sm4():
 
 
 def gc():
-    D = 9
-    dev = f'<rect x="90" y="20" width="460" height="200" rx="16" fill="#0d1326" stroke="{C}" stroke-width="2"/>'
-    clock = text(120, 88, '21:04', 38, INK, weight=800) + text(120, 112, 'Clear, 18 °C', 13) + text(120, 190, 'Now playing', 12) \
-        + ''.join(f'<rect x="{120 + i * 14}" y="140" width="8" height="40" fill="{C}"><animate attributeName="y" values="140;{150 - i % 3 * 6};140" dur="{.6 + i * .13:.2f}s" repeatCount="indefinite"/><animate attributeName="height" values="40;{30 + i % 3 * 6};40" dur="{.6 + i * .13:.2f}s" repeatCount="indefinite"/></rect>' for i in range(5))
-    cup = f'<path d="M0 0H30V12C30 24 22 30 15 30C8 30 0 24 0 12ZM30 4H38V10C38 16 34 18 30 18M0 4H-8V10C-8 16 -4 18 0 18M15 30V42M6 44H24" fill="none" stroke="{A}" stroke-width="3" stroke-linejoin="round"/>'
-    card = mv(f'<rect x="300" y="-90" width="230" height="86" rx="12" fill="#14204a" stroke="{A}" stroke-width="2"/><g transform="translate(332 -72)">{cup}</g>'
-              + text(392, -62, 'Platinum unlocked', 15, INK, weight=700) + text(392, -42, '100% complete', 13, A), [(0, 0), (0, 130), (0, 130), (0, 0)], .12, .62, D)
-    ring = on(.2, .97, f'<circle cx="420" cy="150" r="34" fill="none" stroke="{LINE}" stroke-width="8"/><circle cx="420" cy="150" r="34" fill="none" stroke="{A}" stroke-width="8" stroke-dasharray="214" stroke-dashoffset="214" transform="rotate(-90 420 150)" stroke-linecap="round"><animate attributeName="stroke-dashoffset" values="214;214;0;0" keyTimes="0;.0;.4;1" dur="{D * .8}s" fill="freeze" repeatCount="indefinite"/></circle>' + text(420, 156, '100', 16, INK, 'middle', 800), D)
-    return svg(dev + clock + ring + card)
+    D = 15
+    shots = [('gc-clock', 'Clock mode with weather'), ('gc-notice', 'A platinum arrives'), ('gc-overview', 'Trophy totals'), ('gc-stats', 'Statistics'), ('gc-platinums', 'What to play next')]
+    X, Y, WW, HH = 20, 34, 600, 150
+    out = f'<rect x="{X - 8}" y="{Y - 8}" width="{WW + 16}" height="{HH + 16}" rx="16" fill="#05070f" stroke="{C}" stroke-width="2" style="filter:drop-shadow(0 0 10px {C}55)"/>'
+    out += f'<clipPath id="gcclip"><rect x="{X}" y="{Y}" width="{WW}" height="{HH}" rx="9"/></clipPath><g clip-path="url(#gcclip)">'
+    n = len(shots)
+    for i, (img, cap) in enumerate(shots):
+        a, b = i / n, (i + 1) / n - .01
+        out += on(a, min(b, .97), f'<image href="img/{img}.webp" x="{X}" y="{Y}" width="{WW}" height="{HH}"/>', D)
+    out += '</g>'
+    for i, (img, cap) in enumerate(shots):
+        a, b = i / n, (i + 1) / n - .01
+        out += on(a, min(b, .97), text(W / 2, 222, cap, 14, A if img == 'gc-notice' else INK, 'middle', 700), D)
+    return svg(out)
 
 
 def dogs():
     D = 10
+    FW, FH, S = 177, 124, .85
 
-    def dog(sleep):
-        if sleep:
-            return (f'<rect x="0" y="-14" width="40" height="14" rx="5" fill="{A}"/><rect x="34" y="-18" width="16" height="14" rx="4" fill="{A}"/>'
-                    f'<rect x="43" y="-12" width="3" height="3" fill="#000"/><path d="M-4 -10Q-12 -14 -10 -20" stroke="{A}" stroke-width="4" fill="none"/>'
-                    + ''.join(f'<text x="{52 + i * 12}" y="-26" font-size="{12 + i * 3}" fill="{C}" font-weight="800">z<animate attributeName="y" values="-26;-{46 + i * 8};-26" dur="2.4s" begin="{i * .5}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" begin="{i * .5}s" repeatCount="indefinite"/></text>' for i in range(3)))
-        legs = ''.join(f'<rect x="{x}" y="-12" width="6" height="12" fill="{A}"><animate attributeName="y" values="-12;-18;-12" dur=".5s" begin="{b}s" repeatCount="indefinite"/></rect>' for x, b in ((4, 0), (12, .25), (28, .25), (34, 0)))
-        return (f'<rect x="0" y="-30" width="42" height="20" rx="6" fill="{A}"/><rect x="34" y="-44" width="20" height="20" rx="5" fill="{A}"/>'
-                f'<path d="M36 -44L40 -56L46 -44Z" fill="{A}"/><rect x="46" y="-38" width="3" height="3" fill="#000"/><rect x="52" y="-32" width="4" height="4" fill="#000"/>'
-                f'<path d="M0 -26Q-12 -34 -10 -44" stroke="{A}" stroke-width="4" fill="none"><animate attributeName="d" values="M0 -26Q-12 -34 -10 -44;M0 -26Q-14 -26 -16 -36;M0 -26Q-12 -34 -10 -44" dur=".4s" repeatCount="indefinite"/></path>{legs}')
+    def sprite(row, frames, dur):
+        vals = ';'.join(f'{-f * FW} {-row * FH}' for f in frames)
+        return (f'<g transform="scale({S})"><svg width="{FW}" height="{FH}" viewBox="0 0 {FW} {FH}"><image href="img/dog-sheet.png" width="{FW * 8}" height="{FH * 2}">'
+                f'<animateTransform attributeName="transform" type="translate" values="{vals}" dur="{dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg></g>')
     cur = f'<path d="M0 0L0 22L6 17L10 26L14 24L10 16L18 16Z" fill="{INK}" stroke="#000"/>'
-    return svg(f'<path d="M0 186H{W}" stroke="{LINE}" stroke-width="3"/>'
-               + on(0, .5, mv(dog(False), [(40, 186), (430, 186)], .06, .5, D), D) + on(.5, .97, f'<g transform="translate(430 186)">{dog(True)}</g>', D)
-               + mv(f'<g transform="translate(0 -8)">{cur}</g>', [(300, 160), (480, 160)], .04, .5, D)
-               + on(.5, .97, text(W - 16, 34, 'the mouse stopped: nap time', 13, C, 'end', 700), D) + on(0, .5, text(W - 16, 34, 'chasing the mouse', 13, A, 'end', 700), D))
+    gy = 196 - FH * S
+    return svg(f'<path d="M0 196H{W}" stroke="{LINE}" stroke-width="3"/>'
+               + on(0, .5, mv(sprite(0, range(8), .7), [(30, gy), (440, gy)], .06, .5, D), D)
+               + on(.5, .97, f'<g transform="translate(440 {gy + 12})">{sprite(1, [0, 1, 2, 1], 2.4)}</g>', D)
+               + mv(f'<g transform="translate(0 -8)">{cur}</g>', [(250, 150), (520, 150)], .04, .5, D)
+               + on(.5, .97, text(W - 16, 34, 'the mouse stopped: nap time', 13, C, 'end', 700), D) + on(0, .5, text(W - 16, 34, 'chasing the mouse', 13, A, 'end', 700), D)
+               + text(16, 34, 'sprites from the app', 12))
 
 
 def droid():
@@ -135,7 +139,7 @@ def pallet():
     push = []
     for k in range(6):
         a = k * .15 + .02
-        out += mv(box(0, 0, cols[k]), [(30, 142), (270, 142)], a, a + .1, D)
+        out += on(a, a + .11, mv(box(0, 0, cols[k]), [(30, 142), (270, 142)], a, a + .1, D), D)
         out += on(a + .13, .97, box(404 + (k % 3) * 38, 176 - (k // 3 + 1) * 28, cols[k]), D)
         push += [a + .1, a + .12]
     kt = [0] + [t for t in push] + [1]
@@ -229,16 +233,30 @@ def lst():
 
 
 def bets():
-    D = 10
-    mine = [4, 17, 23, 31, 42, 58]
-    drawn = [17, 42, 9, 4, 50, 23]
-    out = text(40, 52, 'Your bet', 13) + ''.join(f'<rect x="{40 + i * 50}" y="66" width="42" height="42" rx="8" fill="#0d1326" stroke="{LINE}" stroke-width="2"/>' + text(61 + i * 50, 94, f'{n:02d}', 18, INK, 'middle', 700) for i, n in enumerate(mine))
-    out += text(40, 146, 'Drawn numbers', 13)
+    D = 12
+    bets_ = [('Ana', [4, 17, 23, 31, 42]), ('Bruno', [9, 17, 28, 42, 50]), ('Carla', [5, 12, 23, 37, 46])]
+    drawn = [17, 42, 23, 9, 5, 31, 28, 4]
+    t = [.06 + i * .06 for i in range(5)] + [.54, .64, .74]
+    when = {n: t[i] for i, n in enumerate(drawn)}
+    out = text(24, 30, 'Each bet is 5 numbers from 1 to 50', 13, C, weight=700)
+    for r, (name, nums) in enumerate(bets_):
+        y = 46 + r * 44
+        out += text(24, y + 25, name, 15, INK, weight=700)
+        for i, n in enumerate(nums):
+            x = 100 + i * 46
+            out += f'<rect x="{x}" y="{y}" width="38" height="34" rx="8" fill="#0d1326" stroke="{LINE}" stroke-width="2"/>' + text(x + 19, y + 24, f'{n:02d}', 16, INK, 'middle', 700)
+            if n in when:
+                out += on(when[n] + .03, .97, f'<rect x="{x}" y="{y}" width="38" height="34" rx="8" fill="{A}"/>' + text(x + 19, y + 24, f'{n:02d}', 16, '#08101e', 'middle', 800), D)
+    out += on(.80, .97, f'<rect x="96" y="42" width="238" height="42" rx="10" fill="none" stroke="{A}" stroke-width="3" style="filter:drop-shadow(0 0 8px {A})"/>', D)
+    out += text(24, 196, 'Drawn', 13, MUT)
     for i, n in enumerate(drawn):
-        x = 40 + i * 50
-        out += mv(f'<circle cx="{x + 21}" cy="0" r="21" fill="{A if n in mine else MUT}"/>' + text(x + 21, 6, f'{n:02d}', 17, '#08101e', 'middle', 800), [(0, 130), (0, 190)], .08 + i * .1, .14 + i * .1, D).replace('<g>', f'<g>', 1)
-    hits = ''.join(on(.72, .97, f'<rect x="{40 + i * 50}" y="66" width="42" height="42" rx="8" fill="{A}" fill-opacity=".25" stroke="{A}" stroke-width="3"/>', D) for i, n in enumerate(mine) if n in drawn)
-    return svg(out + hits + on(.74, .97, text(400, 94, '4 matches', 26, A, weight=800) + text(400, 126, 'prize split between winners', 13, INK), D) + text(400, 52, 'Draw, settle, split the prize', 13, C, weight=700))
+        x = 100 + i * 50
+        extra = i >= 5
+        out += on(t[i], .97, mv(f'<circle cx="{x + 17}" cy="0" r="19" fill="{P if extra else C}"/>' + text(x + 17, 6, f'{n:02d}', 16, '#08101e', 'middle', 800), [(0, 160), (0, 196)], t[i], t[i] + .04, D), D)
+    out += on(.30, .52, text(370, 110, 'nobody has all 5 numbers', 15, INK, weight=700) + text(370, 134, 'so the draw adds one more ball', 13, P), D)
+    out += on(.54, .79, text(370, 110, 'extra balls, one at a time', 15, P, weight=700) + text(370, 134, 'until a bet is fully covered', 13, MUT), D)
+    out += on(.80, .97, text(370, 106, 'Ana wins', 24, A, weight=800) + text(370, 132, 'the prize is split', 13, INK) + text(370, 150, 'if there are several winners', 13, INK), D)
+    return svg(out)
 
 
 def ring():
@@ -250,11 +268,11 @@ def ring():
     path = 'M320 52A68 68 0 0 1 320 188A68 68 0 0 1 320 52'
     token = f'<circle r="6" fill="{A}" style="filter:drop-shadow(0 0 6px {A})"><animateMotion dur="4s" repeatCount="indefinite" path="{path}"/></circle>'
     pkt = lambda c, lab: f'<rect x="-17" y="-9" width="34" height="18" rx="4" fill="{c}"/>' + text(0, 4, lab, 10, '#06101c', 'middle', 800)
-    send = mv(pkt(C, 'MSG'), [nodes[0], nodes[1], nodes[2]], .12, .42, D)
-    ack = mv(pkt(P, 'ACK'), [nodes[2], nodes[3], nodes[0]], .56, .86, D)
-    caps = on(.0, .11, text(500, 90, 'token circulates', 14, A, weight=700), D) + on(.12, .43, text(500, 90, 'A sends to C, with CRC32', 14, C, weight=700), D) \
-        + on(.44, .55, text(500, 90, 'C checks CRC32: ok', 14, INK, weight=700), D) + on(.56, .97, text(500, 90, 'C answers ACK', 14, P, weight=700), D)
-    return svg(ringp + ns + token + send + ack + caps + text(500, 120, 'lost token? recovered', 12) + text(500, 140, 'bad CRC? answers NAK', 12))
+    send = on(.12, .45, mv(pkt(C, 'MSG'), [nodes[0], nodes[1], nodes[2]], .12, .42, D), D)
+    ack = on(.56, .89, mv(pkt(P, 'ACK'), [nodes[2], nodes[3], nodes[0]], .56, .86, D), D)
+    caps = on(.0, .11, text(330, 90, 'token circulates', 14, A, weight=700), D) + on(.12, .43, text(330, 90, 'A sends to C, with CRC32', 14, C, weight=700), D) \
+        + on(.44, .55, text(330, 90, 'C checks CRC32: ok', 14, INK, weight=700), D) + on(.56, .97, text(330, 90, 'C answers ACK', 14, P, weight=700), D)
+    return svg(f'<g transform="translate(-130 0)">{ringp + ns + token + send + ack}</g>' + caps + text(330, 120, 'lost token? it is recovered', 12) + text(330, 140, 'bad CRC32? the reply is NAK', 12))
 
 
 DEMOS = {'ecg1': lambda: ecg('ESP32-S3 + AD8232', 'beats classified by a CNN on the PC'), 'ecg2': lambda: ecg('STM32F072', 'beats classified on the device'),
