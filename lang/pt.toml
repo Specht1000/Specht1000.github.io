@@ -5,7 +5,7 @@
 "I write firmware and design the hardware around it: STM32, ESP32, FreeRTOS and embedded AI. Looking for a 4 to 6 month final-year internship from March 2027." = "Escrevo firmware e projeto o hardware em volta dele: STM32, ESP32, FreeRTOS e IA embarcada. Procuro um estágio de conclusão de curso de 4 a 6 meses a partir de março de 2027."
 "I am in my final year of Microelectronics and Automation at Polytech Montpellier, on a double degree with Computer Engineering at PUCRS in Brazil. Most of my work is C and C++ on STM32 and ESP32: FreeRTOS, industrial communication, bringing up boards and finding why they do not work." = "Estou no último ano de Microeletrônica e Automação na Polytech Montpellier, em duplo diploma com Engenharia de Computação na PUCRS, no Brasil. A maior parte do meu trabalho é C e C++ em STM32 e ESP32: FreeRTOS, comunicação industrial, colocar placas para funcionar e descobrir por que não funcionam."
 "Next, I want to grow in embedded systems, artificial intelligence, digital hardware design and research. My interests also reach automotive, biomedical engineering and cryptography." = "Daqui para a frente, quero crescer em sistemas embarcados, inteligência artificial, projeto de hardware digital e pesquisa. Meus interesses também incluem o setor automotivo, engenharia biomédica e criptografia."
-"Away from work: video games and trophy hunting, animals, music, and building gadgets of my own." = "Fora do trabalho: videogames e caça a troféus, animais, música e montar meus próprios gadgets."
+"Away from work: video games and trophy hunting, football, heavy metal, geek stuff, and building gadgets for fun." = "Fora do trabalho: videogames e caça a troféus, futebol, heavy metal, cultura geek e montar gadgets por diversão."
 "Programming" = "Programação"
 "Embedded systems" = "Sistemas embarcados"
 "Protocols" = "Protocolos"
@@ -181,3 +181,4 @@
 "UDP sockets" = "Sockets UDP"
 "User guide" = "Guia do usuário"
 "Documentation" = "Documentação"
+"Download CV (EN)" = "Baixar CV (EN)"

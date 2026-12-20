@@ -10,6 +10,7 @@ with open('projects.toml', 'rb') as f:
 
 ABOUT = DATA['about']
 SITE = 'https://specht1000.github.io/'
+LOCALE = {'en': 'en_US', 'pt': 'pt_BR', 'fr': 'fr_FR'}
 PAGES = {'en': ('index.html', 'EN', 'English'), 'pt': ('pt.html', 'PT', 'Português'), 'fr': ('fr.html', 'FR', 'Français')}
 TR, MISSING = {}, []  # translation of the page being built
 
@@ -124,6 +125,17 @@ def render(lang):
 <title>{e(t("Guilherme Martins Specht, embedded software and firmware engineer"))}</title>
 <meta name="description" content="{e(t("Portfolio of Guilherme Martins Specht: embedded systems, firmware, hardware and AI projects."))}">
 {alternates}<link rel="canonical" href="{url(lang)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url(lang)}">
+<meta property="og:site_name" content="Guilherme Martins Specht">
+<meta property="og:locale" content="{LOCALE[lang]}">
+<meta property="og:title" content="{e(t("Guilherme Martins Specht, embedded software and firmware engineer"))}">
+<meta property="og:description" content="{e(t("Portfolio of Guilherme Martins Specht: embedded systems, firmware, hardware and AI projects."))}">
+<meta property="og:image" content="{SITE}img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(t("Guilherme Martins Specht, embedded software and firmware engineer"))}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -134,7 +146,7 @@ def render(lang):
 <div class="who"><img src="img/me.webp" alt="{e(t("Photo of Guilherme"))}" width="400" height="400"><p>{e(t(ABOUT['role']))}<br><span>{e(t(ABOUT['location']))}</span></p></div>
 <h1>Guilherme Martins Specht</h1>
 <p class="lede">{e(t(ABOUT['intro']))}</p>
-<p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
+<p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
 <figure class="scope">
 <svg viewBox="0 0 1000 150" preserveAspectRatio="none" role="img" aria-label="{e(t("Electrocardiogram trace"))}"><polyline points="{trace()}" pathLength="1"/></svg>
