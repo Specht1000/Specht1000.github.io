@@ -175,7 +175,12 @@ def render(lang):
 <p class="links"><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a href="http://lattes.cnpq.br/1030543682921334" target="_blank" rel="noopener">{e(t("Lattes CV"))}</a><a href="https://instagram.com/gmspecht" target="_blank" rel="noopener">Instagram</a></p>
 </section>
 </main>
-<footer><div class="wrap">Guilherme Martins Specht, 2026</div></footer>
+<footer><div class="wrap">Guilherme Martins Specht, 2026<span id="visits" hidden> &nbsp; <b></b> {e(t("visits"))}</span></div></footer>
+<script>
+// Free counter (abacus), no sign-up. Counts once per browser session; a failure just leaves the number hidden.
+const v=document.getElementById('visits');
+fetch('https://abacus.jasoncameron.dev/'+(sessionStorage.seen?'get':'hit')+'/specht1000-github-io/visits').then(r=>r.json()).then(d=>{{sessionStorage.seen=1;v.querySelector('b').textContent=d.value.toLocaleString();v.hidden=false}}).catch(()=>{{}});
+</script>
 {''.join(dialog(p) for p in projects())}
 <script>
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => document.getElementById(b.dataset.open).showModal();
