@@ -38,6 +38,34 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .scope figcaption{color:var(--mute);font-size:.85rem;padding-top:8px;padding-bottom:12px}
 /* the one moving element: the trace sweeps in once, like a scope */
 @media (prefers-reduced-motion:no-preference){.scope svg{animation:sweep 3s linear both}@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+@media (prefers-reduced-motion:no-preference){
+/* hero: one staggered entrance on load */
+.who,h1,.lede,.actions{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+h1{animation-delay:.08s}.lede{animation-delay:.2s}.actions{animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+/* scope: a scan line keeps crossing after the trace has been drawn */
+.scope{position:relative}
+.scope::after{content:"";position:absolute;top:0;left:0;width:2px;height:150px;background:linear-gradient(transparent,var(--cyan),transparent);box-shadow:0 0 14px var(--cyan);opacity:0;animation:scan 5s linear 3s infinite}
+@keyframes scan{0%{left:0;opacity:0}8%{opacity:.8}92%{opacity:.8}100%{left:100%;opacity:0}}
+/* cards and buttons answer the pointer */
+.tile{transition:transform .25s,border-color .25s,box-shadow .25s}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px -14px var(--accent)}
+.tile img{transition:transform .5s}
+.tile:hover img{transform:scale(1.04)}
+.tile button{overflow:hidden}
+.btn{transition:transform .2s,border-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px var(--cyan)}
+/* timeline dots light up as they scroll into view (browsers without scroll timelines just show them) */
+@supports (animation-timeline:view()){
+.row::before{animation:dot linear both;animation-timeline:view();animation-range:entry 20% cover 45%}
+@keyframes dot{from{background:var(--bg);box-shadow:none}to{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}}
+}
+/* dialogs: open with a short scale-in, backdrop fades */
+dialog[open]{animation:pop .25s cubic-bezier(.2,.7,.2,1)}
+dialog[open]::backdrop{animation:fade .25s}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .work{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;list-style:none}
