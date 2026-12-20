@@ -1,5 +1,6 @@
 """Generates index.html. Page texts live in projects.toml, translations in lang/, the layout here. Run: python build.py"""
 import os, re, tomllib
+import demos
 from html import escape as e
 
 GH = 'https://github.com/Specht1000/'
@@ -59,6 +60,11 @@ def tile(p):
             f'<span class="stack">{e(stack(p["stack"][:4]))}</span></button></li>')
 
 
+def movie(key):
+    d = demos.demo(key)
+    return f'<figure class="movie">{d}<figcaption>{e(t("Animation of how it works, not a recording"))}</figcaption></figure>' if d else ''
+
+
 def dialog(p):
     shots = ''.join(f'<figure><a href="img/{n}.webp" target="_blank"><img src="img/{n}.webp" alt="{e(t(a))}" loading="lazy"></a>'
                     f'<figcaption>{e(t(a))}</figcaption></figure>' for n, a in p['images'])
@@ -66,7 +72,7 @@ def dialog(p):
     link = (f'<div class="doclinks">{repo}{"".join(doc_link(*d) for d in p.get("docs", []))}</div>'
             + ('' if p['repo'] else f'<p class="note">{e(t("The repository is private."))}</p>'))
     return (f'<dialog id="{p["key"]}" aria-labelledby="t-{p["key"]}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form>'
-            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p>{techs(p["stack"])}'
+            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p>{techs(p["stack"])}{movie(p["key"])}'
             f'{link}' + (f'<div class="gallery">{shots}</div>' if shots else '') + f'<p class="note">{e(t(p["note"]))}</p></dialog>')
 
 

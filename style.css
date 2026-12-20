@@ -137,3 +137,8 @@ dialog .note{color:var(--mute);font-size:.9rem;margin-top:20px}
 .lead .name{font-size:1.4rem}
 dialog{padding:20px}
 section{padding-top:64px}}
+
+.movie{margin:24px 0 0}
+.demo{display:block;width:100%;height:auto;font-family:inherit}
+.movie figcaption{color:var(--mute);font-size:.85rem;padding-top:8px}
+@media (prefers-reduced-motion:reduce){.movie{display:none}}
