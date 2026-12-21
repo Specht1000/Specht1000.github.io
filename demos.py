@@ -47,40 +47,6 @@ def grid():
     return ''.join(f'<path d="M0 {y}H{W}" stroke="{LINE}" opacity=".45"/>' for y in range(30, H, 30)) + ''.join(f'<path d="M{x} 0V{H}" stroke="{LINE}" opacity=".45"/>' for x in range(40, W, 40))
 
 
-def ecg(chip, sub):
-    D = 8
-    n = 'M0 150H28L38 138L48 150H62L68 160L76 60L84 176L90 150H112L126 128L140 150H160'
-    v = 'M0 150H40L58 50L96 190L130 176L160 150'
-    beats, marks = '', ''
-    for i in range(8):
-        ventr = i % 4 == 2
-        beats += f'<path d="{v if ventr else n}" transform="translate({i * 160} 0)"/>'
-        x, y = (i * 160 + (58 if ventr else 76)), (50 if ventr else 60)
-        col = P if ventr else C
-        marks += f'<circle cx="{x}" cy="{y - 14}" r="5" fill="{col}"/>{text(x, y - 26, "V" if ventr else "N", 14, col, "middle", 800)}'
-    scroll = (f'<g>{beats}'.replace('<path ', f'<path fill="none" stroke="{C}" stroke-width="3" stroke-linejoin="round" ') + marks +
-              f'<animateTransform attributeName="transform" type="translate" values="0 0;-640 0" dur="{D}s" repeatCount="indefinite"/></g>')
-    heart = f'<g transform="translate(34 36)"><path d="M0 4C-12 -8 -4 -16 0 -9C4 -16 12 -8 0 4Z" fill="{P}"><animateTransform attributeName="transform" type="scale" values="1;1.25;1" dur=".8s" repeatCount="indefinite"/></path></g>'
-    return svg(grid() + f'<g style="filter:drop-shadow(0 0 5px {C})">{scroll}</g>' + f'<rect x="10" y="12" width="140" height="42" rx="8" fill="{BG}"/>' + heart
-               + text(56, 42, 'HR 72 bpm', 16, INK, weight=700) + text(16, 226, 'N normal beat, V ventricular beat', 12) + text(W - 16, 226, f'{chip}, {sub}', 12, A, 'end', 650))
-
-
-def sm4():
-    D = 10
-    cells = ''.join(f'<rect x="{16 + i * 19.2:.1f}" y="62" width="15" height="34" rx="3" fill="{LINE}"/>' for i in range(32))
-    lit = ''.join(on(.04 + i * .008, .66, f'<rect x="{16 + i * 19.2:.1f}" y="62" width="15" height="34" rx="3" fill="{P if i == 28 else C}"/>', D) for i in range(32))
-    bolt = on(.27, .34, f'<path d="M{16 + 28 * 19.2 + 6:.0f} 28L{16 + 28 * 19.2 - 4:.0f} 54H{16 + 28 * 19.2 + 6:.0f}L{16 + 28 * 19.2 - 2:.0f} 84L{16 + 28 * 19.2 + 18:.0f} 48H{16 + 28 * 19.2 + 8:.0f}Z" fill="{A}"/>', D)
-    good = '3d 91 0c a7 52 e8 1b 64 f0 2a 9e 77 c3 05 ba 48'.split()
-    bad = good[:]
-    for i in (2, 3, 9, 13):
-        bad[i] = ('7f', '10', 'd2', '6e')[(2, 3, 9, 13).index(i)]
-    row = lambda y, bytes_, hot: ''.join(text(16 + i * 38, y, b, 15, P if (hot and i in (2, 3, 9, 13)) else INK, weight=600) for i, b in enumerate(bytes_))
-    key = ''.join(on(.60 + i * .02, .97, text(16 + i * 38, 214, f'{(i * 37 + 11) % 256:02x}', 15, A, weight=700), D) for i in range(16))
-    return svg(grid() + cells + lit + bolt + text(16, 50, '32 rounds of SM4', 13)
-               + on(.27, .66, text(W - 90, 50, 'a fault flips bits in a late round', 13, P, 'end', 700), D)
-               + text(16, 118, 'correct ciphertext', 12) + row(138, good, False)
-               + on(.36, .97, text(16, 162, 'faulty ciphertext', 12) + row(180, bad, True), D)
-               + on(.60, .97, text(16, 206, 'master key bytes recovered', 12, A), D) + key.replace('y="214"', 'y="224"'), 0.25)
 def gc():
     D = 15
     shots = [('gc-clock', 'Clock mode with weather'), ('gc-notice', 'A platinum arrives'), ('gc-overview', 'Trophy totals'), ('gc-stats', 'Statistics'), ('gc-platinums', 'What to play next')]
@@ -181,9 +147,8 @@ def crossword():
     done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
     caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
     return svg(out + wrong + done + caps, 0.45)
-DEMOS = {'ecg1': lambda: ecg('ESP32-S3 + AD8232', 'beats classified by a CNN on the PC'), 'ecg2': lambda: ecg('STM32F072', 'beats classified on the device'),
-         'sm4': sm4, 'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
-INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst')
+DEMOS = {'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2')
 
 
 def demo(key, t=lambda s: s):
@@ -195,6 +160,13 @@ def demo(key, t=lambda s: s):
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+SM4_S = ['Key (hex)', 'Plaintext (hex)', 'Random key', 'Ciphertext', 'Matches the official SM4 test vector', 'Fault in round', 'last round', 'Byte', 'Mask (hex)', 'Inject fault',
+         'Correct', 'Faulty', 'Difference', 'Recover the key', 'Enter 32 hex digits for the key and the plaintext, and a mask from 01 to FF', 'Master key recovered',
+         'faults used', 'The recovered key does not match', 'Attack: after each fault, keep only the key bytes that explain the output difference. Candidates left per byte:',
+         'Same round-input byte fault model and solver as the project, run in your browser']
+ECG_S = ['Raw signal', 'Band-pass', 'Derivative', 'Squared', 'Integrated', 'Noise', 'Threshold', 'Position', 'Heart rate', 'beats', 'bpm', 'No beats found',
+         'Real recording from my ESP32-S3 prototype', 'MIT-BIH record 233, the signal built into the firmware',
+         'Pan-Tompkins style detector running in your browser. More noise or a bad threshold makes it miss beats or invent them.']
 LST_S = ['Example 1', 'Example 2', 'Example with missed deadlines', 'Task', 'Compute', 'Period', 'Deadline', 'Add task', 'Remove', 'Time units', 'Context switches', 'Preemptions',
          'Lowercase letter: ran after its deadline. Dot: CPU idle.', 'Least slack runs first, ported from the project code']
 DOG_S = ['Move the pointer over the box: the dog chases it. Keep still and it takes a nap.']
@@ -213,6 +185,33 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'sm4':
+        s = {k: t(k) for k in SM4_S}
+        return (f'<div class="play" data-kind="sm4" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts">'
+                f'<label class="size wide">{esc(s["Key (hex)"])} <input class="k" value="0123456789ABCDEFFEDCBA9876543210" maxlength="32" spellcheck="false"></label>'
+                f'<label class="size wide">{esc(s["Plaintext (hex)"])} <input class="p" value="0123456789ABCDEFFEDCBA9876543210" maxlength="32" spellcheck="false"></label>'
+                f'<button type="button" class="rnd">{esc(s["Random key"])}</button></div>'
+                f'<p class="line">{esc(s["Ciphertext"])}: <code class="ct"></code> <b class="ok"></b></p>'
+                f'<div class="acts"><label class="size">{esc(s["Fault in round"])} <select class="fr"><option value="31">31 ({esc(s["last round"])})</option><option>30</option><option>29</option><option>28</option></select></label>'
+                f'<label class="size">{esc(s["Byte"])} <select class="fb"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>'
+                f'<label class="size">{esc(s["Mask (hex)"])} <input class="fm" value="01" maxlength="2" spellcheck="false"></label><button type="button" class="go">{esc(s["Inject fault"])}</button></div>'
+                f'<div class="cmp"></div><div class="acts"><button type="button" class="atk btn solid">{esc(s["Recover the key"])}</button></div>'
+                f'<p class="hint">{esc(s[SM4_S[18]])}</p><div class="rks"></div><p class="out" role="status" aria-live="polite"></p><p class="hint">{esc(s[SM4_S[19]])}</p></div>')
+    if key in ('ecg1', 'ecg2'):
+        s = {k: t(k) for k in ECG_S}
+        if key == 'ecg1':
+            rows = open('assets/ecg_raw.csv').read().split('\n')[1:]
+            x, fs, win, src = [int(r.split(',')[1]) for r in rows if r][520:], 100, 800, s[ECG_S[12]]
+        else:
+            x, fs, win, src = [int(v) for v in open('assets/demo_record.txt').read().split(',')], 360, 900, s[ECG_S[13]]
+        return (f'<div class="play" data-kind="ecg" data-fs="{fs}" data-win="{win}" data-x="{",".join(map(str, x))}" data-s="{esc(json.dumps(s, ensure_ascii=False))}">'
+                f'<p class="hint">{esc(src)}</p><div class="tabs">'
+                + ''.join(f'<button type="button" class="stg" data-st="{i}" aria-pressed="{"true" if i == 0 else "false"}">{esc(s[k])}</button>' for i, k in enumerate(ECG_S[:5]))
+                + f'</div><svg class="ecgsvg" viewBox="0 0 640 220" aria-hidden="true"></svg><div class="acts">'
+                f'<label class="size">{esc(s["Noise"])} <input type="range" class="nz" min="0" max="100" value="0"></label>'
+                f'<label class="size">{esc(s["Threshold"])} <input type="range" class="th" min="10" max="90" value="40"></label>'
+                + (f'<label class="size">{esc(s["Position"])} <input type="range" class="pos" min="0" max="{len(x) - win}" step="20" value="0"></label>' if len(x) > win else '')
+                + f'</div><p class="out" role="status"></p><p class="hint">{esc(s[ECG_S[14]])}</p></div>')
     if key == 'lst':
         s = {k: t(k) for k in LST_S}
         return (f'<div class="play" data-kind="lst" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts">'
@@ -262,7 +261,52 @@ LST_FN = r'''function lst(tasks, T) {
 }
 '''
 
-JS = LST_FN + r'''
+SM4_FN = r'''const SB=[214, 144, 233, 254, 204, 225, 61, 183, 22, 182, 20, 194, 40, 251, 44, 5, 43, 103, 154, 118, 42, 190, 4, 195, 170, 68, 19, 38, 73, 134, 6, 153, 156, 66, 80, 244, 145, 239, 152, 122, 51, 84, 11, 67, 237, 207, 172, 98, 228, 179, 28, 169, 201, 8, 232, 149, 128, 223, 148, 250, 117, 143, 63, 166, 71, 7, 167, 252, 243, 115, 23, 186, 131, 89, 60, 25, 230, 133, 79, 168, 104, 107, 129, 178, 113, 100, 218, 139, 248, 235, 15, 75, 112, 86, 157, 53, 30, 36, 14, 94, 99, 88, 209, 162, 37, 34, 124, 59, 1, 33, 120, 135, 212, 0, 70, 87, 159, 211, 39, 82, 76, 54, 2, 231, 160, 196, 200, 158, 234, 191, 138, 210, 64, 199, 56, 181, 163, 247, 242, 206, 249, 97, 21, 161, 224, 174, 93, 164, 155, 52, 26, 85, 173, 147, 50, 48, 245, 140, 177, 227, 29, 246, 226, 46, 130, 102, 202, 96, 192, 41, 35, 171, 13, 83, 78, 111, 213, 219, 55, 69, 222, 253, 142, 47, 3, 255, 106, 114, 109, 108, 91, 81, 141, 27, 175, 146, 187, 221, 188, 127, 17, 217, 92, 65, 31, 16, 90, 216, 10, 193, 49, 136, 165, 205, 123, 189, 45, 116, 208, 18, 184, 229, 180, 176, 137, 105, 151, 74, 12, 150, 119, 126, 101, 185, 241, 9, 197, 110, 198, 132, 24, 240, 125, 236, 58, 220, 77, 32, 121, 238, 95, 62, 215, 203, 57, 72];
+const FK=[0xA3B1BAC6,0x56AA3350,0x677D9197,0xB27022DC].map(x=>x>>>0);
+const CK=Array.from({length:32},(_,i)=>[0,1,2,3].reduce((a,j)=>((a<<8)|((4*i+j)*7%256))>>>0,0));
+const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0, ror=(x,n)=>rol(x,32-n);
+const tau=x=>((SB[x>>>24]<<24)|(SB[x>>>16&255]<<16)|(SB[x>>>8&255]<<8)|SB[x&255])>>>0;
+const L=b=>(b^rol(b,2)^rol(b,10)^rol(b,18)^rol(b,24))>>>0, Lp=b=>(b^rol(b,13)^rol(b,23))>>>0;
+const T=x=>L(tau(x)), Tp=x=>Lp(tau(x)), Linv=y=>ror(L(L(L(y))),8);
+const hex8=w=>(w>>>0).toString(16).padStart(8,'0');
+function sm4keys(mk){const K=[0,1,2,3].map(i=>(mk[i]^FK[i])>>>0),rk=[];for(let i=0;i<32;i++){K[i+4]=(K[i]^Tp((K[i+1]^K[i+2]^K[i+3]^CK[i])>>>0))>>>0;rk.push(K[i+4]);}return rk;}
+function sm4enc(rk,pt,fault){const X=pt.slice();for(let i=0;i<32;i++){if(fault&&fault.r===i)X[i+1]=(X[i+1]^fault.m)>>>0;X[i+4]=(X[i]^T((X[i+1]^X[i+2]^X[i+3]^rk[i])>>>0))>>>0;}return [X[35],X[34],X[33],X[32]];}
+function sm4window(c,r,got){const X=[];X[32]=c[3];X[33]=c[2];X[34]=c[1];X[35]=c[0];for(let j=31;j>r;j--)X[j]=(X[j+4]^T((X[j+1]^X[j+2]^X[j+3]^got[j])>>>0))>>>0;return [X[r+1],X[r+2],X[r+3],X[r+4]];}
+function* sm4attack(rk,pt){
+  const C=sm4enc(rk,pt),got={};
+  for(let r=31;r>=28;r--){let v=0;
+    for(let j=0;j<4;j++){const sh=24-8*j;let cand=[...Array(256).keys()];
+      for(let b=0;b<8&&cand.length>1;b++){
+        const F=sm4enc(rk,pt,{r,m:((1<<b)<<sh)>>>0}),w=sm4window(C,r,got),f=sm4window(F,r,got);
+        const m=((w[0]^f[0])>>>sh)&255,q=((w[0]^w[1]^w[2])>>>sh)&255,d=(Linv((w[3]^f[3])>>>0)>>>sh)&255;
+        cand=cand.filter(g=>(SB[q^g]^SB[q^g^m])===d);
+        yield {r,j,count:cand.length};
+      }
+      v=((v|(cand[0]<<sh))>>>0);
+      yield {r,j,done:cand[0]};
+    }
+    got[r]=v;
+  }
+  const K=[];K[32]=got[28];K[33]=got[29];K[34]=got[30];K[35]=got[31];
+  for(let i=31;i>=0;i--)K[i]=(K[i+4]^Tp((K[i+1]^K[i+2]^K[i+3]^CK[i])>>>0))>>>0;
+  return [0,1,2,3].map(i=>(K[i]^FK[i])>>>0);
+}
+'''
+
+ECG_FN = r'''function ecgpt(x, fs, thr) {
+  const n = x.length, cma = (a, w) => { const h = w >> 1, P = new Float64Array(n + 1); for (let i = 0; i < n; i++) P[i + 1] = P[i] + a[i]; return Float64Array.from(a, (_, i) => { const lo = Math.max(0, i - h), hi = Math.min(n - 1, i + h); return (P[hi + 1] - P[lo]) / (hi - lo + 1); }); };
+  const sw = Math.max(1, Math.round(.03 * fs)), lw = Math.round(.2 * fs) | 1, m1 = cma(x, sw), m2 = cma(x, lw), bp = m1.map((v, i) => v - m2[i]);
+  const der = bp.map((_, i) => i && i < n - 1 ? (bp[i + 1] - bp[i - 1]) / 2 : 0), sq = der.map(v => v * v), mwi = cma(sq, Math.round(.15 * fs));
+  let max = 0; for (let i = n * .03 | 0; i < n * .97; i++) max = Math.max(max, mwi[i]);
+  const level = thr * max, ref = Math.round(.25 * fs), pk = [];
+  for (let i = 1; i < n - 1; i++) if (mwi[i] > level && mwi[i] >= mwi[i - 1] && mwi[i] > mwi[i + 1]) { if (pk.length && i - pk[pk.length - 1] < ref) { if (mwi[i] > mwi[pk[pk.length - 1]]) pk[pk.length - 1] = i; } else pk.push(i); }
+  const hw = Math.round(.1 * fs), beats = pk.map(i => { let b = i; for (let k = Math.max(0, i - hw); k <= Math.min(n - 1, i + hw); k++) if (Math.abs(bp[k]) > Math.abs(bp[b])) b = k; return b; });
+  const bpm = beats.length > 1 ? 60 * fs * (beats.length - 1) / (beats[beats.length - 1] - beats[0]) : 0;
+  return { bp, der, sq, mwi, level, beats, bpm };
+}
+'''
+
+JS = LST_FN + SM4_FN + ECG_FN + r'''
 for (const root of document.querySelectorAll('.play[data-kind]')) {
   const S = JSON.parse(root.dataset.s), $ = q => root.querySelector(q), out = $('.out');
   const pad = n => String(n).padStart(2, '0');
@@ -345,6 +389,57 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
     $('.add').onclick = () => { if (body.children.length < 6) { row(1, 6, 6); run(); } };
     root.querySelectorAll('.ex').forEach(b => b.onclick = () => { const [ts, t] = EX[+b.dataset.ex]; body.textContent = ''; ts.forEach(x => row(...x)); T.value = t; run(); });
     root.querySelector('.ex').click();
+
+  } else if (root.dataset.kind === 'sm4') {
+    const kI = $('.k'), pI = $('.p'), ct = $('.ct'), cmp = $('.cmp'), rks = $('.rks'), OFF = '0123456789ABCDEFFEDCBA9876543210', OFFC = '681EDF34D206965E86B3E94F536E4246';
+    const words = h => /^[0-9a-fA-F]{32}$/.test(h) ? [0, 1, 2, 3].map(i => parseInt(h.slice(8 * i, 8 * i + 8), 16) >>> 0) : null;
+    const bytes = ws => ws.flatMap(w => [w >>> 24, w >>> 16 & 255, w >>> 8 & 255, w & 255]), hx = b => b.toString(16).padStart(2, '0').toUpperCase();
+    const rand = () => [...Array(32)].map(() => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase();
+    let timer;
+    const cells = (b, ref) => '<span class="by">' + b.map((v, i) => '<i' + (ref && ref[i] !== v ? ' class="d"' : '') + '>' + hx(v) + '</i>').join('') + '</span>';
+    const update = () => {
+      cmp.textContent = ''; const k = words(kI.value), p = words(pI.value);
+      if (!k || !p) { ct.textContent = ''; $('.ok').textContent = ''; out.textContent = S[SM4_ERR]; return null; }
+      out.textContent = ''; const c = bytes(sm4enc(sm4keys(k), p)); ct.textContent = c.map(hx).join('');
+      $('.ok').textContent = kI.value.toUpperCase() === OFF && pI.value.toUpperCase() === OFF && ct.textContent === OFFC ? '✓ ' + S['Matches the official SM4 test vector'] : '';
+      return { k, p, rk: sm4keys(k) };
+    };
+    const SM4_ERR = 'Enter 32 hex digits for the key and the plaintext, and a mask from 01 to FF';
+    kI.oninput = pI.oninput = update; $('.rnd').onclick = () => { kI.value = rand(); update(); };
+    $('.go').onclick = () => {
+      const s = update(), m = parseInt($('.fm').value, 16); if (!s || !(m >= 1 && m <= 255)) { out.textContent = S[SM4_ERR]; return; }
+      const r = +$('.fr').value, j = +$('.fb').value, c = bytes(sm4enc(s.rk, s.p)), f = bytes(sm4enc(s.rk, s.p, { r, m: (m << (24 - 8 * j)) >>> 0 })), x = c.map((v, i) => v ^ f[i]);
+      cmp.innerHTML = '<div><em>' + S['Correct'] + '</em>' + cells(c) + '</div><div><em>' + S['Faulty'] + '</em>' + cells(f, c) + '</div><div><em>' + S['Difference'] + '</em>' + cells(x, x.map(() => 0)) + '</div>';
+    };
+    $('.atk').onclick = () => {
+      clearInterval(timer); const s = update(); if (!s) return; rks.textContent = ''; const cell = {};
+      for (let r = 31; r >= 28; r--) { const row = document.createElement('div'); row.innerHTML = '<em>rk' + r + '</em>'; for (let j = 0; j < 4; j++) { const e = document.createElement('i'); e.textContent = '256'; row.append(e); cell[r + '' + j] = e; } rks.append(row); }
+      const g = sm4attack(s.rk, s.p); let n = 0;
+      timer = setInterval(() => {
+        const st = g.next();
+        if (st.done) { clearInterval(timer); const hexk = st.value.map(hex8).join('').toUpperCase(); out.textContent = (hexk === kI.value.toUpperCase() ? S['Master key recovered'] + ': ' + hexk + ' ✓' : S['The recovered key does not match']) + '  (' + n + ' ' + S['faults used'] + ')'; return; }
+        const v = st.value, e = cell[v.r + '' + v.j];
+        if (v.done !== undefined) { e.textContent = hx(v.done); e.className = 'ok'; } else { n++; e.textContent = v.count; }
+      }, 90);
+    };
+    update();
+  } else if (root.dataset.kind === 'ecg') {
+    const X = root.dataset.x.split(',').map(Number), fs = +root.dataset.fs, win = +root.dataset.win, svg = $('.ecgsvg'), pos = $('.pos'), nz = $('.nz'), th = $('.th'), tabs = [...root.querySelectorAll('.stg')];
+    let seed = 7; const noise = Array.from(X, () => { const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; return r() + r() + r() - 1.5; });
+    let st = 0;
+    const draw = () => {
+      const o = pos ? +pos.value : 0, w = X.slice(o, o + win), lo = Math.min(...w), hi = Math.max(...w), amp = (hi - lo) * .3 * nz.value / 100;
+      const x = w.map((v, i) => v + amp * noise[o + i]), r = ecgpt(x, fs, th.value / 100), sig = Array.from([x, r.bp, r.der, r.sq, r.mwi][st]);
+      const a = Math.min(...sig), b = Math.max(...sig), px = i => i / (sig.length - 1) * 640, py = v => 14 + (1 - (v - a) / ((b - a) || 1)) * 180;
+      let h = ''; for (let s = 0; s * fs < sig.length; s++) h += '<path d="M' + px(s * fs) + ' 0V204" stroke="#1c2a52"/><text x="' + (px(s * fs) + 3) + '" y="216" fill="#8fa0c7" font-size="10">' + s + ' s</text>';
+      h += '<polyline fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" points="' + sig.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ') + '"/>';
+      if (st === 4) h += '<path d="M0 ' + py(r.level) + 'H640" stroke="#ffb224" stroke-dasharray="6 5"/>';
+      for (const i of r.beats) h += '<path d="M' + px(i) + ' 8V204" stroke="#ff4d8d" stroke-opacity=".55"/><circle cx="' + px(i) + '" cy="' + (st === 0 ? py(x[i]) : 10) + '" r="5" fill="#ff4d8d"/>';
+      svg.innerHTML = h;
+      out.textContent = r.beats.length ? S['Heart rate'] + ': ' + Math.round(r.bpm) + ' ' + S['bpm'] + '   (' + r.beats.length + ' ' + S['beats'] + ')' : S['No beats found'];
+    };
+    tabs.forEach(t => t.onclick = () => { st = +t.dataset.st; tabs.forEach(u => u.setAttribute('aria-pressed', u === t)); draw(); });
+    root.addEventListener('input', draw); draw();
   } else {
     const svg = $('.ringsvg'), log = $('.log'), src = $('.src'), dst = $('.dst'), N = 4, names = 'ABCD', cx = 130, cy = 120, R = 82;
     const pos = i => [cx + R * Math.sin(i * Math.PI / 2), cy - R * Math.cos(i * Math.PI / 2)];

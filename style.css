@@ -214,3 +214,28 @@ section{padding-top:64px}}
 .tl{padding-bottom:16px}
 @keyframes cellin{from{opacity:0;transform:scaleY(.4)}}
 @media (prefers-reduced-motion:reduce){.tl .c{animation:none}}
+
+.size.wide{flex:1 1 280px}
+.size.wide input,.fm,.play select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+.size.wide input{width:100%;font-family:Consolas,monospace;letter-spacing:.04em}
+.fm{width:60px;background:var(--panel);color:var(--ink)}
+.play .acts .rnd,.play .acts .go{cursor:pointer}
+.line{margin-top:12px}
+.line code{font-size:1rem;color:var(--cyan);letter-spacing:.04em}
+.line .ok{color:var(--amber);font-size:.85rem}
+.cmp{display:grid;gap:6px;margin-top:12px}
+.cmp>div{display:flex;gap:10px;align-items:center}
+.cmp em{width:80px;font-style:normal;color:var(--mute);font-size:.85rem}
+.by{display:flex;flex-wrap:wrap;gap:3px}
+.by i{font-style:normal;font-family:Consolas,monospace;font-size:.85rem;padding:3px 5px;border-radius:4px;background:var(--panel)}
+.by i.d{background:var(--pink);color:#08101e;font-weight:700}
+.rks{display:grid;gap:5px;margin-top:10px}
+.rks div{display:flex;gap:6px;align-items:center}
+.rks em{width:54px;font-style:normal;color:var(--mute);font-size:.85rem}
+.rks i{font-style:normal;min-width:48px;text-align:center;padding:5px 0;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-family:Consolas,monospace}
+.rks i.ok{background:var(--amber);border-color:var(--amber);color:#08101e;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tabs button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 12px;font-weight:600;font:inherit}
+.tabs button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#08101e}
+.ecgsvg{display:block;width:100%;height:auto;margin-top:12px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 30px;border-radius:8px}
+.size input[type=range]{width:170px;accent-color:var(--cyan);padding:0}
