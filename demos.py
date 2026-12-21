@@ -47,73 +47,26 @@ def grid():
     return ''.join(f'<path d="M0 {y}H{W}" stroke="{LINE}" opacity=".45"/>' for y in range(30, H, 30)) + ''.join(f'<path d="M{x} 0V{H}" stroke="{LINE}" opacity=".45"/>' for x in range(40, W, 40))
 
 
-def pallet():
-    D = 10
-    belt = f'<rect x="20" y="168" width="290" height="12" rx="4" fill="#14204a"/><path d="M26 174H306" stroke="{C}" stroke-width="2" stroke-dasharray="10 14"><animate attributeName="stroke-dashoffset" values="24;0" dur=".8s" repeatCount="indefinite"/></path>'
-    out = grid() + belt + f'<rect x="395" y="176" width="150" height="8" fill="#6b4a2a"/><rect x="408" y="184" width="124" height="6" fill="#4a3320"/>'
-    box = lambda x, y, c: f'<rect x="{x}" y="{y}" width="32" height="26" rx="3" fill="{c}" stroke="#000" stroke-opacity=".3"/>'
-    cols = [C, A, P, V, C, A]
-    push = []
-    for k in range(6):
-        a = k * .15 + .02
-        out += on(a, a + .11, mv(box(0, 0, cols[k]), [(30, 142), (270, 142)], a, a + .1, D), D)
-        out += on(a + .13, .97, box(404 + (k % 3) * 38, 176 - (k // 3 + 1) * 28, cols[k]), D)
-        push += [a + .1, a + .12]
-    kt = [0] + [t for t in push] + [1]
-    vals = [0] + [v for _ in range(6) for v in (0, 0)] + [0]
-    xs = [0]
-    for _ in range(6):
-        xs += [0, 70]
-    xs.append(0)
-    # pusher: out at each hit, back after
-    pk, pv = [0], [0]
-    for k in range(6):
-        a = k * .15 + .02
-        pk += [a + .1, a + .12, a + .14]
-        pv += [0, 70, 0]
-    pk.append(1)
-    pv.append(0)
-    out += (f'<rect x="276" y="138" width="14" height="34" fill="{MUT}"><animate attributeName="x" values="{";".join(str(276 + v) for v in pv)}" '
-            f'keyTimes="{";".join(f"{k:.3f}" for k in pk)}" dur="{D}s" repeatCount="indefinite"/></rect>')
-    out += text(20, 34, 'conveyor', 12) + text(20, 54, 'sensor event, queue, semaphore, pusher', 13, C, weight=700) + text(W - 20, 224, 'pallet', 12, MUT, 'end')
-    return svg(out)
-
-
-def crossword():
-    D = 10
-    grid_ = {(0, 0): 'R', (0, 1): 'O', (0, 2): 'B', (0, 3): 'O', (0, 4): 'T', (1, 0): 'A', (2, 0): 'M', (1, 2): 'U', (2, 2): 'S', (1, 4): 'A', (2, 4): 'G'}
-    order = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 0), (2, 0), (1, 2), (2, 2), (1, 4), (2, 4)]
-    t0 = {c: (.06 + i * .045) if c != (1, 2) else .46 for i, c in enumerate(order)}
-    t0[(2, 2)] = .52
-    t0[(1, 4)] = .6
-    t0[(2, 4)] = .65
-    X, Y, S = 150, 40, 56
-    out = ''
-    for r in range(3):
-        for c in range(5):
-            x, y = X + c * S, Y + r * S
-            if (r, c) not in grid_:
-                out += f'<rect x="{x}" y="{y}" width="{S - 4}" height="{S - 4}" rx="4" fill="#04070f"/>'
-                continue
-            out += f'<rect x="{x}" y="{y}" width="{S - 4}" height="{S - 4}" rx="4" fill="#0d1326" stroke="{LINE}" stroke-width="2"/>'
-            out += on(t0[(r, c)], .97, text(x + S / 2 - 2, y + 36, grid_[(r, c)], 28, INK, 'middle', 800), D)
-    wrong = on(.34, .43, f'<rect x="{X + 2 * S}" y="{Y + S}" width="{S - 4}" height="{S - 4}" rx="4" fill="{P}" fill-opacity=".25" stroke="{P}" stroke-width="2"/>' + text(X + 2 * S + S / 2 - 2, Y + S + 36, 'A', 28, P, 'middle', 800), D)
-    done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
-    caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
-    return svg(out + wrong + done + caps, 0.45)
-DEMOS = {'pallet': pallet, 'crossword': crossword}
-INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid', 'icobs')
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid', 'icobs', 'crossword', 'pallet')
 
 
 def demo(key, t=lambda s: s):
     if key in INTERACTIVE:
         return interactive(key, t)
-    return DEMOS[key]() if key in DEMOS else ''
+    return ''
 
 
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+CW_PRESETS = [('5x3 lattice', ['?????', '?.?.?', '?????']), ('5x5 lattice', ['?????', '?.?.?', '?????', '?.?.?', '?????']),
+              ('5x5 with a block', ['?????', '?.?.?', '?????', '?.?.?', '???.?']), ('No fill exists, watch it give up', ['??.??', '?.?.?', '?????', '?.?.?', '??.??'])]
+CW_S = [n for n, _ in CW_PRESETS] + ['Grid', 'Extra words (separated by spaces)', 'Speed', 'Solve', 'Clear', 'Click a cell to turn it into a block or back',
+        'Slot {s}: pattern {p}, {n} candidates', 'words placed', 'backtracks', 'Filled! Every crossing is a valid word.', 'No fill found within {n} steps. Add words or change the blocks.',
+        'Same ideas as the project: Trie wildcard search, most crossings first, recursive backtracking. The word list here is a small built-in one.', 'across', 'down']
+PAL_S = ['Add a box', 'Run', 'Pause', 'Speed', 'Tasks wait on semaphores', 'Tasks poll the sensors', 'Mode', 'Task', 'State', 'Running', 'Blocked', 'Polling',
+         'Queues and semaphores', 'subscribe queue', 'write queue', 'empty', 'Pallets finished', 'Illustrative CPU load', 'Event log',
+         'Measured on the real board: RAM 96% with tracing on the first build, 57% after tracing off; 14.6 mA at 48 MHz against 4.1 mA at 8 MHz. The load bar above is only an illustration of blocking against polling.']
 ICOBS_S = ['Arrow keys move Pac-Man. If nothing happens, click the game once.', 'Start', 'Background', 'Hard mode (faster, smarter ghosts)', 'Lives', 'Game over. Press Start to play again.',
            'You ate every dot!', 'The maze is stored as one half and mirrored, like the project keeps only part of the map in ROM', 'Left', 'Up', 'Down', 'Right', 'Press an arrow key to start']
 GC_SCREENS = [('gc-overview', 'Overview'), ('gc-stats', 'Stats'), ('gc-platinums', 'Platinums'), ('gc-social', 'Social'), ('gc-clock', 'Clock'), ('gc-calendar', 'Calendar'),
@@ -150,6 +103,25 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'crossword':
+        s = {k: t(k) for k in CW_S}
+        npre = len(CW_PRESETS)
+        return (f'<div class="play" data-kind="cw" data-s="{esc(json.dumps(s, ensure_ascii=False))}" data-g="{esc(json.dumps([g for _, g in CW_PRESETS]))}"><div class="acts">'
+                f'<label class="size">{esc(s["Grid"])} <select class="pre">' + ''.join(f'<option value="{i}">{esc(s[n])}</option>' for i, (n, _) in enumerate(CW_PRESETS)) + '</select></label>'
+                f'<label class="size wide">{esc(s[CW_S[npre + 1]])} <input class="xw" spellcheck="false" autocomplete="off"></label>'
+                f'<label class="size">{esc(s["Speed"])} <input type="range" class="spd" min="0" max="7" value="3"></label>'
+                f'<button type="button" class="go btn solid">{esc(s["Solve"])}</button><button type="button" class="clr">{esc(s["Clear"])}</button></div>'
+                f'<div class="cwg"></div><p class="out" role="status" aria-live="polite"></p><p class="stats"></p><p class="hint">{esc(s['Click a cell to turn it into a block or back'])}. {esc(s[CW_S[-3]])}</p></div>')
+    if key == 'pallet':
+        s = {k: t(k) for k in PAL_S}
+        names = ['vTaskRead', 'vTaskWrite', 'vTaskAscenseur', 'vTaskGateAndPusher', 'vTaskBoxGenerator']
+        return (f'<div class="play" data-kind="pal" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts"><button type="button" class="add btn solid">{esc(s["Add a box"])}</button>'
+                f'<button type="button" class="run">{esc(s["Pause"])}</button>'
+                f'<label class="size">{esc(s["Mode"])} <select class="mode"><option value="0">{esc(s["Tasks wait on semaphores"])}</option><option value="1">{esc(s["Tasks poll the sensors"])}</option></select></label>'
+                f'<label class="size">{esc(s["Speed"])} <input type="range" class="spd" min="1" max="6" value="3"></label></div>'
+                f'<svg class="palsvg" viewBox="0 0 520 160" role="img" aria-label="Palletizer"></svg>'
+                f'<table class="ptask"><tr><th>{esc(s["Task"])}</th><th>{esc(s["State"])}</th></tr>' + ''.join(f'<tr data-t="{i}"><td>{n}</td><td></td></tr>' for i, n in enumerate(names)) + '</table>'
+                f'<p class="stats"></p><div class="cpu"><span>{esc(s["Illustrative CPU load"])}</span><i><b></b></i></div><pre class="log" aria-live="off"></pre><p class="hint">{esc(s[PAL_S[-1]])}</p></div>')
     if key == 'icobs':
         s = {k: t(k) for k in ICOBS_S}
         pad = lambda dr, lab, sym: f'<button type="button" data-d="{dr}" aria-label="{esc(s[lab])}">{sym}</button>'
@@ -251,6 +223,82 @@ LST_FN = r'''function lst(tasks, T) {
 }
 '''
 
+CW_FN = r'''class Trie { constructor(){ this.r = {}; } add(w){ let n = this.r; for (const c of w) n = n[c] || (n[c] = {}); n.$ = 1; }
+  search(p){ const out = [], rec = (n, i, s) => { if (i === p.length) { if (n.$) out.push(s); return; } const c = p[i]; if (c === '?') { for (const k in n) if (k !== '$') rec(n[k], i + 1, s + k); } else if (n[c]) rec(n[c], i + 1, s + c); }; rec(this.r, 0, ''); return out; } }
+function cwslots(g) {
+  const R = g.length, C = g[0].length, S = [];
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { if (g[y][x] === '.') continue;
+    if ((x === 0 || g[y][x - 1] === '.') && x + 1 < C && g[y][x + 1] !== '.') { let l = 0; while (x + l < C && g[y][x + l] !== '.') l++; S.push({ y, x, dy: 0, dx: 1, l }); }
+    if ((y === 0 || g[y - 1][x] === '.') && y + 1 < R && g[y + 1][x] !== '.') { let l = 0; while (y + l < R && g[y + l][x] !== '.') l++; S.push({ y, x, dy: 1, dx: 0, l }); } }
+  const cells = s => [...Array(s.l)].map((_, i) => (s.y + s.dy * i) + ',' + (s.x + s.dx * i));
+  S.forEach(s => { s.c = cells(s); }); S.forEach(s => { s.k = S.filter(o => o !== s && o.c.some(c => s.c.includes(c))).length; });
+  return S.sort((a, b) => b.k - a.k || b.l - a.l);
+}
+const cwvow = w => [...w].filter(c => 'AEIOU'.includes(c)).length;
+function* cwsolve(g, trie, cap) {
+  const S = cwslots(g), used = new Set(); let steps = 0;
+  const pat = s => s.c.map(c => { const [y, x] = c.split(','); return g[y][x] === '' ? '?' : g[y][x]; }).join('');
+  function* rec(i) {
+    if (i === S.length) return true;
+    const s = S[i], p = pat(s), cands = trie.search(p).filter(w => !used.has(w)).sort((a, b) => cwvow(b) - cwvow(a) || (a < b ? -1 : 1));
+    yield { k: 'try', s, p, n: cands.length };
+    for (const w of cands) {
+      const prev = s.c.map(c => { const [y, x] = c.split(','); return g[y][x]; });
+      s.c.forEach((c, j) => { const [y, x] = c.split(','); g[y][x] = w[j]; }); used.add(w);
+      yield { k: 'put', s, w }; if (++steps > cap) return false;
+      if (yield* rec(i + 1)) return true;
+      if (steps > cap) return false;
+      used.delete(w); s.c.forEach((c, j) => { const [y, x] = c.split(','); g[y][x] = prev[j]; });
+      yield { k: 'back', s, w };
+    }
+    return false;
+  }
+  const ok = yield* rec(0);
+  return { ok, steps, slots: S.length };
+}
+'''
+
+CW_WORDS = {"3": ["ACE", "ACT", "ADD", "AGE", "AGO", "AID", "AIM", "AIR", "ALL", "AND", "ANT", "ANY", "APE", "ARC", "ARE", "ARM", "ART", "ASH", "ASK", "ATE", "AWE", "BAD", "BAG", "BAN", "BAR", "BAT", "BAY", "BED", "BEE", "BET", "BIG", "BIT", "BOW", "BOX", "BOY", "BUD", "BUG", "BUS", "BUT", "BUY", "CAB", "CAN", "CAP", "CAR", "CAT", "COW", "CRY", "CUP", "CUT", "DAD", "DAY", "DEN", "DIG", "DIM", "DOG", "DOT", "DRY", "DUE", "EAR", "EAT", "EGG", "END", "EYE", "FAN", "FAR", "FAT", "FED", "FEE", "FEW", "FIG", "FIT", "FIX", "FLY", "FOG", "FOR", "FOX", "FUN", "GAP", "GAS", "GEL", "GET", "GOD", "GOT", "GUN", "GUT", "GUY", "HAD", "HAM", "HAS", "HAT", "HAY", "HER", "HID", "HIM", "HIP", "HIS", "HIT", "HOT", "HOW", "HUB", "HUG", "ICE", "INK", "INN", "ION", "ITS", "JAM", "JAR", "JAW", "JOB", "JOY", "KEY", "KID", "KIT", "LAB", "LAP", "LAW", "LAY", "LEG", "LET", "LID", "LIE", "LIP", "LOG", "LOT", "LOW", "MAD", "MAN", "MAP", "MAT", "MAY", "MEN", "MET", "MIX", "MUD", "MUG", "NAP", "NET", "NEW", "NOD", "NOR", "NOT", "NOW", "NUT", "OAK", "ODD", "OFF", "OIL", "OLD", "ONE", "OUR", "OUT", "OWL", "PAD", "PAN", "PAY", "PEA", "PEN", "PET", "PIE", "PIG", "PIN", "PIT", "POT", "PUB", "PUT", "RAD", "RAN", "RAT", "RAW", "RAY", "RED", "RIB", "RID", "RIM", "RIP", "ROD", "ROW", "RUB", "RUG", "RUN", "SAD", "SAT", "SAW", "SAY", "SEA", "SEE", "SET", "SHE", "SHY", "SIN", "SIP", "SIR", "SIT", "SIX", "SKI", "SKY", "SLY", "SON", "SPY", "SUN", "TAB", "TAG", "TAN", "TAP", "TAX", "TEA", "TEN", "THE", "TIE", "TIN", "TIP", "TOE", "TON", "TOO", "TOP", "TOY", "TRY", "TUB", "TWO", "USE", "VAN", "VAT", "WAS", "WAX", "WAY", "WEB", "WED", "WET", "WHO", "WHY", "WIN", "WIT", "WON", "YES", "YET", "YOU", "ZIP"], "4": ["ABLE", "ACID", "ALSO", "AREA", "ARMY", "ATOM", "AUNT", "BACK", "BAKE", "BALL", "BAND", "BANK", "BASE", "BATH", "BEAM", "BEAR", "BEAT", "BELL", "BELT", "BEND", "BEST", "BIKE", "BIRD", "BITE", "BLUE", "BOAT", "BODY", "BOLD", "BOLT", "BONE", "BOOK", "BOOT", "BORN", "BOSS", "BOWL", "BULB", "BURN", "BUSH", "BUSY", "CAFE", "CAKE", "CALM", "CAME", "CAMP", "CARD", "CARE", "CART", "CASE", "CASH", "CAST", "CELL", "CHIP", "CITY", "CLAY", "CLIP", "CLUB", "COAL", "COAT", "CODE", "COIN", "COLD", "COME", "COOK", "COOL", "COPY", "CORD", "CORE", "CORN", "COST", "CREW", "CROP", "CUBE", "CUTE", "DARK", "DATA", "DATE", "DAWN", "DAYS", "DEAD", "DEAF", "DEAL", "DEAR", "DEEP", "DEER", "DESK", "DIAL", "DICE", "DIET", "DIRT", "DISH", "DISK", "DOCK", "DOES", "DOME", "DONE", "DOOR", "DOSE", "DOWN", "DRAW", "DREW", "DROP", "DRUM", "DUCK", "DUST", "DUTY", "EACH", "EARN", "EASE", "EAST", "EASY", "EDGE", "ELSE", "EVEN", "EVER", "FACE", "FACT", "FAIL", "FAIR", "FALL", "FARM", "FAST", "FATE", "FEAR", "FEED", "FEEL", "FEET", "FELL", "FELT", "FERN", "FILE", "FILL", "FILM", "FIND", "FINE", "FIRE", "FIRM", "FISH", "FIVE", "FLAG", "FLAT", "FLOW", "FOAM", "FOLD", "FOLK", "FOOD", "FOOT", "FORK", "FORM", "FORT", "FOUR", "FREE", "FROM", "FUEL", "FULL", "FUND", "GAIN", "GAME", "GATE", "GEAR", "GIFT", "GIRL", "GIVE", "GLAD", "GLOW", "GOAL", "GOAT", "GOLD", "GOLF", "GOOD", "GRAB", "GRAY", "GREW", "GRID", "GRIN", "GROW", "GULF", "HAIR", "HALF", "HALL", "HAND", "HANG", "HARD", "HARM", "HATE", "HAVE", "HEAD", "HEAL", "HEAR", "HEAT", "HELD", "HELP", "HERB", "HERE", "HERO", "HIDE", "HIGH", "HILL", "HINT", "HOLD", "HOLE", "HOLY", "HOME", "HOOD", "HOOK", "HOPE", "HORN", "HOST", "HOUR", "HUGE", "HUNT", "HURT", "IDEA", "INCH", "IRON", "ITEM", "JAZZ", "JOIN", "JOKE", "JUMP", "JUNE", "JURY", "JUST", "KEEN", "KEEP", "KEPT", "KICK", "KIND", "KING", "KISS", "KNEE", "KNEW", "KNOW", "LACK", "LADY", "LAKE", "LAMP", "LAND", "LANE", "LAST", "LATE", "LAWN", "LAZY", "LEAD", "LEAF", "LEAN", "LEFT", "LEND", "LESS", "LIFE", "LIFT", "LIKE", "LIME", "LINE", "LINK", "LION", "LIST", "LIVE", "LOAD", "LOAN", "LOCK", "LOFT", "LONG", "LOOK", "LOOP", "LORD", "LOSE", "LOSS", "LOST", "LOUD", "LOVE", "LUCK", "LUNG", "MADE", "MAIL", "MAIN", "MAKE", "MALE", "MALL", "MANY", "MARK", "MASK", "MASS", "MATE", "MATH", "MEAL", "MEAN", "MEAT", "MEET", "MELT", "MENU", "MERE", "MILD", "MILK", "MILL", "MIND", "MINE", "MINT", "MISS", "MODE", "MOLD", "MOOD", "MOON", "MORE", "MOST", "MOVE", "MUCH", "MUST", "NAIL", "NAME", "NAVY", "NEAR", "NEAT", "NECK", "NEED", "NEST", "NEWS", "NEXT", "NICE", "NINE", "NODE", "NONE", "NOON", "NORM", "NOSE", "NOTE", "NOUN", "OVEN", "OVER", "PACE", "PACK", "PAGE", "PAID", "PAIN", "PAIR", "PALM", "PARK", "PART", "PASS", "PAST", "PATH", "PEAK", "PEAR", "PEEL", "PICK", "PILE", "PINE", "PINK", "PIPE", "PLAN", "PLAY", "PLOT", "PLUG", "PLUS", "POEM", "POET", "POLE", "POLL", "POND", "PONY", "POOL", "POOR", "PORT", "POSE", "POST", "POUR", "PRAY", "PULL", "PULP", "PUMP", "PURE", "PUSH", "QUIT", "RACE", "RACK", "RAIL", "RAIN", "RANK", "RARE", "RATE", "READ", "REAL", "REAR", "RELY", "RENT", "REST", "RICE", "RICH", "RIDE", "RING", "RISE", "RISK", "ROAD", "ROCK", "ROLE", "ROLL", "ROOF", "ROOM", "ROOT", "ROPE", "ROSE", "RULE", "RUSH", "SAFE", "SAGE", "SAIL", "SALT", "SAME", "SAND", "SAVE", "SEAT", "SEED", "SEEK", "SEEM", "SEEN", "SELF", "SELL", "SEND", "SENT", "SHED", "SHIP", "SHOE", "SHOP", "SHOT", "SHOW", "SHUT", "SICK", "SIDE", "SIGN", "SILK", "SING", "SINK", "SITE", "SIZE", "SKIN", "SKIP", "SLAM", "SLIM", "SLIP", "SLOW", "SNAP", "SNOW", "SOAP", "SOIL", "SOLD", "SOLE", "SOME", "SONG", "SOON", "SORT", "SOUL", "SOUP", "SPIN", "SPOT", "STAR", "STAY", "STEM", "STEP", "STIR", "STOP", "SUCH", "SUIT", "SURE", "SWIM", "TAIL", "TAKE", "TALE", "TALK", "TALL", "TANK", "TAPE", "TASK", "TEAM", "TEAR", "TELL", "TEND", "TENT", "TERM", "TEST", "TEXT", "THAN", "THAT", "THEM", "THEN", "THEY", "THIN", "THIS", "THUS", "TIDE", "TIDY", "TILE", "TILL", "TIME", "TINY", "TIRE", "TOAD", "TOLD", "TOLL", "TOMB", "TONE", "TOOK", "TOOL", "TORN", "TOUR", "TOWN", "TRAP", "TREE", "TRIM", "TRIP", "TRUE", "TUBE", "TUNE", "TURN", "TWIN", "TYPE", "UNIT", "UPON", "URGE", "USED", "USER", "VAST", "VERY", "VIEW", "VINE", "VOID", "VOTE", "WAGE", "WAIT", "WAKE", "WALK", "WALL", "WANT", "WARM", "WARN", "WASH", "WAVE", "WEAK", "WEAR", "WEEK", "WELL", "WENT", "WERE", "WEST", "WHAT", "WHEN", "WHOM", "WIDE", "WIFE", "WILD", "WILL", "WIND", "WINE", "WING", "WIRE", "WISE", "WISH", "WITH", "WOOD", "WOOL", "WORD", "WORE", "WORK", "WORM", "WORN", "WRAP", "YARD", "YARN", "YEAR", "YELL", "ZERO", "ZONE"], "5": ["ABOUT", "ABOVE", "ABUSE", "ACTOR", "ADAPT", "ADMIT", "ADOPT", "ADULT", "AFTER", "AGAIN", "AGENT", "AGREE", "AHEAD", "ALARM", "ALBUM", "ALERT", "ALIKE", "ALIVE", "ALLOW", "ALONE", "ALONG", "ALTER", "AMONG", "ANGEL", "ANGER", "ANGLE", "ANGRY", "APART", "APPLE", "APPLY", "ARENA", "ARGUE", "ARISE", "ARMOR", "ASIDE", "ASSET", "AUDIO", "AVOID", "AWAKE", "AWARD", "AWARE", "BADLY", "BAKER", "BASIC", "BASIS", "BEACH", "BEGAN", "BEGIN", "BEING", "BELOW", "BENCH", "BIRTH", "BLACK", "BLADE", "BLAME", "BLANK", "BLAST", "BLAZE", "BLEED", "BLEND", "BLESS", "BLIND", "BLOCK", "BLOOD", "BLOOM", "BOARD", "BOAST", "BONUS", "BOOST", "BOOTH", "BOUND", "BRAIN", "BRAND", "BRASS", "BRAVE", "BREAD", "BREAK", "BREED", "BRICK", "BRIDE", "BRIEF", "BRING", "BROAD", "BROKE", "BROWN", "BRUSH", "BUILD", "BUILT", "BUNCH", "BURST", "BUYER", "CABIN", "CABLE", "CANDY", "CARRY", "CARVE", "CATCH", "CAUSE", "CHAIN", "CHAIR", "CHALK", "CHARM", "CHART", "CHASE", "CHEAP", "CHECK", "CHEEK", "CHEER", "CHESS", "CHEST", "CHIEF", "CHILD", "CHILL", "CHINA", "CHIPS", "CHOIR", "CHOSE", "CHUNK", "CIVIL", "CLAIM", "CLASS", "CLEAN", "CLEAR", "CLERK", "CLICK", "CLIFF", "CLIMB", "CLOCK", "CLOSE", "CLOTH", "CLOUD", "CLOWN", "COACH", "COAST", "COULD", "COUNT", "COURT", "COVER", "CRACK", "CRAFT", "CRANE", "CRASH", "CRAWL", "CRAZY", "CREAM", "CRIME", "CRISP", "CROSS", "CROWD", "CROWN", "CRUEL", "CRUSH", "CURVE", "CYCLE", "DAILY", "DAIRY", "DANCE", "DEALT", "DEATH", "DEBUT", "DELAY", "DEPTH", "DEVIL", "DIARY", "DIRTY", "DOUBT", "DOZEN", "DRAFT", "DRAIN", "DRAMA", "DRANK", "DRAWN", "DREAM", "DRESS", "DRIED", "DRIFT", "DRILL", "DRINK", "DRIVE", "DROVE", "EAGER", "EAGLE", "EARLY", "EARTH", "EIGHT", "ELBOW", "ELECT", "ELITE", "EMPTY", "ENEMY", "ENJOY", "ENTER", "ENTRY", "EQUAL", "ERROR", "ESSAY", "EVENT", "EVERY", "EXACT", "EXIST", "EXTRA", "FAITH", "FALSE", "FANCY", "FAULT", "FEAST", "FENCE", "FEVER", "FIBER", "FIELD", "FIFTH", "FIFTY", "FIGHT", "FINAL", "FIRST", "FLAME", "FLASH", "FLEET", "FLESH", "FLOAT", "FLOOD", "FLOOR", "FLOUR", "FLUID", "FLUSH", "FOCUS", "FORCE", "FORGE", "FORTH", "FORTY", "FORUM", "FOUND", "FRAME", "FRANK", "FRAUD", "FRESH", "FRONT", "FROST", "FRUIT", "FULLY", "FUNNY", "GHOST", "GIANT", "GIVEN", "GLASS", "GLOBE", "GLORY", "GLOVE", "GRACE", "GRADE", "GRAIN", "GRAND", "GRANT", "GRAPE", "GRAPH", "GRASP", "GRASS", "GRAVE", "GREAT", "GREEN", "GREET", "GRIEF", "GRILL", "GRIND", "GROSS", "GROUP", "GROWN", "GUARD", "GUESS", "GUEST", "GUIDE", "HABIT", "HAPPY", "HARSH", "HEART", "HEAVY", "HEDGE", "HELLO", "HENCE", "HONEY", "HONOR", "HORSE", "HOTEL", "HOUSE", "HUMAN", "HUMOR", "HURRY", "IDEAL", "IMAGE", "IMPLY", "INDEX", "INNER", "INPUT", "IRONY", "ISSUE", "IVORY", "JEANS", "JOINT", "JUDGE", "JUICE", "KNIFE", "KNOCK", "KNOWN", "LABEL", "LABOR", "LARGE", "LASER", "LATER", "LAUGH", "LAYER", "LEARN", "LEASE", "LEAST", "LEAVE", "LEGAL", "LEMON", "LEVEL", "LIGHT", "LIMIT", "LINEN", "LIVER", "LOBBY", "LOCAL", "LOGIC", "LOOSE", "LOVER", "LOWER", "LOYAL", "LUCKY", "LUNCH", "MAGIC", "MAJOR", "MAKER", "MARCH", "MATCH", "MAYBE", "MAYOR", "MEANT", "MEDAL", "MEDIA", "MERIT", "METAL", "METER", "MIGHT", "MINOR", "MINUS", "MIXED", "MODEL", "MONEY", "MONTH", "MORAL", "MOTOR", "MOUNT", "MOUSE", "MOUTH", "MOVIE", "MUSIC", "NAKED", "NERVE", "NEVER", "NEWLY", "NIGHT", "NOBLE", "NOISE", "NORTH", "NOVEL", "NURSE", "OCCUR", "OCEAN", "OFFER", "OFTEN", "OLIVE", "ONION", "OPERA", "ORBIT", "ORDER", "ORGAN", "OTHER", "OUGHT", "OUTER", "OWNER", "PAINT", "PANEL", "PANIC", "PAPER", "PARTY", "PASTA", "PATCH", "PAUSE", "PEACE", "PEARL", "PHASE", "PHONE", "PHOTO", "PIANO", "PIECE", "PILOT", "PITCH", "PIZZA", "PLACE", "PLAIN", "PLANE", "PLANT", "PLATE", "PLAZA", "POINT", "POLAR", "PORCH", "POUND", "POWER", "PRESS", "PRICE", "PRIDE", "PRIME", "PRINT", "PRIOR", "PRIZE", "PROOF", "PROUD", "PROVE", "PULSE", "PUNCH", "PUPIL", "QUEEN", "QUEST", "QUICK", "QUIET", "QUITE", "QUOTE", "RADIO", "RAISE", "RANGE", "RAPID", "RATIO", "REACH", "REACT", "READY", "REALM", "REBEL", "REFER", "RELAX", "REPLY", "RIDER", "RIDGE", "RIFLE", "RIGHT", "RIGID", "RISKY", "RIVAL", "RIVER", "ROAST", "ROBIN", "ROBOT", "ROCKY", "ROMAN", "ROUGH", "ROUND", "ROUTE", "ROYAL", "RURAL", "SAINT", "SALAD", "SAUCE", "SCALE", "SCARE", "SCENE", "SCOPE", "SCORE", "SCOUT", "SCREW", "SENSE", "SERVE", "SEVEN", "SHADE", "SHAKE", "SHALL", "SHAPE", "SHARE", "SHARP", "SHEEP", "SHEET", "SHELF", "SHELL", "SHIFT", "SHINE", "SHIRT", "SHOCK", "SHOOT", "SHORE", "SHORT", "SHOWN", "SIGHT", "SILLY", "SINCE", "SIXTH", "SIXTY", "SKILL", "SKIRT", "SLEEP", "SLICE", "SLIDE", "SLOPE", "SMALL", "SMART", "SMELL", "SMILE", "SMOKE", "SNAKE", "SOLAR", "SOLID", "SOLVE", "SORRY", "SOUND", "SOUTH", "SPACE", "SPARE", "SPEAK", "SPEED", "SPELL", "SPEND", "SPICE", "SPILL", "SPINE", "SPLIT", "SPOKE", "SPORT", "SPRAY", "SQUAD", "STACK", "STAFF", "STAGE", "STAIR", "STAKE", "STAMP", "STAND", "STARE", "START", "STATE", "STEAK", "STEAL", "STEAM", "STEEL", "STEEP", "STICK", "STILL", "STOCK", "STONE", "STOOD", "STORE", "STORM", "STORY", "STOVE", "STRIP", "STUCK", "STUDY", "STUFF", "STYLE", "SUGAR", "SUITE", "SUPER", "SWEET", "SWEPT", "SWIFT", "SWING", "SWORD", "TABLE", "TASTE", "TEACH", "TEASE", "TEETH", "THANK", "THEME", "THERE", "THICK", "THING", "THINK", "THIRD", "THOSE", "THREE", "THREW", "THROW", "THUMB", "TIGER", "TIGHT", "TIMER", "TIRED", "TITLE", "TOAST", "TODAY", "TOKEN", "TOOTH", "TOPIC", "TOTAL", "TOUCH", "TOUGH", "TOWEL", "TOWER", "TOXIC", "TRACE", "TRACK", "TRADE", "TRAIL", "TRAIN", "TRAIT", "TREAT", "TREND", "TRIAL", "TRIBE", "TRICK", "TRIED", "TROOP", "TRUCK", "TRULY", "TRUNK", "TRUST", "TRUTH", "TWICE", "TWIST", "UNCLE", "UNDER", "UNION", "UNITY", "UNTIL", "UPPER", "UPSET", "URBAN", "USAGE", "USUAL", "VALID", "VALUE", "VALVE", "VIDEO", "VIRUS", "VISIT", "VITAL", "VOCAL", "VOICE", "VOTER", "WAGON", "WAIST", "WASTE", "WATCH", "WATER", "WEIGH", "WEIRD", "WHALE", "WHEAT", "WHEEL", "WHERE", "WHICH", "WHILE", "WHITE", "WHOLE", "WHOSE", "WIDOW", "WIDTH", "WOMAN", "WORLD", "WORRY", "WORSE", "WORST", "WORTH", "WOULD", "WOUND", "WRIST", "WRITE", "WRONG", "YACHT", "YOUNG", "YOUTH"]}
+
+PAL_FN = r'''function palSim() {
+  const s = { tick: 0, boxes: [], conv: true, pusher: 0, pT: 0, platform: false, lift: 0, lT: 0, pallet: 0, full: 0, done: 0, subQ: [], subs: [], cmdQ: [], sem: { gp: false, asc: false }, gp: 'S1', asc: 'L1', log: [], hist: [], state: {}, use: {} };
+  const sensor = id => ({ S1: s.boxes.some(b => b.x === 7), P_OUT: s.pusher === 2, P_BACK: s.pusher === 0, L1: s.platform && s.lift === 0, L_BOT: s.lift === 2, L_TOP: s.lift === 0 })[id];
+  const say = m => { s.log.push('[' + s.tick + '] ' + m); if (s.log.length > 9) s.log.shift(); };
+  const NEXT = {
+    gp: { S1: ['push', 'P_OUT', 'OUT'], OUT: ['retract', 'P_BACK', 'BACK'], BACK: [null, 'S1', 'S1'] },
+    asc: { L1: ['lower', 'L_BOT', 'DOWN'], DOWN: ['raise', 'L_TOP', 'UP'], UP: [null, 'L1', 'L1'] } };
+  const subscribe = (who, id) => { s.subQ.push({ who, id }); say((who === 'gp' ? 'GateAndPusher' : 'Ascenseur') + ': xQueueSend(xSubcribeQueue, ' + id + '), xSemaphoreTake -> Blocked'); };
+  const run = who => {
+    const [cmd, sub, nxt] = NEXT[who][s[who]]; s[who] = nxt; s.use[who] += 2;
+    if (cmd) { s.cmdQ.push(cmd); say((who === 'gp' ? 'GateAndPusher' : 'Ascenseur') + ': command "' + cmd + '" -> write queue'); }
+    subscribe(who, sub);
+  };
+  s.init = () => { subscribe('gp', 'S1'); subscribe('asc', 'L1'); };
+  s.step = (period, polling) => {
+    s.use = { read: 0, write: 0, asc: 0, gp: 0, gen: 0 }; 
+    if (s.tick % period === 0 && !s.boxes.some(b => b.x === 0)) { s.boxes.push({ x: 0 }); s.use.gen += 1; say('BoxGenerator: vTaskDelayUntil, new box'); }
+    s.addNow && ((s.addNow = false), !s.boxes.some(b => b.x === 0) && (s.boxes.push({ x: 0 }), s.use.gen += 1));
+    s.use.read += 1;
+    if (polling) {
+      for (const who of ['gp', 'asc']) { s.use[who] += 3; const sub = s.subQ.find(q => q.who === who) || s.subs.find(q => q.who === who); if (!sub) continue; if (sensor(sub.id)) { s.subQ = s.subQ.filter(q => q !== sub); s.subs = s.subs.filter(q => q !== sub); run(who); } }
+    } else {
+      s.subs.push(...s.subQ); s.subQ = [];
+      for (const sub of [...s.subs]) if (sensor(sub.id)) { s.subs.splice(s.subs.indexOf(sub), 1); s.sem[sub.who] = true; s.use.read += 1; say('vTaskRead: ' + sub.id + ' -> xSemaphoreGive(' + (sub.who === 'gp' ? 'xSemGateAndPusher' : 'xSemAscenseur') + ')'); }
+    }
+    while (s.cmdQ.length) { const c = s.cmdQ.shift(); s.use.write += 1; say('vTaskWrite: UART DMA frame "' + c + '"'); if (c === 'push') { s.conv = false; s.pT = 2; } else if (c === 'retract') { s.pT = 0; s.conv = true; } else if (c === 'lower') s.lT = 2; else s.lT = 0; }
+    if (!polling) for (const who of ['asc', 'gp']) if (s.sem[who]) { s.sem[who] = false; run(who); }
+    if (s.pusher !== s.pT) { s.pusher += Math.sign(s.pT - s.pusher); if (s.pusher === 2) { const b = s.boxes.find(b => b.x === 7); if (b && !s.platform && s.lift === 0) { s.boxes.splice(s.boxes.indexOf(b), 1); s.platform = true; } } }
+    if (s.lift !== s.lT) { s.lift += Math.sign(s.lT - s.lift); if (s.lift === 2 && s.platform) { s.platform = false; s.pallet++; if (s.pallet === 4) { s.full = 3; say('Pallet full: removed'); } } }
+    if (s.full && --s.full === 0) { s.pallet = 0; s.done++; }
+    if (s.conv) for (const b of [...s.boxes].sort((a, c) => c.x - a.x)) if (b.x < 7 && !s.boxes.some(o => o.x === b.x + 1)) b.x++;
+    const total = Object.values(s.use).reduce((a, c) => a + c, 0); s.cpu = Math.min(100, total * 10);
+    s.hist.push({ ...s.use }); if (s.hist.length > 48) s.hist.shift(); s.tick++;
+  };
+  s.sensor = sensor; s.init();
+  return s;
+}
+'''
+
 SM4_FN = r'''const SB=[214, 144, 233, 254, 204, 225, 61, 183, 22, 182, 20, 194, 40, 251, 44, 5, 43, 103, 154, 118, 42, 190, 4, 195, 170, 68, 19, 38, 73, 134, 6, 153, 156, 66, 80, 244, 145, 239, 152, 122, 51, 84, 11, 67, 237, 207, 172, 98, 228, 179, 28, 169, 201, 8, 232, 149, 128, 223, 148, 250, 117, 143, 63, 166, 71, 7, 167, 252, 243, 115, 23, 186, 131, 89, 60, 25, 230, 133, 79, 168, 104, 107, 129, 178, 113, 100, 218, 139, 248, 235, 15, 75, 112, 86, 157, 53, 30, 36, 14, 94, 99, 88, 209, 162, 37, 34, 124, 59, 1, 33, 120, 135, 212, 0, 70, 87, 159, 211, 39, 82, 76, 54, 2, 231, 160, 196, 200, 158, 234, 191, 138, 210, 64, 199, 56, 181, 163, 247, 242, 206, 249, 97, 21, 161, 224, 174, 93, 164, 155, 52, 26, 85, 173, 147, 50, 48, 245, 140, 177, 227, 29, 246, 226, 46, 130, 102, 202, 96, 192, 41, 35, 171, 13, 83, 78, 111, 213, 219, 55, 69, 222, 253, 142, 47, 3, 255, 106, 114, 109, 108, 91, 81, 141, 27, 175, 146, 187, 221, 188, 127, 17, 217, 92, 65, 31, 16, 90, 216, 10, 193, 49, 136, 165, 205, 123, 189, 45, 116, 208, 18, 184, 229, 180, 176, 137, 105, 151, 74, 12, 150, 119, 126, 101, 185, 241, 9, 197, 110, 198, 132, 24, 240, 125, 236, 58, 220, 77, 32, 121, 238, 95, 62, 215, 203, 57, 72];
 const FK=[0xA3B1BAC6,0x56AA3350,0x677D9197,0xB27022DC].map(x=>x>>>0);
 const CK=Array.from({length:32},(_,i)=>[0,1,2,3].reduce((a,j)=>((a<<8)|((4*i+j)*7%256))>>>0,0));
@@ -296,7 +344,7 @@ ECG_FN = r'''function ecgpt(x, fs, thr) {
 }
 '''
 
-JS = LST_FN + SM4_FN + ECG_FN + r'''
+JS = PAL_FN + LST_FN + SM4_FN + ECG_FN + CW_FN + 'const CWW = ' + json.dumps(CW_WORDS) + ';\n' + r'''
 for (const root of document.querySelectorAll('.play[data-kind]')) {
   const S = JSON.parse(root.dataset.s), $ = q => root.querySelector(q), out = $('.out');
   const pad = n => String(n).padStart(2, '0');
@@ -382,6 +430,65 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
 
 
 
+
+  } else if (root.dataset.kind === 'cw') {
+    const PRE = JSON.parse(root.dataset.g), grid = $('.cwg'), stats = $('.stats'), pre = $('.pre'), spd = $('.spd'), RATE = [2, 5, 12, 30, 80, 250, 800, 4000];
+    const base = new Trie(); for (const n in CWW) CWW[n].forEach(w => base.add(w));
+    let g, gen = null, timer = null, cur = null, placed = 0, backs = 0, cells = [];
+    const load = () => { stop(); g = PRE[+pre.value].map(r => [...r].map(c => c === '.' ? '.' : '')); placed = backs = 0; cur = null; out.textContent = ''; stats.textContent = ''; build(); };
+    const stop = () => { clearInterval(timer); gen = null; };
+    const build = () => {
+      grid.textContent = ''; grid.style.gridTemplateColumns = 'repeat(' + g[0].length + ',48px)'; cells = [];
+      g.forEach((row, y) => row.forEach((c, x) => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => { if (gen) return; g[y][x] = g[y][x] === '.' ? '' : '.'; paint(); }; grid.append(b); cells.push(b); }));
+      paint();
+    };
+    const paint = flash => g.forEach((row, y) => row.forEach((c, x) => { const b = cells[y * g[0].length + x]; b.className = c === '.' ? 'blk' : ''; b.textContent = c === '.' ? '' : c; if (cur && cur.c.includes(y + ',' + x)) b.classList.add(flash || 'cur'); }));
+    const show = () => { stats.textContent = placed + ' ' + S['words placed'] + '   ' + backs + ' ' + S['backtracks']; };
+    $('.go').onclick = () => {
+      stop(); g.forEach(r => r.forEach((c, i) => { if (c !== '.') r[i] = ''; })); placed = backs = 0; out.textContent = '';
+      const trie = new Trie(); for (const n in CWW) CWW[n].forEach(w => trie.add(w)); (root.querySelector('.xw').value.toUpperCase().match(/[A-Z]{2,}/g) || []).forEach(w => trie.add(w));
+      const CAP = 20000; gen = cwsolve(g, trie, CAP);
+      timer = setInterval(() => {
+        for (let k = 0, n = Math.max(1, Math.round(RATE[+spd.value] * .05)); k < n && gen; k++) {
+          const st = gen.next();
+          if (st.done) { const r = st.value; gen = null; clearInterval(timer); cur = null; paint(); show(); out.textContent = r.ok ? S['Filled! Every crossing is a valid word.'] : S['No fill found within {n} steps. Add words or change the blocks.'].replace('{n}', CAP); return; }
+          const e = st.value; cur = e.s;
+          if (e.k === 'try') { out.textContent = S['Slot {s}: pattern {p}, {n} candidates'].replace('{s}', (e.s.y + 1) + ',' + (e.s.x + 1) + ' ' + (e.s.dx ? S['across'] : S['down'])).replace('{p}', e.p).replace('{n}', e.n); }
+          else if (e.k === 'put') placed++; else backs++;
+        }
+        if (gen) { paint(cur && 'cur'); show(); }
+      }, 50);
+    };
+    $('.clr').onclick = load; pre.onchange = load; load();
+
+  } else if (root.dataset.kind === 'pal') {
+    const svg = $('.palsvg'), rows = root.querySelectorAll('.ptask tr[data-t]'), stats = $('.stats'), logEl = $('.log'), bar = $('.cpu b'), runB = $('.run'), mode = $('.mode'), spd = $('.spd');
+    let sim = palSim(), running = true, tm = null;
+    const MS = [900, 450, 220, 110, 55, 25];
+    const draw = () => {
+      let h = '<rect x="10" y="100" width="352" height="10" fill="#2a3340"/>';
+      for (let i = 0; i < 8; i++) h += '<line x1="' + (10 + i * 44) + '" y1="100" x2="' + (10 + i * 44) + '" y2="110" stroke="#0b0f14"/>';
+      h += '<circle cx="' + (10 + 7 * 44 + 22) + '" cy="88" r="3" fill="' + (sim.sensor('S1') ? '#ffb224' : '#3a4656') + '"/><text x="' + (10 + 7 * 44 + 22) + '" y="132" text-anchor="middle" fill="#8a97a8" font-size="9">S1</text>';
+      for (const b of sim.boxes) h += '<rect x="' + (14 + b.x * 44) + '" y="72" width="36" height="28" rx="3" fill="#22d3ee"/>';
+      h += '<rect x="' + (366 + sim.pusher * 10) + '" y="72" width="8" height="28" fill="#ff4d8d"/><rect x="' + (358) + '" y="82" width="' + (sim.pusher * 10 + 8) + '" height="8" fill="#ff4d8d" opacity=".5"/>';
+      const ly = 100 + sim.lift * 22;
+      h += '<rect x="410" y="' + (ly - 6) + '" width="50" height="6" fill="#a78bfa"/>' + (sim.platform ? '<rect x="416" y="' + (ly - 34) + '" width="38" height="28" rx="3" fill="#22d3ee"/>' : '');
+      h += '<rect x="400" y="30" width="4" height="120" fill="#2a3340"/><text x="480" y="30" fill="#8a97a8" font-size="9" text-anchor="middle">pallet</text>';
+      for (let i = 0; i < sim.pallet; i++) h += '<rect x="468" y="' + (140 - i * 20) + '" width="24" height="18" rx="2" fill="#22d3ee"/>';
+      h += '<rect x="462" y="158" width="36" height="2" fill="#a78bfa"/>';
+      svg.innerHTML = h;
+      const u = sim.use, poll = mode.value === '1', act = [u.read > 0, u.write > 0, u.asc > 0, u.gp > 0, u.gen > 0];
+      rows.forEach((r, i) => { const st = i === 0 ? S.Running : act[i] ? S.Running : (poll && (i === 2 || i === 3)) ? S.Polling : S.Blocked; r.children[1].textContent = st; r.children[1].className = st === S.Running ? 'on' : st === S.Polling ? 'poll' : ''; });
+      stats.textContent = S['subscribe queue'] + ': [' + (sim.subQ.concat(sim.subs).map(q => q.id).join(', ') || S.empty) + ']   ' + S['write queue'] + ': [' + (sim.cmdQ.join(', ') || S.empty) + ']   ' + S['Pallets finished'] + ': ' + sim.done;
+      bar.style.width = sim.cpu + '%'; logEl.textContent = sim.log.slice(-6).join('\n');
+    };
+    const tick = () => { sim.step(8, mode.value === '1'); draw(); };
+    const go = () => { clearInterval(tm); if (running) tm = setInterval(tick, MS[+spd.value - 1]); };
+    $('.add').onclick = () => { sim.addNow = true; };
+    runB.onclick = () => { running = !running; runB.textContent = running ? S.Pause : S.Run; go(); };
+    mode.onchange = () => { sim = palSim(); draw(); };
+    spd.oninput = go; draw(); go();
+    new MutationObserver(() => { clearInterval(tm); if (root.closest('dialog').open && running) go(); }).observe(root.closest('dialog'), { attributes: true, attributeFilter: ['open'] });
   } else if (root.dataset.kind === 'icobs') {
     const HALF = ["##########", "#.........", "#.##.####.", "#.........", "#.##.#.###", "#....#....", "####.# ###", "####.# ...", "####.# ###", "#.........", "#.##.####.", "#..#......", "##.#.#.###", "#....#....", "##########"], M0 = HALF.map(r => r + [...r.slice(0, 9)].reverse().join('')), R = M0.length, Cn = M0[0].length, K = 28, cv = $('.pac'), g = cv.getContext('2d');
     const BG = ['#000000', '#06143a', '#1a0638', '#062a1a'], COL = ['#ff4d4d', '#ff8ad8', '#22d3ee', '#ffb224'], DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
