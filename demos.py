@@ -79,18 +79,6 @@ def pallet():
     return svg(out)
 
 
-def icobs():
-    import math
-    D = 9
-    walls = f'<rect x="20" y="64" width="600" height="14" rx="7" fill="none" stroke="#2a46ff" stroke-width="3"/><rect x="20" y="142" width="600" height="14" rx="7" fill="none" stroke="#2a46ff" stroke-width="3"/>'
-    dots = ''.join(on(0, .04 + (x - 40) / 520 * .8 + .02 if False else min(.96, .12 + (x - 40) / 520 * .72), f'<circle cx="{x}" cy="110" r="4" fill="{INK}"/>', D) for x in range(60, 580, 40))
-    op, cl = 'M0 0L14 -9A17 17 0 1 0 14 9Z', 'M0 0L17 -2A17 17 0 1 0 17 2Z'
-    pac = mv(f'<path d="{op}" fill="{A}"><animate attributeName="d" values="{op};{cl};{op}" dur=".35s" repeatCount="indefinite"/></path>', [(40, 110), (590, 110)], .05, .9, D)
-    ghost = mv(f'<path d="M-16 14V-2A16 16 0 0 1 16 -2V14L10 9L5 14L0 9L-5 14L-10 9Z" fill="{P}"/><circle cx="-5" cy="-3" r="4" fill="#fff"/><circle cx="6" cy="-3" r="4" fill="#fff"/><circle cx="-4" cy="-3" r="2" fill="#00f"/><circle cx="7" cy="-3" r="2" fill="#00f"/>', [(-40, 110), (520, 110)], .08, .9, D)
-    score = ''.join(on(.1 + i * .17, .1 + (i + 1) * .17 if i < 4 else .97, text(W - 24, 36, f'{i * 40:04d}', 26, A, 'end', 800), D) for i in range(5))
-    return svg(grid() + walls + dots + pac + ghost + score + text(24, 36, 'Pac-Man in C, sprites drawn by a VHDL peripheral', 13, C, weight=700) + text(24, 218, 'RISC-V CPU, AHB-Lite bus, VGA output on the Basys3 FPGA', 12))
-
-
 def crossword():
     D = 10
     grid_ = {(0, 0): 'R', (0, 1): 'O', (0, 2): 'B', (0, 3): 'O', (0, 4): 'T', (1, 0): 'A', (2, 0): 'M', (1, 2): 'U', (2, 2): 'S', (1, 4): 'A', (2, 4): 'G'}
@@ -113,8 +101,8 @@ def crossword():
     done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
     caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
     return svg(out + wrong + done + caps, 0.45)
-DEMOS = {'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
-INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid')
+DEMOS = {'pallet': pallet, 'crossword': crossword}
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid', 'icobs')
 
 
 def demo(key, t=lambda s: s):
@@ -126,6 +114,8 @@ def demo(key, t=lambda s: s):
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+ICOBS_S = ['Arrow keys move Pac-Man. If nothing happens, click the game once.', 'Start', 'Background', 'Hard mode (faster, smarter ghosts)', 'Lives', 'Game over. Press Start to play again.',
+           'You ate every dot!', 'The maze is stored as one half and mirrored, like the project keeps only part of the map in ROM', 'Left', 'Up', 'Down', 'Right', 'Press an arrow key to start']
 GC_SCREENS = [('gc-overview', 'Overview'), ('gc-stats', 'Stats'), ('gc-platinums', 'Platinums'), ('gc-social', 'Social'), ('gc-clock', 'Clock'), ('gc-calendar', 'Calendar'),
               ('gc-alarm', 'Alarm'), ('gc-art', 'Pixel art'), ('gc-white', 'White theme'), ('gc-start', 'Start'), ('gc-wifi', 'Wi-Fi setup')]
 GC_HOT = [('gc-overview', 31.1, 6, 6.6, 9.2), ('gc-stats', 51.7, 6, 4, 9.2), ('gc-platinums', 57.6, 6, 5.4, 9.2), ('gc-social', 71.2, 6, 4.4, 9.2)]
@@ -160,6 +150,15 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'icobs':
+        s = {k: t(k) for k in ICOBS_S}
+        pad = lambda dr, lab, sym: f'<button type="button" data-d="{dr}" aria-label="{esc(s[lab])}">{sym}</button>'
+        return (f'<div class="play" data-kind="icobs" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts"><button type="button" class="start btn solid">{esc(s["Start"])}</button>'
+                f'<button type="button" class="bgb">{esc(s["Background"])}</button><label class="chk"><input type="checkbox" class="hard"> {esc(s[ICOBS_S[3]])}</label>'
+                f'<svg class="seg" viewBox="0 0 90 34" aria-label="score"></svg></div>'
+                f'<canvas class="pac" width="532" height="420" tabindex="0" aria-label="Pac-Man"></canvas>'
+                f'<div class="dpad">{pad("U", "Up", "▲")}{pad("L", "Left", "◀")}{pad("D", "Down", "▼")}{pad("R", "Right", "▶")}</div>'
+                f'<p class="out" role="status" aria-live="polite"></p><p class="hint">{esc(s[ICOBS_S[0]])} {esc(s[ICOBS_S[7]])}.</p></div>')
     if key == 'gc':
         s = {k: t(k) for k in GC_S}
         return (f'<div class="play" data-kind="gc" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="scr nav"><img src="img/gc-overview.webp" alt="" width="1440" height="360">'
@@ -382,6 +381,61 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
     root.querySelector('.ex').click();
 
 
+
+  } else if (root.dataset.kind === 'icobs') {
+    const HALF = ["##########", "#.........", "#.##.####.", "#.........", "#.##.#.###", "#....#....", "####.# ###", "####.# ...", "####.# ###", "#.........", "#.##.####.", "#..#......", "##.#.#.###", "#....#....", "##########"], M0 = HALF.map(r => r + [...r.slice(0, 9)].reverse().join('')), R = M0.length, Cn = M0[0].length, K = 28, cv = $('.pac'), g = cv.getContext('2d');
+    const BG = ['#000000', '#06143a', '#1a0638', '#062a1a'], COL = ['#ff4d4d', '#ff8ad8', '#22d3ee', '#ffb224'], DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+    const KEY = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R' };
+    let M, pac, ghosts, score, lives, dots, state = 'idle', bg = 0, want = null, last = performance.now(), clock = 0;
+    const open = (x, y) => M[y] && M[y][x] !== undefined && M[y][x] !== '#';
+    const mk = (x, y) => ({ x, y, dx: 0, dy: 0, t: 0, moving: false });
+    const seg = () => { const on = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' }, P = { a: [3, 0, 12, 3], b: [15, 3, 3, 12], c: [15, 17, 3, 12], d: [3, 29, 12, 3], e: [0, 17, 3, 12], f: [0, 3, 3, 12], g: [3, 14.5, 12, 3] };
+      $('.seg').innerHTML = String(score % 10000).padStart(4, '0').split('').map((n, i) => Object.entries(P).map(([k, [x, y, w, h]]) => '<rect x="' + (x + i * 22) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1" fill="' + (on[n].includes(k) ? '#ffb224' : '#2a2a3a') + '"/>').join('')).join(''); };
+    const spawn = () => { pac = mk(9, 9); ghosts = [7, 8, 10, 11].map((x, i) => ({ ...mk(x, 7), c: COL[i], i })); want = null; };
+    const reset = () => { M = M0.map(r => r.split('')); dots = M.flat().filter(c => c === '.').length; score = 0; lives = 3; spawn(); seg(); state = 'play'; out.textContent = S['Lives'] + ': 3'; };
+    const dir = (e, [dx, dy]) => { if (e.moving && e.dx === -dx && e.dy === -dy) { e.x += e.dx; e.y += e.dy; e.dx = dx; e.dy = dy; e.t = 1 - e.t; } };
+    const press = d => { want = d; if (state !== 'play') reset(); const v = DIRS[d]; dir(pac, v); };
+    const step = (e, dt, speed, choose) => {
+      let rem = dt * speed;
+      while (rem > 0) {
+        if (!e.moving) { const v = choose(e); if (!v) break; e.dx = v[0]; e.dy = v[1]; e.moving = true; e.t = 0; }
+        const need = 1 - e.t;
+        if (rem >= need) { e.x += e.dx; e.y += e.dy; e.t = 0; e.moving = false; rem -= need; if (e === pac) eat(); } else { e.t += rem; rem = 0; }
+      }
+    };
+    const eat = () => { if (M[pac.y][pac.x] === '.') { M[pac.y][pac.x] = ' '; score += 10; dots--; seg(); if (!dots) { state = 'won'; out.textContent = S['You ate every dot!']; } } };
+    const pchoose = e => { const w = want && DIRS[want]; if (w && open(e.x + w[0], e.y + w[1])) return w; return e.dx || e.dy ? (open(e.x + e.dx, e.y + e.dy) ? [e.dx, e.dy] : null) : null; };
+    const gchoose = e => {
+      const hard = $('.hard').checked, opts = Object.values(DIRS).filter(([dx, dy]) => open(e.x + dx, e.y + dy) && !(dx === -e.dx && dy === -e.dy && (e.dx || e.dy)));
+      if (!opts.length) return [-e.dx, -e.dy];
+      const aim = e.i === 1 ? [pac.x + 3 * pac.dx, pac.y + 3 * pac.dy] : [pac.x, pac.y];
+      if (Math.random() > (hard ? (e.i < 2 ? .95 : .75) : (e.i < 2 ? .7 : .4))) return opts[Math.floor(Math.random() * opts.length)];
+      return opts.reduce((b, o) => Math.hypot(e.x + o[0] - aim[0], e.y + o[1] - aim[1]) < Math.hypot(e.x + b[0] - aim[0], e.y + b[1] - aim[1]) ? o : b);
+    };
+    const at = e => [e.x + e.dx * e.t, e.y + e.dy * e.t];
+    const draw = () => {
+      g.fillStyle = BG[bg]; g.fillRect(0, 0, cv.width, cv.height);
+      for (let y = 0; y < R; y++) for (let x = 0; x < Cn; x++) { const c = M[y][x]; if (c === '#') { g.fillStyle = '#1b2cc8'; g.fillRect(x * K + 2, y * K + 2, K - 4, K - 4); } else if (c === '.') { g.fillStyle = '#e8edff'; g.beginPath(); g.arc(x * K + K / 2, y * K + K / 2, 3, 0, 7); g.fill(); } }
+      const [px, py] = at(pac), ang = Math.atan2(pac.dy, pac.dx) || 0, mouth = .15 + .25 * Math.abs(Math.sin(clock * 12));
+      g.fillStyle = '#ffb224'; g.beginPath(); g.moveTo(px * K + K / 2, py * K + K / 2); g.arc(px * K + K / 2, py * K + K / 2, K / 2 - 2, ang + mouth, ang + 2 * Math.PI - mouth); g.fill();
+      for (const gh of ghosts) { const [x, y] = at(gh), cx = x * K + K / 2, cy = y * K + K / 2; g.fillStyle = gh.c; g.beginPath(); g.arc(cx, cy - 2, K / 2 - 3, Math.PI, 0); g.lineTo(cx + K / 2 - 3, cy + K / 2 - 3); for (let k = 0; k < 3; k++) g.lineTo(cx + K / 2 - 3 - (k + 1) * (K - 6) / 3, cy + K / 2 - 3 - (k % 2 ? 0 : 4)); g.lineTo(cx - K / 2 + 3, cy + K / 2 - 3); g.fill(); g.fillStyle = '#fff'; g.fillRect(cx - 7, cy - 6, 5, 6); g.fillRect(cx + 2, cy - 6, 5, 6); }
+      if (state !== 'play') { g.fillStyle = '#000a'; g.fillRect(0, cv.height / 2 - 24, cv.width, 48); g.fillStyle = '#fff'; g.font = '700 20px sans-serif'; g.textAlign = 'center'; g.fillText(state === 'idle' ? S['Press an arrow key to start'] : state === 'won' ? S['You ate every dot!'] : S['Game over. Press Start to play again.'], cv.width / 2, cv.height / 2 + 7); }
+    };
+    (function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+      if (cv.getClientRects().length) {
+        if (state === 'play') {
+          const hard = $('.hard').checked; step(pac, dt, 5.5, pchoose); ghosts.forEach(gh => step(gh, dt, hard ? 5.2 : 4.2, gchoose));
+          if (state === 'play') for (const gh of ghosts) { const a = at(gh), b = at(pac); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < .6) { lives--; out.textContent = lives ? S['Lives'] + ': ' + lives : S['Game over. Press Start to play again.']; if (lives) spawn(); else state = 'over'; break; } }
+        }
+        draw();
+      }
+      requestAnimationFrame(tick);
+    })(last);
+    document.addEventListener('keydown', e => { const k = KEY[e.key] || KEY[e.key.toLowerCase?.()]; if (!k || !cv.getClientRects().length) return; e.preventDefault(); press(k); });
+    root.querySelectorAll('.dpad button').forEach(b => b.onpointerdown = e => { e.preventDefault(); press(b.dataset.d); });
+    $('.start').onclick = () => { reset(); cv.focus(); }; $('.bgb').onclick = () => { bg = (bg + 1) % BG.length; };
+    M = M0.map(r => r.split('')); dots = 1; spawn(); score = 0; lives = 3; seg();
   } else if (root.dataset.kind === 'gc') {
     const img = $('.scr img'), scr = $('.scr'), btns = [...root.querySelectorAll('.stg')], NAV = ['gc-overview', 'gc-stats', 'gc-platinums', 'gc-social', 'gc-notice'];
     let cur = 'gc-overview', timer;

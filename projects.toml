@@ -26,7 +26,7 @@ paragraphs = [
 languages = [
   ["flag-br", "Portuguese", "native"],
   ["flag-gb", "English", "C1, TOEIC"],
-  ["flag-fr", "French", "B1, DELF"],
+  ["flag-fr", "French", "B2, FLE-UM"],
 ]
 
 # ---- Tecnologias: "grupo" = [itens] ----

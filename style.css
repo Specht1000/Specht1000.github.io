@@ -258,3 +258,10 @@ section{padding-top:64px}}
 .ser{margin-top:12px}
 .ser .size{width:100%}
 .log li.cons{white-space:pre-wrap;font-family:Consolas,monospace;color:#8ee6a6}
+.pac{display:block;width:100%;max-width:532px;height:auto;margin-top:12px;border:2px solid var(--line);border-radius:8px;cursor:pointer;background:#000;touch-action:none}
+.pac:focus-visible{outline:3px solid var(--amber)}
+.seg{width:110px;height:34px;margin-left:auto}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-areas:". u ." "l d r";gap:6px;margin-top:10px}
+.dpad button{cursor:pointer;height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font-size:1rem;touch-action:none}
+.dpad [data-d=U]{grid-area:u}.dpad [data-d=L]{grid-area:l}.dpad [data-d=D]{grid-area:d}.dpad [data-d=R]{grid-area:r}
+@media (hover:hover) and (pointer:fine){.dpad{display:none}}
