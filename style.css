@@ -198,3 +198,19 @@ section{padding-top:64px}}
 .log li:last-child{color:var(--ink);font-weight:600}
 .play select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .chk{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--mute);font-size:.9rem}
+
+.tasks{border-collapse:collapse;margin-top:14px}
+.tasks th,.tasks td{padding:4px 10px 4px 0;text-align:left;font-weight:600;color:var(--mute);font-size:.85rem}
+.tasks tbody th{font-size:1rem;font-weight:800}
+.tasks input{width:76px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+.rm{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;width:30px;height:30px}
+.rm:hover{border-color:var(--pink)}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;margin-top:16px}
+.tl .c{height:36px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#08101e;position:relative;animation:cellin .3s both}
+.tl .c:nth-child(n){animation-delay:calc(var(--i,0) * 1ms)}
+.tl .idle{background:var(--panel);border:1px dashed var(--line)}
+.tl .late{outline:2px solid var(--pink);outline-offset:1px}
+.tl small{position:absolute;top:100%;left:0;font-size:.65rem;font-weight:500;color:var(--mute);margin-top:2px}
+.tl{padding-bottom:16px}
+@keyframes cellin{from{opacity:0;transform:scaleY(.4)}}
+@media (prefers-reduced-motion:reduce){.tl .c{animation:none}}

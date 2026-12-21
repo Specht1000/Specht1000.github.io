@@ -181,32 +181,9 @@ def crossword():
     done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
     caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
     return svg(out + wrong + done + caps, 0.45)
-def lst():
-    D = 10
-    segs = {0: [(0, 2), (8, 10), (16, 18)], 1: [(2, 5), (10, 13)], 2: [(5, 8), (13, 16), (18, 20)]}
-    cols = [C, A, P]
-    X0, U, Y0 = 90, 26, 54
-    out = ''
-    for r in range(3):
-        y = Y0 + r * 46
-        out += text(24, y + 26, f'Task {r + 1}', 14, INK, weight=700) + f'<rect x="{X0}" y="{y}" width="{20 * U}" height="36" rx="4" fill="#0d1326" stroke="{LINE}"/>'
-    for t in range(0, 21, 2):
-        out += text(X0 + t * U, 214, str(t), 11, MUT, 'middle')
-    bars = ''.join(f'<rect x="{X0 + a * U}" y="{Y0 + r * 46}" width="{(b - a) * U}" height="36" rx="4" fill="{cols[r]}"/>' for r, ss in segs.items() for a, b in ss)
-    clip = f'<clipPath id="lstclip"><rect x="{X0}" y="0" width="0" height="{H}"><animate attributeName="width" values="0;{20 * U};{20 * U}" keyTimes="0;.85;1" dur="{D}s" repeatCount="indefinite"/></rect></clipPath>'
-    cursor = f'<path d="M0 40V196" stroke="{INK}" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="{X0} 0;{X0 + 20 * U} 0;{X0 + 20 * U} 0" keyTimes="0;.85;1" dur="{D}s" repeatCount="indefinite"/></path>'
-    sw = [2, 5, 8, 10, 13, 16, 18]
-    out += clip + f'<g clip-path="url(#lstclip)">{bars}</g>' + cursor
-    for i, t in enumerate(sw):
-        out += on(t / 20 * .85, .97, f'<circle cx="{X0 + t * U}" cy="44" r="5" fill="{P}"/>', D)
-        out += on(t / 20 * .85, (sw[i + 1] / 20 * .85 if i + 1 < len(sw) else .97), text(W - 24, 34, f'context switches: {i + 1}', 14, P, 'end', 700), D)
-    out += text(24, 34, 'least slack runs first', 14, C, weight=700)
-    return svg(out)
-
-
 DEMOS = {'ecg1': lambda: ecg('ESP32-S3 + AD8232', 'beats classified by a CNN on the PC'), 'ecg2': lambda: ecg('STM32F072', 'beats classified on the device'),
-         'sm4': sm4, 'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword, 'lst': lst}
-INTERACTIVE = ('bets', 'memory', 'dogs', 'ring')
+         'sm4': sm4, 'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst')
 
 
 def demo(key, t=lambda s: s):
@@ -218,6 +195,8 @@ def demo(key, t=lambda s: s):
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+LST_S = ['Example 1', 'Example 2', 'Example with missed deadlines', 'Task', 'Compute', 'Period', 'Deadline', 'Add task', 'Remove', 'Time units', 'Context switches', 'Preemptions',
+         'Lowercase letter: ran after its deadline. Dot: CPU idle.', 'Least slack runs first, ported from the project code']
 DOG_S = ['Move the pointer over the box: the dog chases it. Keep still and it takes a nap.']
 RING_S = ['From', 'To', 'Everyone (broadcast)', 'Corrupt the data (CRC32 will fail)', 'Send', 'Lose the token',
           '{a} waits for the token to send to {b}', '{a} has the token and sends to {b}', '{n}: CRC32 ok, copies the message', '{n}: CRC32 does not match, marks NAK',
@@ -234,6 +213,13 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'lst':
+        s = {k: t(k) for k in LST_S}
+        return (f'<div class="play" data-kind="lst" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts">'
+                + ''.join(f'<button type="button" class="ex" data-ex="{i}">{esc(s[k])}</button>' for i, k in enumerate(LST_S[:3]))
+                + f'</div><table class="tasks"><thead><tr><th>{esc(s["Task"])}</th><th>{esc(s["Compute"])}</th><th>{esc(s["Period"])}</th><th>{esc(s["Deadline"])}</th><th></th></tr></thead><tbody></tbody></table>'
+                f'<div class="acts"><button type="button" class="add">{esc(s["Add task"])}</button><label class="size">{esc(s["Time units"])} <input type="number" class="T" min="1" max="120" value="20"></label></div>'
+                f'<div class="tl"></div><p class="hint">{esc(s[LST_S[12]])}</p><p class="out" role="status" aria-live="polite"></p></div>')
     if key == 'dogs':
         s = {k: t(k) for k in DOG_S}
         return (f'<div class="play" data-kind="dog" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="stage"><div class="ground"></div><div class="sprite"></div></div>'
@@ -253,7 +239,30 @@ def interactive(key, t):
             f'<div class="pool"></div><p class="hint">{esc(s["Click an allocated block to free it"])}</p><p class="stats"></p><p class="out" role="status" aria-live="polite"></p></div>')
 
 
-JS = r'''
+LST_FN = r'''function lst(tasks, T) {
+  const ts = tasks.map((t, i) => ({ l: String.fromCharCode(65 + i), c: t.c, p: t.p, d: t.d, rem: t.c, start: 0 })), idle = { l: '.', c: 1, rem: 1 };
+  let sched = '', cs = 0, pre = 0, last = null;
+  for (let now = 0; now < T + 1; now++) {
+    let pr = false;
+    for (const t of ts) if (now % t.p === 0) { t.rem = t.c; t.start = now; }
+    let min = Infinity, next = idle;
+    for (const t of ts) if (t.rem > 0) { const s = t.start + t.d - now - t.rem; if (s < min) { min = s; next = t; } }
+    let ch = '.';
+    if (next.l !== '.') { ch = next.l; if (now >= next.start + next.d) ch = ch.toLowerCase(); next.rem--; }
+    if (now !== T) sched += ch;
+    if (now === 0) last = next;
+    else {
+      if (last.l !== next.l) { cs++; if (last.rem !== 0 && last.rem !== last.c) pr = true; else if (ch === '.' && now !== T) pr = true; }
+      else if (next.l !== '.' && now % next.p === 0) cs++;
+      last = next;
+    }
+    if (pr) pre++;
+  }
+  return { sched, cs, pre };
+}
+'''
+
+JS = LST_FN + r'''
 for (const root of document.querySelectorAll('.play[data-kind]')) {
   const S = JSON.parse(root.dataset.s), $ = q => root.querySelector(q), out = $('.out');
   const pad = n => String(n).padStart(2, '0');
@@ -319,6 +328,23 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
       }
       last = now; requestAnimationFrame(tick);
     })(last);
+
+  } else if (root.dataset.kind === 'lst') {
+    const body = $('tbody'), tl = $('.tl'), T = $('.T'), COL = ['#22d3ee', '#ffb224', '#ff4d8d', '#a78bfa', '#4ade80', '#60a5fa'];
+    const EX = [[[[2, 4, 4], [5, 10, 10]], 20], [[[2, 4, 4], [1, 6, 6], [3, 12, 12]], 12], [[[3, 8, 4], [3, 8, 4], [2, 8, 6]], 16]];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || a));
+    const row = (c, p, d) => { const tr = document.createElement('tr'); tr.innerHTML = '<th></th>' + [c, p, d].map(v => '<td><input type="number" min="1" max="2048" value="' + v + '"></td>').join('') + '<td><button type="button" class="rm" aria-label="' + S['Remove'] + '" title="' + S['Remove'] + '">×</button></td>'; tr.querySelector('.rm').onclick = () => { if (body.children.length > 1) { tr.remove(); run(); } }; body.append(tr); };
+    const run = () => {
+      [...body.children].forEach((tr, i) => { tr.firstChild.textContent = String.fromCharCode(65 + i); tr.firstChild.style.color = COL[i]; });
+      const tasks = [...body.children].map(tr => { const v = [...tr.querySelectorAll('input')].map(x => clamp(x.value, 1, 2048)); return { c: v[0], p: v[1], d: v[2] }; });
+      const r = lst(tasks, clamp(T.value, 1, 120)); tl.textContent = '';
+      [...r.sched].forEach((ch, i) => { const k = ch.toUpperCase().charCodeAt(0) - 65, e = document.createElement('span'); e.className = 'c' + (ch === '.' ? ' idle' : ch === ch.toLowerCase() ? ' late' : ''); if (ch !== '.') e.style.background = COL[k]; e.textContent = ch === '.' ? '' : ch.toUpperCase(); e.title = 't=' + i; e.style.setProperty('--i', Math.min(i, 60) * 20); const s = document.createElement('small'); s.textContent = i % 5 === 0 ? i : ''; e.append(s); tl.append(e); });
+      out.textContent = S['Context switches'] + ': ' + r.cs + '   ' + S['Preemptions'] + ': ' + r.pre;
+    };
+    root.addEventListener('input', run);
+    $('.add').onclick = () => { if (body.children.length < 6) { row(1, 6, 6); run(); } };
+    root.querySelectorAll('.ex').forEach(b => b.onclick = () => { const [ts, t] = EX[+b.dataset.ex]; body.textContent = ''; ts.forEach(x => row(...x)); T.value = t; run(); });
+    root.querySelector('.ex').click();
   } else {
     const svg = $('.ringsvg'), log = $('.log'), src = $('.src'), dst = $('.dst'), N = 4, names = 'ABCD', cx = 130, cy = 120, R = 82;
     const pos = i => [cx + R * Math.sin(i * Math.PI / 2), cy - R * Math.cos(i * Math.PI / 2)];
