@@ -47,40 +47,6 @@ def grid():
     return ''.join(f'<path d="M0 {y}H{W}" stroke="{LINE}" opacity=".45"/>' for y in range(30, H, 30)) + ''.join(f'<path d="M{x} 0V{H}" stroke="{LINE}" opacity=".45"/>' for x in range(40, W, 40))
 
 
-def gc():
-    D = 15
-    shots = [('gc-clock', 'Clock mode with weather'), ('gc-notice', 'A platinum arrives'), ('gc-overview', 'Trophy totals'), ('gc-stats', 'Statistics'), ('gc-platinums', 'What to play next')]
-    X, Y, WW, HH = 20, 34, 600, 150
-    out = f'<rect x="{X - 8}" y="{Y - 8}" width="{WW + 16}" height="{HH + 16}" rx="16" fill="#05070f" stroke="{C}" stroke-width="2" style="filter:drop-shadow(0 0 10px {C}55)"/>'
-    out += f'<clipPath id="gcclip"><rect x="{X}" y="{Y}" width="{WW}" height="{HH}" rx="9"/></clipPath><g clip-path="url(#gcclip)">'
-    n = len(shots)
-    for i, (img, cap) in enumerate(shots):
-        a, b = i / n, (i + 1) / n - .01
-        out += on(a, min(b, .97), f'<image href="img/{img}.webp" x="{X}" y="{Y}" width="{WW}" height="{HH}"/>', D)
-    out += '</g>'
-    for i, (img, cap) in enumerate(shots):
-        a, b = i / n, (i + 1) / n - .01
-        out += on(a, min(b, .97), text(W / 2, 222, cap, 14, A if img == 'gc-notice' else INK, 'middle', 700), D)
-    return svg(out)
-
-
-def droid():
-    D = 8
-    stages = ['Microphone', 'Wake word', 'Command', 'Sound + LEDs']
-    boxes = ''
-    for i, s in enumerate(stages):
-        x = 20 + i * 154
-        boxes += f'<rect x="{x}" y="24" width="140" height="46" rx="8" fill="#0d1326" stroke="{LINE}" stroke-width="2"/>' + text(x + 70, 53, s, 14, MUT, 'middle', 650)
-        boxes += on(.05 + i * .2, .97, f'<rect x="{x}" y="24" width="140" height="46" rx="8" fill="#10304a" stroke="{C}" stroke-width="2"/>' + text(x + 70, 53, s, 14, INK, 'middle', 700), D)
-        if i < 3:
-            boxes += f'<path d="M{x + 144} 47h6" stroke="{LINE}" stroke-width="3"/>'
-    bars = ''.join(f'<rect x="{30 + i * 22}" y="150" width="12" height="40" rx="3" fill="{C}"><animate attributeName="y" values="{170 - (i * 7) % 40};{130 + (i * 11) % 30};{170 - (i * 7) % 40}" dur="{.5 + i % 4 * .17:.2f}s" repeatCount="indefinite"/><animate attributeName="height" values="{(i * 7) % 40 + 8};{60 - (i * 11) % 30};{(i * 7) % 40 + 8}" dur="{.5 + i % 4 * .17:.2f}s" repeatCount="indefinite"/></rect>' for i in range(12))
-    import math
-    leds = ''.join(f'<circle cx="{500 + 46 * math.cos(i * math.pi / 6):.1f}" cy="{150 + 46 * math.sin(i * math.pi / 6):.1f}" r="7" fill="{LINE}"/>'
-                   + on(.55 + i * .03, .97 if i == 11 else .55 + i * .03 + .09, f'<circle cx="{500 + 46 * math.cos(i * math.pi / 6):.1f}" cy="{150 + 46 * math.sin(i * math.pi / 6):.1f}" r="7" fill="{A}" style="filter:drop-shadow(0 0 6px {A})"/>', D) for i in range(12))
-    return svg(boxes + bars + text(30, 212, 'voice heard locally', 12) + leds + text(500, 156, 'LED ring', 12, MUT, 'middle') + text(500, 224, 'no cloud, everything on the ESP32-S3', 12, MUT, 'middle'))
-
-
 def pallet():
     D = 10
     belt = f'<rect x="20" y="168" width="290" height="12" rx="4" fill="#14204a"/><path d="M26 174H306" stroke="{C}" stroke-width="2" stroke-dasharray="10 14"><animate attributeName="stroke-dashoffset" values="24;0" dur=".8s" repeatCount="indefinite"/></path>'
@@ -147,8 +113,8 @@ def crossword():
     done = on(.75, .97, ''.join(f'<rect x="{X + c * S}" y="{Y + r * S}" width="{S - 4}" height="{S - 4}" rx="4" fill="none" stroke="{A}" stroke-width="3"/>' for (r, c) in grid_), D)
     caps = on(.06, .33, text(X, 224, 'Trie finds words that fit the pattern', 14, C, weight=700), D) + on(.34, .45, text(X, 224, 'crossing conflict: backtrack', 14, P, weight=700), D) + on(.46, .97, text(X, 224, 'all crossings satisfied', 14, A, weight=700), D)
     return svg(out + wrong + done + caps, 0.45)
-DEMOS = {'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
-INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2')
+DEMOS = {'pallet': pallet, 'icobs': icobs, 'crossword': crossword}
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid')
 
 
 def demo(key, t=lambda s: s):
@@ -160,6 +126,15 @@ def demo(key, t=lambda s: s):
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+GC_SCREENS = [('gc-overview', 'Overview'), ('gc-stats', 'Stats'), ('gc-platinums', 'Platinums'), ('gc-social', 'Social'), ('gc-clock', 'Clock'), ('gc-calendar', 'Calendar'),
+              ('gc-alarm', 'Alarm'), ('gc-art', 'Pixel art'), ('gc-white', 'White theme'), ('gc-start', 'Start'), ('gc-wifi', 'Wi-Fi setup')]
+GC_HOT = [('gc-overview', 31.1, 6, 6.6, 9.2), ('gc-stats', 51.7, 6, 4, 9.2), ('gc-platinums', 57.6, 6, 5.4, 9.2), ('gc-social', 71.2, 6, 4.4, 9.2)]
+GC_S = [l for _, l in GC_SCREENS] + ['A platinum arrives', 'Screens from the app with simulated data. Tap a tab on the screen or pick one below.']
+DROID_CMDS = ['HI DROID', 'ATTACK', 'STOP', 'STATUS', 'WHAT WAS THAT', 'OH NO', 'OUCH', 'ROGER ROGER', 'NO', 'ASTRO DROID', 'RANDOM SOUND']
+DROID_S = ['Say "Hi ESP"', 'Recognition confidence', 'Beeps (stand-ins for the sound clips)', 'Serial console', 'Type a command, for example help', 'Listening for the wake word',
+           'Wake word heard: the ring turns green and command mode stays on', 'Say the wake word first', 'Candidate: {c}, confidence {p}', 'Accepted immediately: {c}',
+           'Rejected: confidence {p} is below {t}', 'Low confidence, the ring turns orange: say it again ({n}/3)', 'Candidate changed from {a} to {b}', 'Confirmed three times: {c}',
+           'Confirmation expired', 'The droid answers: {c}', 'Same thresholds and confirmation rules as the firmware. The real board plays Battle Droid clips, which are not hosted here.']
 SM4_S = ['Key (hex)', 'Plaintext (hex)', 'Random key', 'Ciphertext', 'Matches the official SM4 test vector', 'Fault in round', 'last round', 'Byte', 'Mask (hex)', 'Inject fault',
          'Correct', 'Faulty', 'Difference', 'Recover the key', 'Enter 32 hex digits for the key and the plaintext, and a mask from 01 to FF', 'Master key recovered',
          'faults used', 'The recovered key does not match', 'Attack: after each fault, keep only the key bytes that explain the output difference. Candidates left per byte:',
@@ -185,6 +160,22 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'gc':
+        s = {k: t(k) for k in GC_S}
+        return (f'<div class="play" data-kind="gc" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="scr nav"><img src="img/gc-overview.webp" alt="" width="1440" height="360">'
+                + ''.join(f'<button type="button" class="hot" data-go="{n}" aria-label="{esc(s[dict(GC_SCREENS)[n]])}" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></button>' for n, x, y, w, h in GC_HOT)
+                + f'</div><div class="tabs">'
+                + ''.join(f'<button type="button" class="stg" data-i="{n}" aria-pressed="{"true" if n == "gc-overview" else "false"}">{esc(s[l])}</button>' for n, l in GC_SCREENS)
+                + f'<button type="button" class="pla">{esc(s["A platinum arrives"])}</button></div><p class="hint">{esc(s[GC_S[-1]])}</p></div>')
+    if key == 'droid':
+        s = {k: t(k) for k in DROID_S}
+        return (f'<div class="play" data-kind="droid" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="dr"><svg class="led" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="dctl"><div class="acts">'
+                f'<button type="button" class="wake btn solid">{esc(s[DROID_S[0]])}</button>'
+                f'<label class="size">{esc(s[DROID_S[1]])} <input type="range" class="conf" min="5" max="100" value="80"></label><output class="cv">0.80</output>'
+                f'<label class="chk"><input type="checkbox" class="snd" checked> {esc(s[DROID_S[2]])}</label></div>'
+                f'<div class="cmds">' + ''.join(f'<button type="button" data-c="{c}">{c}</button>' for c in DROID_CMDS) + '</div></div></div>'
+                f'<div class="ser"><label class="size wide">{esc(s[DROID_S[3]])} <input class="cin" placeholder="{esc(s[DROID_S[4]])}" autocomplete="off" spellcheck="false"></label></div>'
+                f'<ol class="log" role="log" aria-live="polite"></ol><p class="hint">{esc(s[DROID_S[-1]])}</p></div>')
     if key == 'sm4':
         s = {k: t(k) for k in SM4_S}
         return (f'<div class="play" data-kind="sm4" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts">'
@@ -390,6 +381,51 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
     root.querySelectorAll('.ex').forEach(b => b.onclick = () => { const [ts, t] = EX[+b.dataset.ex]; body.textContent = ''; ts.forEach(x => row(...x)); T.value = t; run(); });
     root.querySelector('.ex').click();
 
+
+  } else if (root.dataset.kind === 'gc') {
+    const img = $('.scr img'), scr = $('.scr'), btns = [...root.querySelectorAll('.stg')], NAV = ['gc-overview', 'gc-stats', 'gc-platinums', 'gc-social', 'gc-notice'];
+    let cur = 'gc-overview', timer;
+    const show = n => { img.src = 'img/' + n + '.webp'; scr.classList.toggle('nav', NAV.includes(n)); };
+    const go = n => { clearTimeout(timer); cur = n; show(n); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.i === n)); };
+    btns.forEach(b => b.onclick = () => go(b.dataset.i));
+    root.querySelectorAll('.hot').forEach(b => b.onclick = () => go(b.dataset.go));
+    $('.pla').onclick = () => { clearTimeout(timer); show('gc-notice'); timer = setTimeout(() => show(cur), 4500); };
+    [...btns.map(b => b.dataset.i), 'gc-notice'].forEach(n => { new Image().src = 'img/' + n + '.webp'; });
+  } else if (root.dataset.kind === 'droid') {
+    const NAMES = ['HI DROID', 'ATTACK', 'STOP', 'STATUS', 'WHAT WAS THAT', 'OH NO', 'OUCH', 'ROGER ROGER', 'NO', 'ASTRO DROID', 'RANDOM SOUND'];
+    const SOUNDS = ['blast-em', 'charge', 'cut-chatter', 'dont-even-think', 'hold-it', 'huh', 'my-programming', 'no', 'oh-no', 'ouch', 'prepare-fire', 'problem', 'roger-roger', 'said-hold-it', 'scream', 'stupid-astro-droid', 'surrender-jedi', 'uh-oh', 'what-was-that', 'youre-welcome'], W = {'hi droid': 0, attack: 1, stop: 2, status: 3, 'what was that': 4, 'oh no': 5, ouch: 6, 'roger roger': 7, 'no droid': 8, 'astro droid': 9, 'random sound': 10, random: 10};
+    const log = $('.log'), led = $('.led'), conf = $('.conf'), ns = 'http://www.w3.org/2000/svg';
+    const dots = [...Array(24)].map((_, i) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', 60 + 46 * Math.cos(i * Math.PI / 12)); c.setAttribute('cy', 60 + 46 * Math.sin(i * Math.PI / 12)); c.setAttribute('r', 6); led.append(c); return c; });
+    const paint = c => dots.forEach(d => { d.setAttribute('fill', { off: '#1c2a52', green: '#4ade80', orange: '#ff8a1a' }[c]); d.style.filter = c === 'off' ? '' : 'drop-shadow(0 0 5px ' + (c === 'green' ? '#4ade80' : '#ff8a1a') + ')'; });
+    const say = (k, v = {}, raw) => { const li = document.createElement('li'); li.textContent = Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), raw ? k : S[k]); if (raw) li.className = 'cons'; log.append(li); while (log.children.length > 10) log.firstChild.remove(); };
+    let awake = false, pend = null, cnt = 0, pendT = 0, orange = false, ac;
+    const beep = i => { if (!$('.snd').checked) return; ac = ac || new AudioContext(); const t = ac.currentTime; for (let k = 0; k < 3; k++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 220 + (i * 53 + k * 97) % 500; g.gain.value = .04; o.connect(g).connect(ac.destination); o.start(t + k * .11); o.stop(t + k * .11 + .09); } };
+    const reset = off => { pend = null; cnt = 0; pendT = 0; if (off && orange) { paint('off'); orange = false; } };
+    const confirm = (c, p) => {
+      if (p >= .55) { say('Accepted immediately: {c}', { c }); reset(true); return true; }
+      if (p < .14) { say('Rejected: confidence {p} is below {t}', { p: p.toFixed(2), t: '0.14' }); return false; }
+      if (pend && Date.now() - pendT > 18000) { say('Confirmation expired'); reset(true); }
+      if (!pend || pend !== c) { if (pend) say('Candidate changed from {a} to {b}', { a: pend, b: c }); pend = c; cnt = 1; pendT = Date.now(); paint('orange'); orange = true; say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: 1 }); return false; }
+      cnt++; pendT = Date.now(); say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: cnt });
+      if (cnt >= 3) { say('Confirmed three times: {c}', { c }); reset(true); return true; } return false;
+    };
+    $('.wake').onclick = () => { awake = true; reset(true); paint('green'); say('Wake word heard: the ring turns green and command mode stays on'); beep(99); };
+    root.querySelectorAll('.cmds button').forEach(b => b.onclick = () => {
+      const c = b.dataset.c, p = conf.value / 100; if (!awake) { say('Say the wake word first'); return; }
+      say('Candidate: {c}, confidence {p}', { c, p: p.toFixed(2) });
+      if (confirm(c, p)) { say('The droid answers: {c}', { c }); beep(NAMES.indexOf(c)); }
+    });
+    conf.oninput = () => { $('.cv').textContent = (conf.value / 100).toFixed(2); };
+    $('.cin').onkeydown = e => {
+      if (e.key !== 'Enter') return; e.preventDefault(); const inp = e.target, c = inp.value.trim().toLowerCase(); inp.value = ''; if (!c) return; say('> ' + c, {}, true);
+      if (c in W) { say('Playing ' + NAMES[W[c]], {}, true); beep(W[c]); }
+      else if (c === 'help') ['Serial commands:', '  hi droid | attack | stop | status | what was that', '  oh no | ouch | roger roger | no droid | astro droid', '  random sound | sounds | play <asset-name> | help', '  volume up | volume down'].forEach(l => say(l, {}, true));
+      else if (c === 'sounds') say(SOUNDS.join(', '), {}, true);
+      else if (c.startsWith('play ')) { if (SOUNDS.includes(c.slice(5))) { say('Playing ' + c.slice(5), {}, true); beep(c.length); } else say("Use 'sounds' to list valid asset names.", {}, true); }
+      else if (c === 'volume up' || c === 'volume down') say(c === 'volume up' ? 'Volume up' : 'Volume down', {}, true);
+      else { say('Unknown command: ' + c, {}, true); say("Type 'help' for the command list.", {}, true); }
+    };
+    paint('off'); say('Listening for the wake word');
   } else if (root.dataset.kind === 'sm4') {
     const kI = $('.k'), pI = $('.p'), ct = $('.ct'), cmp = $('.cmp'), rks = $('.rks'), OFF = '0123456789ABCDEFFEDCBA9876543210', OFFC = '681EDF34D206965E86B3E94F536E4246';
     const words = h => /^[0-9a-fA-F]{32}$/.test(h) ? [0, 1, 2, 3].map(i => parseInt(h.slice(8 * i, 8 * i + 8), 16) >>> 0) : null;
