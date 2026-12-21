@@ -439,7 +439,7 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
     const load = () => { stop(); g = PRE[+pre.value].map(r => [...r].map(c => c === '.' ? '.' : '')); placed = backs = 0; cur = null; out.textContent = ''; stats.textContent = ''; build(); };
     const stop = () => { clearInterval(timer); gen = null; };
     const build = () => {
-      grid.textContent = ''; grid.style.gridTemplateColumns = 'repeat(' + g[0].length + ',48px)'; cells = [];
+      grid.textContent = ''; grid.style.gridTemplateColumns = 'repeat(' + g[0].length + ',max-content)'; cells = [];
       g.forEach((row, y) => row.forEach((c, x) => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => { if (gen) return; g[y][x] = g[y][x] === '.' ? '' : '.'; paint(); }; grid.append(b); cells.push(b); }));
       paint();
     };
@@ -543,6 +543,9 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
       requestAnimationFrame(tick);
     })(last);
     document.addEventListener('keydown', e => { const k = KEY[e.key] || KEY[e.key.toLowerCase?.()]; if (!k || !cv.getClientRects().length) return; e.preventDefault(); press(k); });
+    let sw = null;
+    cv.addEventListener('pointerdown', e => { sw = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null; if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); });
     root.querySelectorAll('.dpad button').forEach(b => b.onpointerdown = e => { e.preventDefault(); press(b.dataset.d); });
     $('.start').onclick = () => { reset(); cv.focus(); }; $('.bgb').onclick = () => { bg = (bg + 1) % BG.length; };
     M = M0.map(r => r.split('')); dots = 1; spawn(); score = 0; lives = 3; seg();

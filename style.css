@@ -286,3 +286,13 @@ section{padding-top:64px}}
 .io span.on{border-color:#22d3ee;color:#0b0f14;background:#22d3ee}
 @media(max-width:480px){.tasks th,.tasks td{padding-right:4px}.tasks input{width:58px;padding:6px 4px}}
 pre.log{white-space:pre-wrap;word-break:break-word}
+@media(max-width:640px){
+  dialog form{float:none;top:-20px;margin:-20px 0 8px;padding:20px 0 4px;background:var(--panel);z-index:5;text-align:right}
+  .palsvg text{font-size:15px}
+}
+@media(pointer:coarse){
+  .play button,.play select,.play input:not([type=range]):not([type=checkbox]){min-height:44px}
+  .play input[type=range]{height:32px}
+  .play input[type=checkbox]{width:22px;height:22px}
+  .cwg button{width:56px!important;height:56px!important}
+}
