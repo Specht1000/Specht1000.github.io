@@ -215,7 +215,9 @@ for (const m of movies) {{
   m.g.reset = m.rs.onclick = () => {{ m.g.setCurrentTime(+m.g.dataset.skip || 0); m.g.unpauseAnimations(); set(false); }};
 }}
 (function tick() {{ for (const m of movies) if (!m.paused && m.g.getBoundingClientRect().width) m.r.value = m.g.getCurrentTime() % +m.g.dataset.dur / +m.g.dataset.dur * 1000; requestAnimationFrame(tick); }})();
-for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); for (const g of d.querySelectorAll('svg.demo')) g.reset(); }};
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); history.replaceState(null, '', '#' + d.id); for (const g of d.querySelectorAll('svg.demo')) g.reset(); }};
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => history.replaceState(null, '', location.href.split('#')[0]));
+{{ const o = document.querySelector('[data-open="' + decodeURIComponent(location.hash.slice(1)).replace(/[^\\w-]/g, '') + '"]'); if (o) o.click(); }}
 for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }};
 </script>
 </body>
