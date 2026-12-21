@@ -558,18 +558,9 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
   }
 }
 
-const movies = [...document.querySelectorAll('.movie')].map(f => ({ g: f.querySelector('svg'), pp: f.querySelector('.pp'), r: f.querySelector('input'), rs: f.querySelector('.rs'), c: f.querySelector('.ctl'), paused: false }));
-for (const m of movies) {
-  const dur = +m.g.dataset.dur;
-  const set = p => { m.paused = p; m.pp.textContent = p ? '▶' : '❚❚'; m.pp.setAttribute('aria-label', m.c.dataset[p ? 'play' : 'pause']); };
-  m.pp.onclick = () => { const p = !m.paused; p ? m.g.pauseAnimations() : m.g.unpauseAnimations(); set(p); };
-  m.r.oninput = () => { m.g.pauseAnimations(); m.g.setCurrentTime(m.r.value / 1000 * dur * .999); set(true); };
-  m.g.reset = m.rs.onclick = () => { m.g.setCurrentTime(+m.g.dataset.skip || 0); m.g.unpauseAnimations(); set(false); };
-}
-(function tick() { for (const m of movies) if (!m.paused && m.g.getBoundingClientRect().width) m.r.value = m.g.getCurrentTime() % +m.g.dataset.dur / +m.g.dataset.dur * 1000; requestAnimationFrame(tick); })();
 let pushed = false;
 const openKey = k => { const o = document.querySelector('[data-open="' + k.replace(/[^\w-]/g, '') + '"]'); if (o) o.click(); return !!o; };
-for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => { const d = document.getElementById(b.dataset.open); if (!d.open) d.showModal(); if (location.hash !== '#' + d.id) { history.pushState(null, '', '#' + d.id); pushed = true; } for (const g of d.querySelectorAll('svg.demo')) g.reset(); };
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => { const d = document.getElementById(b.dataset.open); if (!d.open) d.showModal(); if (location.hash !== '#' + d.id) { history.pushState(null, '', '#' + d.id); pushed = true; } };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (location.hash !== '#' + d.id) return; if (pushed) { pushed = false; history.back(); } else history.replaceState(null, '', location.href.split('#')[0]); });
 addEventListener('popstate', () => { const k = decodeURIComponent(location.hash.slice(1)), o = document.querySelector('dialog[open]'); if (o && o.id !== k) o.close(); if (k && !(o && o.id === k)) openKey(k); });
 openKey(decodeURIComponent(location.hash.slice(1)));

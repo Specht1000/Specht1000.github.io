@@ -1,51 +1,6 @@
-"""Animated explainers shown at the top of each project dialog: inline SVG with SMIL, no JavaScript.
-They illustrate how each project works; they are not recordings. demo(key) returns '' for a project without one."""
+"""Interactive demos shown in each project dialog: markup in Python, behaviour in the JS string. They illustrate how each project works; they are not recordings."""
 import json
-import re
 from html import escape as esc
-
-C, A, P, V = '#22d3ee', '#ffb224', '#ff4d8d', '#a78bfa'
-INK, MUT, LINE, BG = '#e8edff', '#8fa0c7', '#1c2a52', '#080d1c'
-W, H = 640, 240
-
-
-def anim(attr, values, kt, dur, extra=''):
-    return f'<animate attributeName="{attr}" values="{values}" keyTimes="{kt}" dur="{dur}s" repeatCount="indefinite"{extra}/>'
-
-
-def on(a, b, body, D):
-    """body is visible between fractions a and b of the loop (b <= .97)."""
-    pts = [(0, 0 if a > 0 else 1)]
-    if a > 0:
-        pts += [(a, 0), (a + .02, 1)]
-    if b < 1:
-        pts += [(b, 1), (b + .02, 0)]
-    pts.append((1, 1 if b >= 1 else 0))
-    return f'<g opacity="{pts[0][1]}">{body}{anim("opacity", ";".join(str(v) for _, v in pts), ";".join(f"{k:.3f}" for k, _ in pts), D)}</g>'
-
-
-def mv(body, pts, a, b, D):
-    """Move through pts [(x, y), ...] between a and b, parked at the ends the rest of the loop."""
-    n = len(pts)
-    ks = [0, a] + [a + (b - a) * i / (n - 1) for i in range(1, n)] + [1]
-    vs = [pts[0]] + pts + [pts[-1]]
-    return (f'<g>{body}<animateTransform attributeName="transform" type="translate" values="{";".join(f"{x} {y}" for x, y in vs)}" '
-            f'keyTimes="{";".join(f"{k:.3f}" for k in ks)}" dur="{D}s" repeatCount="indefinite"/></g>')
-
-
-def text(x, y, s, size=13, fill=MUT, anchor='start', weight=500):
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{s}</text>'
-
-
-def svg(body, skip=0):
-    dur = max(float(x) for x in re.findall(r'dur="([\d.]+)s"', body))  # the loop length is the longest animation
-    return (f'<svg class="demo" data-skip="{skip}" data-dur="{dur}" viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><rect width="{W}" height="{H}" rx="10" fill="{BG}" stroke="{LINE}"/>'
-            f'{body}</svg>')
-
-
-def grid():
-    return ''.join(f'<path d="M0 {y}H{W}" stroke="{LINE}" opacity=".45"/>' for y in range(30, H, 30)) + ''.join(f'<path d="M{x} 0V{H}" stroke="{LINE}" opacity=".45"/>' for x in range(40, W, 40))
-
 
 INTERACTIVE = ('bets', 'memory', 'dogs', 'ring', 'lst', 'sm4', 'ecg1', 'ecg2', 'gc', 'droid', 'icobs', 'crossword', 'pallet')
 
