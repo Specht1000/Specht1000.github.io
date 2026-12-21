@@ -189,3 +189,12 @@ section{padding-top:64px}}
 .pool .hit{outline:3px solid var(--ink);outline-offset:1px}
 .stats{color:var(--mute);font-size:.9rem;margin-top:8px;white-space:pre-wrap}
 @media (max-width:600px){.board{grid-template-columns:repeat(5,1fr)}.pool>*{min-height:44px}.pool{gap:2px}}
+
+.stage{position:relative;height:200px;border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/30px 100%}
+.ground{position:absolute;left:0;right:0;bottom:22px;border-top:3px solid var(--line)}
+.sprite{position:absolute;left:0;bottom:16px;width:150px;height:105px;background:url(img/dog-sheet.png) 0 0/1200px 315px;pointer-events:none}
+.ringsvg{display:block;width:100%;max-width:420px;height:auto;margin-top:12px}
+.log{list-style:none;margin-top:8px;font-size:.9rem;color:var(--mute);min-height:8.5em}
+.log li:last-child{color:var(--ink);font-weight:600}
+.play select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.chk{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--mute);font-size:.9rem}

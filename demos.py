@@ -98,24 +98,6 @@ def gc():
     return svg(out)
 
 
-def dogs():
-    D = 10
-    FW, FH, S = 177, 124, .85
-
-    def sprite(row, frames, dur):
-        vals = ';'.join(f'{-f * FW} {-row * FH}' for f in frames)
-        return (f'<g transform="scale({S})"><svg width="{FW}" height="{FH}" viewBox="0 0 {FW} {FH}"><image href="img/dog-sheet.png" width="{FW * 8}" height="{FH * 2}">'
-                f'<animateTransform attributeName="transform" type="translate" values="{vals}" dur="{dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg></g>')
-    cur = f'<path d="M0 0L0 22L6 17L10 26L14 24L10 16L18 16Z" fill="{INK}" stroke="#000"/>'
-    gy = 196 - FH * S
-    return svg(f'<path d="M0 196H{W}" stroke="{LINE}" stroke-width="3"/>'
-               + on(0, .5, mv(sprite(0, range(8), .7), [(30, gy), (440, gy)], .06, .5, D), D)
-               + on(.5, .97, f'<g transform="translate(440 {gy + 12})">{sprite(1, [0, 1, 2, 1], 2.4)}</g>', D)
-               + mv(f'<g transform="translate(0 -8)">{cur}</g>', [(250, 150), (520, 150)], .04, .5, D)
-               + on(.5, .97, text(W - 16, 34, 'the mouse stopped: nap time', 13, C, 'end', 700), D) + on(0, .5, text(W - 16, 34, 'chasing the mouse', 13, A, 'end', 700), D)
-               + text(16, 34, 'sprites from the app', 12))
-
-
 def droid():
     D = 8
     stages = ['Microphone', 'Wake word', 'Command', 'Sound + LEDs']
@@ -222,28 +204,9 @@ def lst():
     return svg(out)
 
 
-def ring():
-    D = 10
-    import math
-    nodes = [(320, 52), (400, 120), (320, 188), (240, 120)]
-    ringp = f'<circle cx="320" cy="120" r="68" fill="none" stroke="{LINE}" stroke-width="3"/>'
-    ns = ''.join(f'<circle cx="{x}" cy="{y}" r="20" fill="#0d1326" stroke="{C}" stroke-width="2"/>' + text(x, y + 5, 'ABCD'[i], 16, INK, 'middle', 800) for i, (x, y) in enumerate(nodes))
-    path = 'M320 52A68 68 0 0 1 320 188A68 68 0 0 1 320 52'
-    token = f'<circle r="6" fill="{A}" style="filter:drop-shadow(0 0 6px {A})"><animateMotion dur="4s" repeatCount="indefinite" path="{path}"/></circle>'
-    pkt = lambda c, lab: f'<rect x="-17" y="-9" width="34" height="18" rx="4" fill="{c}"/>' + text(0, 4, lab, 10, '#06101c', 'middle', 800)
-    send = on(.12, .45, mv(pkt(C, 'MSG'), [nodes[0], nodes[1], nodes[2]], .12, .42, D), D)
-    ack = on(.56, .89, mv(pkt(P, 'ACK'), [nodes[2], nodes[3], nodes[0]], .56, .86, D), D)
-    caps = on(.0, .11, text(330, 90, 'token circulates', 14, A, weight=700), D) + on(.12, .43, text(330, 90, 'A sends to C, with CRC32', 14, C, weight=700), D) \
-        + on(.44, .55, text(330, 90, 'C checks CRC32: ok', 14, INK, weight=700), D) + on(.56, .97, text(330, 90, 'C answers ACK', 14, P, weight=700), D)
-    return svg(f'<g transform="translate(-130 0)">{ringp + ns + token + send + ack}</g>' + caps + text(330, 120, 'lost token? it is recovered', 12) + text(330, 140, 'bad CRC32? the reply is NAK', 12))
-
-
 DEMOS = {'ecg1': lambda: ecg('ESP32-S3 + AD8232', 'beats classified by a CNN on the PC'), 'ecg2': lambda: ecg('STM32F072', 'beats classified on the device'),
-         'sm4': sm4, 'gc': gc, 'dogs': dogs, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword,
-         'lst': lst, 'ring': ring}
-
-
-INTERACTIVE = ('bets', 'memory')
+         'sm4': sm4, 'gc': gc, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword, 'lst': lst}
+INTERACTIVE = ('bets', 'memory', 'dogs', 'ring')
 
 
 def demo(key, t=lambda s: s):
@@ -255,6 +218,11 @@ def demo(key, t=lambda s: s):
 BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
           'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
           'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+DOG_S = ['Move the pointer over the box: the dog chases it. Keep still and it takes a nap.']
+RING_S = ['From', 'To', 'Everyone (broadcast)', 'Corrupt the data (CRC32 will fail)', 'Send', 'Lose the token',
+          '{a} waits for the token to send to {b}', '{a} has the token and sends to {b}', '{n}: CRC32 ok, copies the message', '{n}: CRC32 does not match, marks NAK',
+          '{a} receives ACK, releases the token', '{a} receives NAK and sends the message again', 'The token is lost', '{a} (monitor) waited too long for the token', '{a} creates a new token',
+          'everyone']
 MEM_S = ['Strategy', 'First Fit', 'Best Fit', 'Worst Fit', 'Block size', 'Allocate', 'Reset', 'Click an allocated block to free it',
          'Allocated {id} ({n} blocks) with {s} at block {at}', 'No free hole holds {n} blocks (largest hole: {m})', 'Freed {id}',
          'Used', 'Free', 'Largest hole', 'Holes']
@@ -266,6 +234,16 @@ def interactive(key, t):
         return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
                 f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
                 f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    if key == 'dogs':
+        s = {k: t(k) for k in DOG_S}
+        return (f'<div class="play" data-kind="dog" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="stage"><div class="ground"></div><div class="sprite"></div></div>'
+                f'<p class="hint">{esc(s[DOG_S[0]])}</p></div>')
+    if key == 'ring':
+        s = {k: t(k) for k in RING_S}
+        return (f'<div class="play" data-kind="ring" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><div class="acts"><label class="size">{esc(s["From"])} <select class="src"></select></label>'
+                f'<label class="size">{esc(s["To"])} <select class="dst"></select></label><label class="chk"><input type="checkbox" class="bad"> {esc(s["Corrupt the data (CRC32 will fail)"])}</label>'
+                f'<button type="button" class="go btn solid">{esc(s["Send"])}</button><button type="button" class="lose">{esc(s["Lose the token"])}</button></div>'
+                f'<svg class="ringsvg" viewBox="0 0 420 240" aria-hidden="true"></svg><ol class="log" role="log" aria-live="polite"></ol></div>')
     s = {k: t(k) for k in MEM_S}
     return (f'<div class="play" data-kind="mem" data-s="{esc(json.dumps(s, ensure_ascii=False))}">'
             f'<div class="acts"><fieldset class="strat"><legend>{esc(s["Strategy"])}</legend>'
@@ -306,7 +284,7 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
       }, 380);
     };
     sync();
-  } else {
+  } else if (root.dataset.kind === 'mem') {
     const pool = $('.pool'), N = 32; let blocks, ids;
     const reset = () => { blocks = [[4, 'A'], [3, 0], [5, 'B'], [6, 0], [3, 'C'], [2, 0], [4, 'D'], [5, 0]].map(([size, id]) => ({ size, id })); out.textContent = ''; draw(); };
     const draw = flash => {
@@ -327,6 +305,66 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
       draw(i);
     };
     $('.rs2').onclick = reset; reset();
+  } else if (root.dataset.kind === 'dog') {
+    const stage = $('.stage'), sp = $('.sprite'), FW = 150, FH = 105;
+    let x = 40, tx = null, dir = 1, last = performance.now(), still = last, t0 = last;
+    const frame = (row, n, ms) => { sp.style.backgroundPosition = '-' + Math.floor((performance.now() - t0) / ms) % n * FW + 'px -' + row * FH + 'px'; };
+    stage.onpointermove = stage.onpointerdown = e => { tx = e.clientX - stage.getBoundingClientRect().left - FW / 2; still = performance.now(); };
+    (function tick(now) {
+      if (stage.getBoundingClientRect().width) {
+        const dt = Math.min(.05, (now - last) / 1000), w = stage.clientWidth - FW; tx = tx === null ? null : Math.max(0, Math.min(w, tx));
+        if (tx !== null && Math.abs(tx - x) > 14) { dir = tx > x ? 1 : -1; x += dir * Math.min(Math.abs(tx - x), 300 * dt); frame(0, 8, 70); }
+        else if (now - still > 3000) frame(1, 3, 500); else frame(2, 6, 160);
+        sp.style.transform = 'translateX(' + x + 'px) scaleX(' + dir + ')';
+      }
+      last = now; requestAnimationFrame(tick);
+    })(last);
+  } else {
+    const svg = $('.ringsvg'), log = $('.log'), src = $('.src'), dst = $('.dst'), N = 4, names = 'ABCD', cx = 130, cy = 120, R = 82;
+    const pos = i => [cx + R * Math.sin(i * Math.PI / 2), cy - R * Math.cos(i * Math.PI / 2)];
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const say = (k, v = {}) => { const li = document.createElement('li'); li.textContent = Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), S[k]); log.append(li); while (log.children.length > 7) log.firstChild.remove(); };
+    const ns = 'http://www.w3.org/2000/svg', mk = (tag, a, p = svg) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+    mk('circle', { cx, cy, r: R, fill: 'none', stroke: '#1c2a52', 'stroke-width': 3 });
+    const circles = [...Array(N)].map((_, i) => { const [x, y] = pos(i); const c = mk('circle', { cx: x, cy: y, r: 22, fill: '#0d1326', stroke: '#22d3ee', 'stroke-width': 2 }); const t = mk('text', { x, y: y + 6, 'text-anchor': 'middle', fill: '#e8edff', 'font-size': 17, 'font-weight': 800 }); t.textContent = names[i]; return c; });
+    const mover = (g, i, off = 0) => { const [x, y] = pos(i); g.style.transform = 'translate(' + (x + off) + 'px,' + (y - 34 + off) + 'px)'; };
+    const tokG = mk('g', { style: 'transition:transform .45s' }); mk('circle', { r: 8, fill: '#ffb224', style: 'filter:drop-shadow(0 0 6px #ffb224)' }, tokG);
+    const pkG = mk('g', { style: 'transition:transform .45s;opacity:0' }), pkR = mk('rect', { x: -19, y: -10, width: 38, height: 20, rx: 5, fill: '#22d3ee' }, pkG), pkT = mk('text', { y: 4, 'text-anchor': 'middle', fill: '#06101c', 'font-size': 11, 'font-weight': 800 }, pkG);
+    const flash = (i, c) => { circles[i].setAttribute('stroke', c); circles[i].setAttribute('stroke-width', 5); setTimeout(() => { circles[i].setAttribute('stroke', '#22d3ee'); circles[i].setAttribute('stroke-width', 2); }, 900); };
+    const pk = (i, label, c) => { pkT.textContent = label; pkR.setAttribute('fill', c); pkG.style.opacity = 1; mover(pkG, i, 0); };
+    let at = 0, lost = false, busy = false; const queue = [];
+    const fillDst = () => { const s = +src.value; dst.textContent = ''; for (let i = 0; i < N; i++) if (i !== s) dst.append(new Option(names[i], i)); dst.append(new Option(S['Everyone (broadcast)'], 'all')); };
+    names.split('').forEach((n, i) => src.append(new Option(n, i))); src.onchange = fillDst; fillDst();
+    mover(tokG, 0);
+    async function transmit(j) {
+      const who = j.dst === 'all' ? S['everyone'] : names[j.dst];
+      say('{a} has the token and sends to {b}', { a: names[j.src], b: who }); mover(tokG, j.src, 0); tokG.style.opacity = 0;
+      let status = 'ACK'; pk(j.src, 'MSG', '#22d3ee'); await sleep(600);
+      for (let k = 1; k <= N; k++) {
+        const n = (j.src + k) % N; mover(pkG, n); await sleep(650);
+        if (n === j.src) break;
+        if (j.dst === 'all' || +j.dst === n) {
+          if (j.bad) { status = 'NAK'; flash(n, '#ff4d8d'); say('{n}: CRC32 does not match, marks NAK', { n: names[n] }); pkR.setAttribute('fill', '#ff4d8d'); pkT.textContent = 'NAK'; }
+          else { flash(n, '#4ade80'); say('{n}: CRC32 ok, copies the message', { n: names[n] }); pkT.textContent = 'ACK'; pkR.setAttribute('fill', '#4ade80'); }
+        }
+      }
+      if (status === 'NAK') { say('{a} receives NAK and sends the message again', { a: names[j.src] }); j.bad = false; await sleep(500); return transmit(j); }
+      say('{a} receives ACK, releases the token', { a: names[j.src] }); await sleep(500); pkG.style.opacity = 0; tokG.style.opacity = 1; at = j.src;
+    }
+    (async function loop() {
+      for (;;) {
+        if (!svg.getClientRects().length || lost) { await sleep(300); continue; }
+        const j = queue.findIndex(q => q.src === at);
+        if (j >= 0) { busy = true; await transmit(queue.splice(j, 1)[0]); busy = false; }
+        await sleep(550); if (lost) continue; at = (at + 1) % N; mover(tokG, at);
+      }
+    })();
+    $('.go').onclick = () => { const s = +src.value; queue.push({ src: s, dst: dst.value === 'all' ? 'all' : +dst.value, bad: $('.bad').checked }); say('{a} waits for the token to send to {b}', { a: names[s], b: dst.value === 'all' ? S['everyone'] : names[+dst.value] }); };
+    $('.lose').onclick = async () => {
+      if (lost || busy) return; lost = true; tokG.style.opacity = 0; say('The token is lost');
+      await sleep(2200); say('{a} (monitor) waited too long for the token', { a: 'A' }); await sleep(900); say('{a} creates a new token', { a: 'A' });
+      at = 0; mover(tokG, 0); tokG.style.opacity = 1; lost = false;
+    };
   }
 }
 '''
