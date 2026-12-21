@@ -51,10 +51,19 @@ def doc_link(label, target):
     return f'<a class="btn" href="{href}" target="_blank" rel="noopener">{e(t(label))}</a>'
 
 
+def _filters():
+    from collections import Counter
+    c = Counter(n for p in projects() for n in p['stack'])
+    return [n for n, k in c.most_common() if k >= 2]
+
+
+FILTERS = _filters()
+
+
 def tile(p):
     cls = 'tile lead' if p['key'] == 'gc' else 'tile half' if p['key'] in DATA['featured'] else 'tile'
     alt = e(t('Mockup of the case design with the start screen')) if p['key'] == 'gc' else ''
-    return (f'<li class="{cls}"><button type="button" data-open="{p["key"]}">'
+    return (f'<li class="{cls}" data-tags="{e("|".join(p["stack"]))}"><button type="button" data-open="{p["key"]}">'
             f'<img src="img/cover-{p["key"]}.webp" alt="{alt}" width="1600" height="1000">'
             f'<span class="name">{e(t(p["title"]))}</span><span class="short">{e(t(p["short"]))}</span>'
             f'<span class="stack">{e(stack(p["stack"][:4]))}</span></button></li>')
@@ -166,7 +175,9 @@ def render(lang):
 </header>
 <main class="wrap">
 <section id="work"><h2>{e(t("Projects"))}</h2>
+<p class="chips" role="group" aria-label="{e(t("Filter by technology"))}"><button type="button" class="on" data-f="">{e(t("All"))}</button>{''.join(f'<button type="button" data-f="{e(n)}">{e(n)}</button>' for n in FILTERS)}</p>
 <ul class="work">{''.join(tile(p) for p in projects())}</ul>
+<script>document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {{ document.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.work > li').forEach(li => {{ li.hidden = !!b.dataset.f && !li.dataset.tags.split('|').includes(b.dataset.f); }}); }});</script>
 </section>
 
 <section id="about"><h2>{e(t("About"))}</h2>

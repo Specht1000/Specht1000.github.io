@@ -296,3 +296,10 @@ pre.log{white-space:pre-wrap;word-break:break-word}
   .play input[type=checkbox]{width:22px;height:22px}
   .cwg button{width:56px!important;height:56px!important}
 }
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chips button{font:inherit;font-size:.9rem;cursor:pointer;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink)}
+.chips button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg);font-weight:650}
+.work>li[hidden]{display:none}
+.palwrap{overflow-x:auto}
+@media(max-width:640px){.palsvg{min-width:560px}}

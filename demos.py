@@ -119,7 +119,7 @@ def interactive(key, t):
                 f'<button type="button" class="run">{esc(s["Pause"])}</button>'
                 f'<label class="size">{esc(s["Mode"])} <select class="mode"><option value="0">{esc(s["Tasks wait on semaphores"])}</option><option value="1">{esc(s["Tasks poll the sensors"])}</option></select></label>'
                 f'<label class="size">{esc(s["Speed"])} <input type="range" class="spd" min="1" max="6" value="3"></label></div>'
-                f'<svg class="palsvg" viewBox="0 0 520 160" role="img" aria-label="Palletizer"></svg>'
+                f'<div class="palwrap"><svg class="palsvg" viewBox="0 0 520 160" role="img" aria-label="Palletizer"></svg></div>'
                 f'<div class="io"><b>{esc(s["Sensors"])}</b>' + ''.join(f'<span data-sn="{n}">{n}</span>' for n in ('S1', 'P_OUT', 'P_BACK', 'L1', 'L_BOT', 'L_TOP')) + f'<b>{esc(s["Actuators"])}</b>' + ''.join(f'<span data-ac="{i}">{esc(s[n])}</span>' for i, n in enumerate(('Conveyor motor', 'Pusher extended', 'Lift lowered'))) + '</div>'
                 f'<table class="ptask"><tr><th>{esc(s["Task"])}</th><th>{esc(s["State"])}</th></tr>' + ''.join(f'<tr data-t="{i}"><td>{n}</td><td></td></tr>' for i, n in enumerate(names)) + '</table>'
                 f'<p class="stats"></p><div class="cpu"><span>{esc(s["Illustrative CPU load"])}</span><i><b></b></i></div><pre class="log" aria-live="off"></pre><p class="hint">{esc(s[PAL_S[-1]])}</p></div>')
