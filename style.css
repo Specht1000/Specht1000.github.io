@@ -141,4 +141,9 @@ section{padding-top:64px}}
 .movie{margin:24px 0 0}
 .demo{display:block;width:100%;height:auto;font-family:inherit}
 .movie figcaption{color:var(--mute);font-size:.85rem;padding-top:8px}
+.ctl{display:flex;align-items:center;gap:10px;padding-top:10px}
+.ctl button{all:unset;cursor:pointer;min-width:38px;height:34px;text-align:center;line-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font-size:.85rem}
+.ctl button:hover{border-color:var(--cyan)}
+.ctl button:focus-visible,.ctl input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctl input{flex:1;accent-color:var(--cyan);cursor:pointer}
 @media (prefers-reduced-motion:reduce){.movie{display:none}}

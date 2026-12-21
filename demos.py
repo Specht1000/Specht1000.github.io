@@ -1,5 +1,7 @@
 """Animated explainers shown at the top of each project dialog: inline SVG with SMIL, no JavaScript.
 They illustrate how each project works; they are not recordings. demo(key) returns '' for a project without one."""
+import re
+
 C, A, P, V = '#22d3ee', '#ffb224', '#ff4d8d', '#a78bfa'
 INK, MUT, LINE, BG = '#e8edff', '#8fa0c7', '#1c2a52', '#080d1c'
 W, H = 640, 240
@@ -34,7 +36,8 @@ def text(x, y, s, size=13, fill=MUT, anchor='start', weight=500):
 
 
 def svg(body, skip=0):
-    return (f'<svg class="demo" data-skip="{skip}" viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><rect width="{W}" height="{H}" rx="10" fill="{BG}" stroke="{LINE}"/>'
+    dur = max(float(x) for x in re.findall(r'dur="([\d.]+)s"', body))  # the loop length is the longest animation
+    return (f'<svg class="demo" data-skip="{skip}" data-dur="{dur}" viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><rect width="{W}" height="{H}" rx="10" fill="{BG}" stroke="{LINE}"/>'
             f'{body}</svg>')
 
 

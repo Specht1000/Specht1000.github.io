@@ -62,7 +62,10 @@ def tile(p):
 
 def movie(key):
     d = demos.demo(key)
-    return f'<figure class="movie">{d}<figcaption>{e(t("Animation of how it works, not a recording"))}</figcaption></figure>' if d else ''
+    ctl = (f'<div class="ctl" data-play="{e(t("Play"))}" data-pause="{e(t("Pause"))}"><button type="button" class="pp" aria-label="{e(t("Pause"))}">❚❚</button>'
+           f'<input type="range" min="0" max="1000" value="0" aria-label="{e(t("Drag to move through the animation"))}">'
+           f'<button type="button" class="rs" aria-label="{e(t("Restart"))}" title="{e(t("Restart"))}">↺</button></div>')
+    return f'<figure class="movie">{d}{ctl}<figcaption>{e(t("Animation of how it works, not a recording"))}</figcaption></figure>' if d else ''
 
 
 def dialog(p):
@@ -189,7 +192,16 @@ fetch('https://abacus.jasoncameron.dev/'+(sessionStorage.seen?'get':'hit')+'/spe
 </script>
 {''.join(dialog(p) for p in projects())}
 <script>
-for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); for (const g of d.querySelectorAll('svg.demo')) g.setCurrentTime(+g.dataset.skip || 0); }};
+const movies = [...document.querySelectorAll('.movie')].map(f => ({{ g: f.querySelector('svg'), pp: f.querySelector('.pp'), r: f.querySelector('input'), rs: f.querySelector('.rs'), c: f.querySelector('.ctl'), paused: false }}));
+for (const m of movies) {{
+  const dur = +m.g.dataset.dur;
+  const set = p => {{ m.paused = p; m.pp.textContent = p ? '▶' : '❚❚'; m.pp.setAttribute('aria-label', m.c.dataset[p ? 'play' : 'pause']); }};
+  m.pp.onclick = () => {{ const p = !m.paused; p ? m.g.pauseAnimations() : m.g.unpauseAnimations(); set(p); }};
+  m.r.oninput = () => {{ m.g.pauseAnimations(); m.g.setCurrentTime(m.r.value / 1000 * dur * .999); set(true); }};
+  m.g.reset = m.rs.onclick = () => {{ m.g.setCurrentTime(+m.g.dataset.skip || 0); m.g.unpauseAnimations(); set(false); }};
+}}
+(function tick() {{ for (const m of movies) if (!m.paused && m.g.getBoundingClientRect().width) m.r.value = m.g.getCurrentTime() % +m.g.dataset.dur / +m.g.dataset.dur * 1000; requestAnimationFrame(tick); }})();
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); for (const g of d.querySelectorAll('svg.demo')) g.reset(); }};
 for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }};
 </script>
 </body>
