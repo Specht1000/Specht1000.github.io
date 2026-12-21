@@ -64,7 +64,7 @@ CW_PRESETS = [('5x3 lattice', ['?????', '?.?.?', '?????']), ('5x5 lattice', ['??
 CW_S = [n for n, _ in CW_PRESETS] + ['Grid', 'Extra words (separated by spaces)', 'Speed', 'Solve', 'Clear', 'Click a cell to turn it into a block or back',
         'Slot {s}: pattern {p}, {n} candidates', 'words placed', 'backtracks', 'Filled! Every crossing is a valid word.', 'No fill found within {n} steps. Add words or change the blocks.',
         'Same ideas as the project: Trie wildcard search, most crossings first, recursive backtracking. The word list here is a small built-in one.', 'across', 'down']
-PAL_S = ['Add a box', 'Run', 'Pause', 'Speed', 'Tasks wait on semaphores', 'Tasks poll the sensors', 'Mode', 'Task', 'State', 'Running', 'Blocked', 'Polling',
+PAL_S = ['Add a box', 'Run', 'Pause', 'Speed', 'Tasks wait on semaphores', 'Tasks poll the sensors', 'Mode', 'Sensors', 'Actuators', 'Conveyor motor', 'Pusher extended', 'Lift lowered', 'Task', 'State', 'Running', 'Blocked', 'Polling',
          'Queues and semaphores', 'subscribe queue', 'write queue', 'empty', 'Pallets finished', 'Illustrative CPU load', 'Event log',
          'Measured on the real board: RAM 96% with tracing on the first build, 57% after tracing off; 14.6 mA at 48 MHz against 4.1 mA at 8 MHz. The load bar above is only an illustration of blocking against polling.']
 ICOBS_S = ['Arrow keys move Pac-Man. If nothing happens, click the game once.', 'Start', 'Background', 'Hard mode (faster, smarter ghosts)', 'Lives', 'Game over. Press Start to play again.',
@@ -120,6 +120,7 @@ def interactive(key, t):
                 f'<label class="size">{esc(s["Mode"])} <select class="mode"><option value="0">{esc(s["Tasks wait on semaphores"])}</option><option value="1">{esc(s["Tasks poll the sensors"])}</option></select></label>'
                 f'<label class="size">{esc(s["Speed"])} <input type="range" class="spd" min="1" max="6" value="3"></label></div>'
                 f'<svg class="palsvg" viewBox="0 0 520 160" role="img" aria-label="Palletizer"></svg>'
+                f'<div class="io"><b>{esc(s["Sensors"])}</b>' + ''.join(f'<span data-sn="{n}">{n}</span>' for n in ('S1', 'P_OUT', 'P_BACK', 'L1', 'L_BOT', 'L_TOP')) + f'<b>{esc(s["Actuators"])}</b>' + ''.join(f'<span data-ac="{i}">{esc(s[n])}</span>' for i, n in enumerate(('Conveyor motor', 'Pusher extended', 'Lift lowered'))) + '</div>'
                 f'<table class="ptask"><tr><th>{esc(s["Task"])}</th><th>{esc(s["State"])}</th></tr>' + ''.join(f'<tr data-t="{i}"><td>{n}</td><td></td></tr>' for i, n in enumerate(names)) + '</table>'
                 f'<p class="stats"></p><div class="cpu"><span>{esc(s["Illustrative CPU load"])}</span><i><b></b></i></div><pre class="log" aria-live="off"></pre><p class="hint">{esc(s[PAL_S[-1]])}</p></div>')
     if key == 'icobs':
@@ -477,6 +478,8 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
       for (let i = 0; i < sim.pallet; i++) h += '<rect x="468" y="' + (140 - i * 20) + '" width="24" height="18" rx="2" fill="#22d3ee"/>';
       h += '<rect x="462" y="158" width="36" height="2" fill="#a78bfa"/>';
       svg.innerHTML = h;
+      root.querySelectorAll('[data-sn]').forEach(e => e.classList.toggle('on', !!sim.sensor(e.dataset.sn)));
+      root.querySelectorAll('[data-ac]').forEach(e => e.classList.toggle('on', [sim.conv, sim.pT === 2, sim.lT === 2][+e.dataset.ac]));
       const u = sim.use, poll = mode.value === '1', act = [u.read > 0, u.write > 0, u.asc > 0, u.gp > 0, u.gen > 0];
       rows.forEach((r, i) => { const st = i === 0 ? S.Running : act[i] ? S.Running : (poll && (i === 2 || i === 3)) ? S.Polling : S.Blocked; r.children[1].textContent = st; r.children[1].className = st === S.Running ? 'on' : st === S.Polling ? 'poll' : ''; });
       stats.textContent = S['subscribe queue'] + ': [' + (sim.subQ.concat(sim.subs).map(q => q.id).join(', ') || S.empty) + ']   ' + S['write queue'] + ': [' + (sim.cmdQ.join(', ') || S.empty) + ']   ' + S['Pallets finished'] + ': ' + sim.done;
@@ -561,20 +564,21 @@ for (const root of document.querySelectorAll('.play[data-kind]')) {
     const say = (k, v = {}, raw) => { const li = document.createElement('li'); li.textContent = Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), raw ? k : S[k]); if (raw) li.className = 'cons'; log.append(li); while (log.children.length > 10) log.firstChild.remove(); };
     let awake = false, pend = null, cnt = 0, pendT = 0, orange = false, ac;
     const beep = i => { if (!$('.snd').checked) return; ac = ac || new AudioContext(); const t = ac.currentTime; for (let k = 0; k < 3; k++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 220 + (i * 53 + k * 97) % 500; g.gain.value = .04; o.connect(g).connect(ac.destination); o.start(t + k * .11); o.stop(t + k * .11 + .09); } };
+    const sfx = k => { if (!$('.snd').checked) return; ac = ac || new AudioContext(); const T = { wake: [['sine', 440], ['sine', 660], ['sine', 880]], cand: [['triangle', 520]], low: [['sawtooth', 330], ['sawtooth', 280]], bad: [['square', 130], ['square', 110]], ok: [['sine', 523], ['sine', 784]], ask: [['triangle', 600], ['triangle', 600]] }[k], t = ac.currentTime; T.forEach(([ty, f], j) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(.05, t + j * .12); g.gain.exponentialRampToValueAtTime(.001, t + j * .12 + .11); o.connect(g).connect(ac.destination); o.start(t + j * .12); o.stop(t + j * .12 + .12); }); };
     const reset = off => { pend = null; cnt = 0; pendT = 0; if (off && orange) { paint('off'); orange = false; } };
     const confirm = (c, p) => {
-      if (p >= .55) { say('Accepted immediately: {c}', { c }); reset(true); return true; }
-      if (p < .14) { say('Rejected: confidence {p} is below {t}', { p: p.toFixed(2), t: '0.14' }); return false; }
+      if (p >= .55) { say('Accepted immediately: {c}', { c }); sfx('ok'); reset(true); return true; }
+      if (p < .14) { say('Rejected: confidence {p} is below {t}', { p: p.toFixed(2), t: '0.14' }); sfx('bad'); return false; }
       if (pend && Date.now() - pendT > 18000) { say('Confirmation expired'); reset(true); }
-      if (!pend || pend !== c) { if (pend) say('Candidate changed from {a} to {b}', { a: pend, b: c }); pend = c; cnt = 1; pendT = Date.now(); paint('orange'); orange = true; say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: 1 }); return false; }
-      cnt++; pendT = Date.now(); say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: cnt });
-      if (cnt >= 3) { say('Confirmed three times: {c}', { c }); reset(true); return true; } return false;
+      if (!pend || pend !== c) { if (pend) say('Candidate changed from {a} to {b}', { a: pend, b: c }); pend = c; cnt = 1; pendT = Date.now(); paint('orange'); orange = true; say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: 1 }); sfx('low'); return false; }
+      cnt++; pendT = Date.now(); say('Low confidence, the ring turns orange: say it again ({n}/3)', { n: cnt }); sfx('ask');
+      if (cnt >= 3) { say('Confirmed three times: {c}', { c }); sfx('ok'); reset(true); return true; } return false;
     };
-    $('.wake').onclick = () => { awake = true; reset(true); paint('green'); say('Wake word heard: the ring turns green and command mode stays on'); beep(99); };
+    $('.wake').onclick = () => { awake = true; reset(true); paint('green'); say('Wake word heard: the ring turns green and command mode stays on'); sfx('wake'); };
     root.querySelectorAll('.cmds button').forEach(b => b.onclick = () => {
       const c = b.dataset.c, p = conf.value / 100; if (!awake) { say('Say the wake word first'); return; }
-      say('Candidate: {c}, confidence {p}', { c, p: p.toFixed(2) });
-      if (confirm(c, p)) { say('The droid answers: {c}', { c }); beep(NAMES.indexOf(c)); }
+      say('Candidate: {c}, confidence {p}', { c, p: p.toFixed(2) }); sfx('cand');
+      if (confirm(c, p)) { say('The droid answers: {c}', { c }); setTimeout(() => beep(NAMES.indexOf(c)), 350); }
     });
     conf.oninput = () => { $('.cv').textContent = (conf.value / 100).toFixed(2); };
     $('.cin').onkeydown = e => {

@@ -357,3 +357,8 @@
 "subscribe queue" = "file de subscribe"
 "words placed" = "mots placés"
 "write queue" = "file d'écriture"
+"Sensors" = "Capteurs"
+"Actuators" = "Actionneurs"
+"Conveyor motor" = "Moteur du convoyeur"
+"Pusher extended" = "Poussoir sorti"
+"Lift lowered" = "Ascenseur abaissé"

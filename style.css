@@ -279,3 +279,8 @@ section{padding-top:64px}}
 .ptask td.on{color:#22d3ee}.ptask td.poll{color:#ffb224}
 .cpu{display:flex;align-items:center;gap:.6rem;font-size:.8rem;margin:.5rem 0}
 .cpu i{flex:1;height:8px;background:#1a222c;border-radius:4px;overflow:hidden}.cpu b{display:block;height:100%;width:0;background:#ffb224;transition:width .15s}
+
+.io{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.5rem 0;font-size:.8rem}
+.io b{margin-right:.2rem;color:#8a97a8;font-weight:600}.io b:not(:first-child){margin-left:.8rem}
+.io span{padding:.15rem .5rem;border:1px solid #2a3340;border-radius:99px;color:#8a97a8}
+.io span.on{border-color:#22d3ee;color:#0b0f14;background:#22d3ee}
