@@ -284,3 +284,5 @@ section{padding-top:64px}}
 .io b{margin-right:.2rem;color:#8a97a8;font-weight:600}.io b:not(:first-child){margin-left:.8rem}
 .io span{padding:.15rem .5rem;border:1px solid #2a3340;border-radius:99px;color:#8a97a8}
 .io span.on{border-color:#22d3ee;color:#0b0f14;background:#22d3ee}
+@media(max-width:480px){.tasks th,.tasks td{padding-right:4px}.tasks input{width:58px;padding:6px 4px}}
+pre.log{white-space:pre-wrap;word-break:break-word}
