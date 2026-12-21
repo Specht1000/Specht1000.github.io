@@ -11,6 +11,11 @@ with open('projects.toml', 'rb') as f:
 
 ABOUT = DATA['about']
 SITE = 'https://specht1000.github.io/'
+# Scrimba explainers (no ?claim= token in public links: it would let a visitor claim the draft)
+VIDEOS = {'sm4': {'en': 'guide0q6h5a38u', 'pt': 'guide0frlv88cm', 'fr': 'guide0ehs84uok'},
+          'ecg2': {'en': 'guide0k839n56i', 'pt': 'guide0bpt9cukl', 'fr': 'guide0v0vn0msk'},
+          'gc': {'en': 'guide0017odqpq', 'pt': 'guide0dr3esdo1', 'fr': 'guide0v836jr8l'}}
+CUR = ['en']
 LOCALE = {'en': 'en_US', 'pt': 'pt_BR', 'fr': 'fr_FR'}
 PAGES = {'en': ('index.html', 'EN', 'English'), 'pt': ('pt.html', 'PT', 'Português'), 'fr': ('fr.html', 'FR', 'Français')}
 TR, MISSING = {}, []  # translation of the page being built
@@ -78,10 +83,14 @@ def dialog(p):
     shots = ''.join(f'<figure><a href="img/{n}.webp" target="_blank"><img src="img/{n}.webp" alt="{e(t(a))}" loading="lazy"></a>'
                     f'<figcaption>{e(t(a))}</figcaption></figure>' for n, a in p['images'])
     repo = (f'<a class="btn" href="{p["repo"] if "://" in p["repo"] else GH + p["repo"]}" target="_blank" rel="noopener">{e(t("View the code on GitHub"))}</a>' if p['repo'] else '')
-    link = (f'<div class="doclinks">{repo}{"".join(doc_link(*d) for d in p.get("docs", []))}</div>'
+    vid = VIDEOS.get(p['key'], {}).get(CUR[0])
+    video = f'<a class="btn" href="https://scrimba.com/explain/{vid}" target="_blank" rel="noopener">{e(t("Watch the video explainer"))}</a>' if vid else ''
+    player = (f'<div class="vid"><iframe loading="lazy" src="https://scrimba.com/explain/{vid}" title="{e(t("Watch the video explainer"))}" '
+              f'allow="autoplay; fullscreen" allowfullscreen></iframe></div>' if vid else '')
+    link = (f'<div class="doclinks">{video}{repo}{"".join(doc_link(*d) for d in p.get("docs", []))}</div>'
             + ('' if p['repo'] else f'<p class="note">{e(t("The repository is private."))}</p>'))
     return (f'<dialog id="{p["key"]}" aria-labelledby="t-{p["key"]}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form>'
-            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p>{techs(p["stack"])}{movie(p["key"])}'
+            f'<h2 id="t-{p["key"]}">{e(t(p["title"]))}</h2><p>{e(t(p["desc"]))}</p>{techs(p["stack"])}{player}{movie(p["key"])}'
             f'{link}' + (f'<div class="gallery">{shots}</div>' if shots else '') + f'<p class="note">{e(t(p["note"]))}</p></dialog>')
 
 
@@ -223,6 +232,7 @@ for p in DATA['project']:  # a private project may only show its user guide
 for lang, (out, _, _) in PAGES.items():
     TR.clear()
     MISSING.clear()
+    CUR[0] = lang
     if lang != 'en':
         with open(f'lang/{lang}.toml', 'rb') as f:
             TR.update(tomllib.load(f))
