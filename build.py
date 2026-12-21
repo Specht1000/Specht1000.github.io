@@ -215,9 +215,13 @@ for (const m of movies) {{
   m.g.reset = m.rs.onclick = () => {{ m.g.setCurrentTime(+m.g.dataset.skip || 0); m.g.unpauseAnimations(); set(false); }};
 }}
 (function tick() {{ for (const m of movies) if (!m.paused && m.g.getBoundingClientRect().width) m.r.value = m.g.getCurrentTime() % +m.g.dataset.dur / +m.g.dataset.dur * 1000; requestAnimationFrame(tick); }})();
-for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); d.showModal(); history.replaceState(null, '', '#' + d.id); for (const g of d.querySelectorAll('svg.demo')) g.reset(); }};
-for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => history.replaceState(null, '', location.href.split('#')[0]));
-{{ const o = document.querySelector('[data-open="' + decodeURIComponent(location.hash.slice(1)).replace(/[^\\w-]/g, '') + '"]'); if (o) o.click(); }}
+let pushed = false;
+const openKey = k => {{ const o = document.querySelector('[data-open="' + k.replace(/[^\\w-]/g, '') + '"]'); if (o) o.click(); return !!o; }};
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); if (!d.open) d.showModal(); if (location.hash !== '#' + d.id) {{ history.pushState(null, '', '#' + d.id); pushed = true; }} for (const g of d.querySelectorAll('svg.demo')) g.reset(); }};
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => {{ if (location.hash !== '#' + d.id) return; if (pushed) {{ pushed = false; history.back(); }} else history.replaceState(null, '', location.href.split('#')[0]); }});
+addEventListener('popstate', () => {{ const k = decodeURIComponent(location.hash.slice(1)), o = document.querySelector('dialog[open]'); if (o && o.id !== k) o.close(); if (k && !(o && o.id === k)) openKey(k); }});
+openKey(decodeURIComponent(location.hash.slice(1)));
+for (const a of document.querySelectorAll('.langs a')) a.addEventListener('click', () => {{ a.href = a.href.split('#')[0] + location.hash; }});
 for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }};
 </script>
 </body>
