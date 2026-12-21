@@ -1,6 +1,8 @@
 """Animated explainers shown at the top of each project dialog: inline SVG with SMIL, no JavaScript.
 They illustrate how each project works; they are not recordings. demo(key) returns '' for a project without one."""
+import json
 import re
+from html import escape as esc
 
 C, A, P, V = '#22d3ee', '#ffb224', '#ff4d8d', '#a78bfa'
 INK, MUT, LINE, BG = '#e8edff', '#8fa0c7', '#1c2a52', '#080d1c'
@@ -175,15 +177,6 @@ def icobs():
     return svg(grid() + walls + dots + pac + ghost + score + text(24, 36, 'Pac-Man in C, sprites drawn by a VHDL peripheral', 13, C, weight=700) + text(24, 218, 'RISC-V CPU, AHB-Lite bus, VGA output on the Basys3 FPGA', 12))
 
 
-def memory():
-    D = 12
-    cells = ''.join(f'<rect x="{48 + i * 34}" y="96" width="32" height="52" rx="3" fill="#0d1326" stroke="{LINE}"/>' for i in range(16))
-    blk = lambda i0, n, c, lab: f'<rect x="{48 + i0 * 34}" y="96" width="{n * 34 - 2}" height="52" rx="3" fill="{c}"/>' + text(48 + i0 * 34 + n * 17 - 1, 129, lab, 20, '#06101c', 'middle', 800)
-    out = grid() + cells + on(.08, .97, blk(0, 4, C, 'A'), D) + on(.18, .44, blk(4, 3, A, 'B'), D) + on(.28, .97, blk(7, 5, P, 'C'), D) + on(.56, .97, blk(4, 3, V, 'D'), D)
-    caps = [(.08, .18, 'malloc A: 4 blocks'), (.18, .28, 'malloc B: 3 blocks'), (.28, .44, 'malloc C: 5 blocks'), (.44, .56, 'free B: a hole opens'), (.56, .97, 'malloc D: First Fit takes the first hole that fits')]
-    out += ''.join(on(a, b, text(48, 190, s, 15, INK, weight=700), D) for a, b, s in caps)
-    out += text(48, 70, 'memory pool, 16 blocks', 13) + text(W - 48, 70, 'First / Best / Worst Fit', 13, A, 'end', 700)
-    return svg(out, 0.8)
 def crossword():
     D = 10
     grid_ = {(0, 0): 'R', (0, 1): 'O', (0, 2): 'B', (0, 3): 'O', (0, 4): 'T', (1, 0): 'A', (2, 0): 'M', (1, 2): 'U', (2, 2): 'S', (1, 4): 'A', (2, 4): 'G'}
@@ -229,31 +222,6 @@ def lst():
     return svg(out)
 
 
-def bets():
-    D = 12
-    bets_ = [('Ana', [4, 17, 23, 31, 42]), ('Bruno', [9, 17, 28, 42, 50]), ('Carla', [5, 12, 23, 37, 46])]
-    drawn = [17, 42, 23, 9, 5, 31, 28, 4]
-    t = [.06 + i * .06 for i in range(5)] + [.54, .64, .74]
-    when = {n: t[i] for i, n in enumerate(drawn)}
-    out = text(24, 30, 'Each bet is 5 numbers from 1 to 50', 13, C, weight=700)
-    for r, (name, nums) in enumerate(bets_):
-        y = 46 + r * 44
-        out += text(24, y + 25, name, 15, INK, weight=700)
-        for i, n in enumerate(nums):
-            x = 100 + i * 46
-            out += f'<rect x="{x}" y="{y}" width="38" height="34" rx="8" fill="#0d1326" stroke="{LINE}" stroke-width="2"/>' + text(x + 19, y + 24, f'{n:02d}', 16, INK, 'middle', 700)
-            if n in when:
-                out += on(when[n] + .03, .97, f'<rect x="{x}" y="{y}" width="38" height="34" rx="8" fill="{A}"/>' + text(x + 19, y + 24, f'{n:02d}', 16, '#08101e', 'middle', 800), D)
-    out += on(.80, .97, f'<rect x="96" y="42" width="238" height="42" rx="10" fill="none" stroke="{A}" stroke-width="3" style="filter:drop-shadow(0 0 8px {A})"/>', D)
-    out += text(24, 196, 'Drawn', 13, MUT)
-    for i, n in enumerate(drawn):
-        x = 100 + i * 50
-        extra = i >= 5
-        out += on(t[i], .97, mv(f'<circle cx="{x + 17}" cy="0" r="19" fill="{P if extra else C}"/>' + text(x + 17, 6, f'{n:02d}', 16, '#08101e', 'middle', 800), [(0, 160), (0, 196)], t[i], t[i] + .04, D), D)
-    out += on(.30, .52, text(370, 110, 'nobody has all 5 numbers', 15, INK, weight=700) + text(370, 134, 'so the draw adds one more ball', 13, P), D)
-    out += on(.54, .79, text(370, 110, 'extra balls, one at a time', 15, P, weight=700) + text(370, 134, 'until a bet is fully covered', 13, MUT), D)
-    out += on(.80, .97, text(370, 106, 'Ana wins', 24, A, weight=800) + text(370, 132, 'the prize is split', 13, INK) + text(370, 150, 'if there are several winners', 13, INK), D)
-    return svg(out, 0.55)
 def ring():
     D = 10
     import math
@@ -271,9 +239,94 @@ def ring():
 
 
 DEMOS = {'ecg1': lambda: ecg('ESP32-S3 + AD8232', 'beats classified by a CNN on the PC'), 'ecg2': lambda: ecg('STM32F072', 'beats classified on the device'),
-         'sm4': sm4, 'gc': gc, 'dogs': dogs, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'memory': memory, 'crossword': crossword,
-         'lst': lst, 'bets': bets, 'ring': ring}
+         'sm4': sm4, 'gc': gc, 'dogs': dogs, 'droid': droid, 'pallet': pallet, 'icobs': icobs, 'crossword': crossword,
+         'lst': lst, 'ring': ring}
 
 
-def demo(key):
+INTERACTIVE = ('bets', 'memory')
+
+
+def demo(key, t=lambda s: s):
+    if key in INTERACTIVE:
+        return interactive(key, t)
     return DEMOS[key]() if key in DEMOS else ''
+
+
+BETS_S = ['Pick 5 numbers from 1 to 50', 'Random pick', 'Draw', 'You', 'Drawn numbers', 'Extra balls come one at a time until a bet is fully covered',
+          'You win! The prize is split if there are several winners.', 'wins! The prize is split if there are several winners.', 'No winner after the extra balls.',
+          'Nobody has all 5 numbers yet', 'Ana and Bruno bet at random each time', 'Same rules as the project: 5 numbers drawn, then up to 24 extra balls']
+MEM_S = ['Strategy', 'First Fit', 'Best Fit', 'Worst Fit', 'Block size', 'Allocate', 'Reset', 'Click an allocated block to free it',
+         'Allocated {id} ({n} blocks) with {s} at block {at}', 'No free hole holds {n} blocks (largest hole: {m})', 'Freed {id}',
+         'Used', 'Free', 'Largest hole', 'Holes']
+
+
+def interactive(key, t):
+    if key == 'bets':
+        s = {k: t(k) for k in BETS_S}
+        return (f'<div class="play" data-kind="bets" data-s="{esc(json.dumps(s, ensure_ascii=False))}"><p class="hint">{esc(s[BETS_S[0]])} <b class="count">0/5</b></p>'
+                f'<div class="board"></div><div class="acts"><button type="button" class="qp">{esc(s[BETS_S[1]])}</button><button type="button" class="go btn solid" disabled>{esc(s[BETS_S[2]])}</button></div>'
+                f'<div class="rows"></div><div class="balls" aria-hidden="true"></div><p class="out" role="status" aria-live="polite"></p></div>')
+    s = {k: t(k) for k in MEM_S}
+    return (f'<div class="play" data-kind="mem" data-s="{esc(json.dumps(s, ensure_ascii=False))}">'
+            f'<div class="acts"><fieldset class="strat"><legend>{esc(s["Strategy"])}</legend>'
+            + ''.join(f'<label><input type="radio" name="fit-{key}" value="{v}"{" checked" if v == "first" else ""}> {esc(s[l])}</label>' for v, l in (('first', 'First Fit'), ('best', 'Best Fit'), ('worst', 'Worst Fit')))
+            + f'</fieldset><label class="size">{esc(s["Block size"])} <input type="number" min="1" max="16" value="2"></label>'
+            f'<button type="button" class="go btn solid">{esc(s["Allocate"])}</button><button type="button" class="rs2">{esc(s["Reset"])}</button></div>'
+            f'<div class="pool"></div><p class="hint">{esc(s["Click an allocated block to free it"])}</p><p class="stats"></p><p class="out" role="status" aria-live="polite"></p></div>')
+
+
+JS = r'''
+for (const root of document.querySelectorAll('.play[data-kind]')) {
+  const S = JSON.parse(root.dataset.s), $ = q => root.querySelector(q), out = $('.out');
+  const pad = n => String(n).padStart(2, '0');
+  if (root.dataset.kind === 'bets') {
+    const board = $('.board'), rows = $('.rows'), balls = $('.balls'), go = $('.go');
+    let mine = [], busy = false, timer;
+    const pick5 = () => { const a = []; while (a.length < 5) { const n = 1 + Math.floor(Math.random() * 50); if (!a.includes(n)) a.push(n); } return a.sort((x, y) => x - y); };
+    const sync = () => { [...board.children].forEach((b, i) => b.setAttribute('aria-pressed', mine.includes(i + 1))); go.disabled = busy || mine.length !== 5; $('.count').textContent = mine.length + '/5'; };
+    for (let n = 1; n <= 50; n++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = pad(n); b.onclick = () => { if (busy) return; const i = mine.indexOf(n); if (i >= 0) mine.splice(i, 1); else if (mine.length < 5) mine.push(n); sync(); }; board.append(b); }
+    $('.qp').onclick = () => { if (!busy) { mine = pick5(); sync(); } };
+    go.onclick = () => {
+      clearInterval(timer); busy = true; sync(); balls.textContent = ''; out.textContent = '';
+      const bettors = [[S['You'], [...mine].sort((x, y) => x - y)], ['Ana', pick5()], ['Bruno', pick5()]];
+      rows.textContent = '';
+      for (const [name, nums] of bettors) { const r = document.createElement('div'); r.className = 'brow'; r.innerHTML = '<span></span>' + nums.map(n => '<i data-n="' + n + '">' + pad(n) + '</i>').join(''); r.firstChild.textContent = name; rows.append(r); }
+      const seq = Array.from({ length: 50 }, (_, i) => i + 1).sort(() => Math.random() - .5), drawn = [];
+      timer = setInterval(() => {
+        const n = seq[drawn.length]; drawn.push(n);
+        const ball = document.createElement('b'); ball.textContent = pad(n); if (drawn.length > 5) ball.className = 'extra'; balls.append(ball);
+        rows.querySelectorAll('i[data-n="' + n + '"]').forEach(i => i.classList.add('hit'));
+        const won = bettors.filter(([, nums]) => nums.every(x => drawn.includes(x)));
+        if (drawn.length < 5) return;
+        if (won.length || drawn.length >= 29) {
+          clearInterval(timer); busy = false; sync();
+          won.forEach(([name]) => rows.children[bettors.findIndex(b => b[0] === name)].classList.add('win'));
+          out.textContent = !won.length ? S['No winner after the extra balls.'] : won.some(([n]) => n === S['You']) && won.length === 1 ? S['You win! The prize is split if there are several winners.'] : won.map(w => w[0]).join(', ') + ' ' + S['wins! The prize is split if there are several winners.'];
+        } else out.textContent = drawn.length === 5 ? S['Nobody has all 5 numbers yet'] + '. ' + S['Extra balls come one at a time until a bet is fully covered'] : out.textContent;
+      }, 380);
+    };
+    sync();
+  } else {
+    const pool = $('.pool'), N = 32; let blocks, ids;
+    const reset = () => { blocks = [[4, 'A'], [3, 0], [5, 'B'], [6, 0], [3, 'C'], [2, 0], [4, 'D'], [5, 0]].map(([size, id]) => ({ size, id })); out.textContent = ''; draw(); };
+    const draw = flash => {
+      pool.textContent = '';
+      blocks.forEach((b, i) => { const e = document.createElement(b.id ? 'button' : 'div'); e.className = b.id ? 'used' : 'hole'; if (b.id) { e.type = 'button'; e.textContent = b.id; e.title = S['Click an allocated block to free it']; e.onclick = () => { out.textContent = S['Freed {id}'].replace('{id}', b.id); b.id = 0; for (let k = blocks.length - 2; k >= 0; k--) if (!blocks[k].id && !blocks[k + 1].id) { blocks[k].size += blocks[k + 1].size; blocks.splice(k + 1, 1); } draw(); }; } else e.textContent = b.size; const sm = document.createElement('small'); if (b.id) sm.textContent = b.size; e.append(sm); e.style.gridColumn = 'span ' + b.size; if (i === flash) e.classList.add('hit'); pool.append(e); });
+      const free = blocks.filter(b => !b.id), used = N - free.reduce((a, b) => a + b.size, 0);
+      $('.stats').textContent = S['Used'] + ': ' + used + '   ' + S['Free'] + ': ' + (N - used) + '   ' + S['Largest hole'] + ': ' + Math.max(0, ...free.map(b => b.size)) + '   ' + S['Holes'] + ': ' + free.length;
+    };
+    $('.go').onclick = () => {
+      const n = Math.max(1, Math.min(16, +$('.size input').value || 1)), fit = root.querySelector('input[type=radio]:checked').value;
+      const holes = blocks.map((b, i) => [b, i]).filter(([b]) => !b.id && b.size >= n);
+      if (!holes.length) { out.textContent = S['No free hole holds {n} blocks (largest hole: {m})'].replace('{n}', n).replace('{m}', Math.max(0, ...blocks.filter(b => !b.id).map(b => b.size))); return; }
+      const [b, i] = fit === 'first' ? holes[0] : holes.reduce((p, c) => (fit === 'best' ? c[0].size < p[0].size : c[0].size > p[0].size) ? c : p);
+      const used = new Set(blocks.map(x => x.id)); let id; for (let c = 0; c < 26; c++) { const l = String.fromCharCode(65 + (ids = ((ids ?? 3) + 1) % 26)); if (!used.has(l)) { id = l; break; } }
+      const at = blocks.slice(0, i).reduce((a, x) => a + x.size, 0);
+      blocks.splice(i, 1, { size: n, id }, ...(b.size > n ? [{ size: b.size - n, id: 0 }] : []));
+      out.textContent = S['Allocated {id} ({n} blocks) with {s} at block {at}'].replace('{id}', id).replace('{n}', n).replace('{s}', S[{ first: 'First Fit', best: 'Best Fit', worst: 'Worst Fit' }[fit]]).replace('{at}', at + 1);
+      draw(i);
+    };
+    $('.rs2').onclick = reset; reset();
+  }
+}
+'''

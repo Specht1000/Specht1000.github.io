@@ -61,7 +61,9 @@ def tile(p):
 
 
 def movie(key):
-    d = demos.demo(key)
+    d = demos.demo(key, t)
+    if key in demos.INTERACTIVE:
+        return f'<figure class="play-box">{d}<figcaption>{e(t("Interactive: try it yourself"))}</figcaption></figure>'
     ctl = (f'<div class="ctl" data-play="{e(t("Play"))}" data-pause="{e(t("Pause"))}"><button type="button" class="pp" aria-label="{e(t("Pause"))}">❚❚</button>'
            f'<input type="range" min="0" max="1000" value="0" aria-label="{e(t("Drag to move through the animation"))}">'
            f'<button type="button" class="rs" aria-label="{e(t("Restart"))}" title="{e(t("Restart"))}">↺</button></div>')
@@ -192,6 +194,7 @@ fetch('https://abacus.jasoncameron.dev/'+(sessionStorage.seen?'get':'hit')+'/spe
 </script>
 {''.join(dialog(p) for p in projects())}
 <script>
+{demos.JS}
 const movies = [...document.querySelectorAll('.movie')].map(f => ({{ g: f.querySelector('svg'), pp: f.querySelector('.pp'), r: f.querySelector('input'), rs: f.querySelector('.rs'), c: f.querySelector('.ctl'), paused: false }}));
 for (const m of movies) {{
   const dur = +m.g.dataset.dur;
