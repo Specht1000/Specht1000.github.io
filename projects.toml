@@ -426,6 +426,21 @@ series = "Pokémon"
 who = "Mew × Mewtwo"
 
 [[pixel]]
+file = "23"
+series = "Pokémon"
+who = "Rayquaza"
+
+[[pixel]]
+file = "25"
+series = "Pokémon"
+who = "Dragonite"
+
+[[pixel]]
+file = "26"
+series = "Pokémon"
+who = "Mudkip"
+
+[[pixel]]
 file = "17"
 series = "Adventure Time"
 who = "Finn and Jake, the sword"
