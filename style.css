@@ -32,21 +32,28 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .btn:hover{border-color:var(--cyan)}
 .btn.solid{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
 
-.scope{margin-top:40px}
-.scope svg{display:block;width:100%;height:150px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/30px 100%}
-.scope polyline{fill:none;stroke:var(--cyan);stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px var(--cyan))}
-.scope figcaption{color:var(--mute);font-size:.85rem;padding-top:8px;padding-bottom:12px}
-/* the one moving element: the trace sweeps in once, like a scope */
-@media (prefers-reduced-motion:no-preference){.scope svg{animation:sweep 3s linear both}@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+.pix{margin-top:40px;padding-bottom:28px}
+.pix .frame{aspect-ratio:20/7;background:#090914;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 48px -24px var(--cyan)}
+.pix video{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.pix figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px}
+.ref{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.ref b{font-stretch:108%;font-weight:750}
+.ref span{color:var(--cyan);font-weight:550}
+.ref small{color:var(--mute);font-size:.8rem}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;width:40px;height:40px;font:inherit;line-height:1}
+.ctl button:hover{border-color:var(--cyan)}
+.dots{display:flex}
+.ctl .dot{width:22px;height:40px;background:none;border:0;position:relative}
+.ctl .dot::before{content:"";position:absolute;left:5px;top:16px;width:12px;height:8px;border-radius:2px;background:var(--line);transition:background .2s}
+.ctl .dot:hover::before{background:var(--mute)}
+.ctl .dot[aria-current]::before{background:var(--amber)}
+@media (max-width:640px){.dots{display:none}}
 @media (prefers-reduced-motion:no-preference){
 /* hero: one staggered entrance on load */
 .who,h1,.lede,.actions{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 h1{animation-delay:.08s}.lede{animation-delay:.2s}.actions{animation-delay:.32s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
-/* scope: a scan line keeps crossing after the trace has been drawn */
-.scope{position:relative}
-.scope::after{content:"";position:absolute;top:0;left:0;width:2px;height:150px;background:linear-gradient(transparent,var(--cyan),transparent);box-shadow:0 0 14px var(--cyan);opacity:0;animation:scan 5s linear 3s infinite}
-@keyframes scan{0%{left:0;opacity:0}8%{opacity:.8}92%{opacity:.8}100%{left:100%;opacity:0}}
 /* cards and buttons answer the pointer */
 .tile{transition:transform .25s,border-color .25s,box-shadow .25s}
 .tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px -14px var(--accent)}

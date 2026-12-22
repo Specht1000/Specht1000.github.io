@@ -386,3 +386,56 @@ desc = "Production firmware for the iGate S, an industrial IoT gateway on ESP32 
 note = "Production firmware owned by iGoal Tecnologia: proprietary source, so no code or screenshots are shown."
 stack = ["C/C++", "ESP32", "FreeRTOS", "Modbus RTU/TCP", "MQTT", "PlatformIO"]
 images = []
+
+
+# ---- Faixa de pixel art no topo da página (ordem = ordem da faixa) ----
+# file: nome em pixel/ sem extensão (.mp4 e .webp de capa)  series: série/jogo/filme  who: personagens
+[[pixel]]
+file = "01"
+series = "God of War"
+who = "Kratos × Zeus"
+
+[[pixel]]
+file = "02"
+series = "Metal Gear Solid 3: Snake Eater"
+who = "Snake × The Boss"
+
+[[pixel]]
+file = "03"
+series = "Star Wars"
+who = "Luke × Darth Vader"
+
+[[pixel]]
+file = "04"
+series = "Elden Ring"
+who = "Tarnished"
+
+[[pixel]]
+file = "05"
+series = "Batman"
+who = "Batmobile"
+
+[[pixel]]
+file = "12"
+series = "Attack on Titan"
+who = "Levi × Colossal Titan"
+
+[[pixel]]
+file = "14"
+series = "Pokémon"
+who = "Mew × Mewtwo"
+
+[[pixel]]
+file = "17"
+series = "Adventure Time"
+who = "Finn and Jake, the sword"
+
+[[pixel]]
+file = "20"
+series = "Adventure Time"
+who = "Finn and Jake, in the glade"
+
+[[pixel]]
+file = "18"
+series = "The Lord of the Rings"
+who = "Gandalf × Dragon"

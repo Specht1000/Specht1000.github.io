@@ -1,5 +1,5 @@
 """Generates index.html. Page texts live in projects.toml, translations in lang/, the layout here. Run: python build.py"""
-import os, re, tomllib
+import json, os, re, tomllib
 import demos
 from html import escape as e
 
@@ -142,11 +142,28 @@ def skills():
     return '<dl class="skills">' + ''.join(f'<div><dt>{e(g)}</dt><dd><ul>{"".join(c)}</ul></dd></div>' for g, c in groups) + '</dl>'
 
 
-def trace():
-    with open('assets/demo_record.txt') as f:
-        v = [int(x) for x in f.read().split(',')]
-    lo, hi = min(v), max(v)
-    return ' '.join(f'{i * 1000 / (len(v) - 1):.1f},{140 - (x - lo) * 130 / (hi - lo):.1f}' for i, x in enumerate(v))
+def pixel_scenes():
+    return [{'f': p['file'], 's': TR.get(p['series'], p['series']), 'w': TR.get(p['who'], p['who'])} for p in DATA['pixel']]
+
+
+def pixel_banner():
+    sc = pixel_scenes()
+    first = sc[0]
+    dots = ''.join(f'<button type="button" class="dot" data-i="{i}" aria-label="{e(x["s"])}: {e(x["w"])}"{" aria-current=true" if i == 0 else ""}></button>' for i, x in enumerate(sc))
+    return f'''<figure class="pix wrap" aria-label="{e(t("Pixel art scenes"))}">
+<div class="frame"><video muted playsinline preload="auto" poster="pixel/{first['f']}.webp" src="pixel/{first['f']}.mp4"></video></div>
+<figcaption><p class="ref"><b>{e(first['s'])}</b><span>{e(first['w'])}</span><small>Fan art</small></p>
+<div class="ctl"><button type="button" class="step" data-d="-1" aria-label="{e(t("Previous scene"))}">&#8592;</button><span class="dots">{dots}</span><button type="button" class="step" data-d="1" aria-label="{e(t("Next scene"))}">&#8594;</button><button type="button" class="pp" aria-label="{e(t("Pause"))}" data-play="{e(t("Play"))}" data-pause="{e(t("Pause"))}">&#10074;&#10074;</button></div></figcaption>
+</figure>
+<script>
+const S={json.dumps(sc, ensure_ascii=False)},pix=document.querySelector('.pix'),vid=pix.querySelector('video'),ref=pix.querySelector('.ref'),pp=pix.querySelector('.pp'),dots=[...pix.querySelectorAll('.dot')],pre=document.createElement('video');
+let cur=0,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sync=()=>{{pp.textContent=auto?'\u275A\u275A':'\u25B6';pp.setAttribute('aria-label',pp.dataset[auto?'pause':'play']);}};
+const show=i=>{{cur=(i+S.length)%S.length;const x=S[cur];vid.poster='pixel/'+x.f+'.webp';vid.src='pixel/'+x.f+'.mp4';ref.innerHTML='<b></b><span></span><small>Fan art</small>';ref.firstChild.textContent=x.s;ref.children[1].textContent=x.w;dots.forEach((d,k)=>k==cur?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));pre.src='pixel/'+S[(cur+1)%S.length].f+'.mp4';if(auto)vid.play().catch(()=>{{}});}};
+vid.onended=()=>auto?show(cur+1):0;
+pix.onclick=e=>{{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)show(+b.dataset.i);else if(b.dataset.d)show(cur+ +b.dataset.d);else if(b===pp){{auto=!auto;sync();auto?vid.play():vid.pause();}}}};
+pre.preload='auto';pre.muted=true;pre.src='pixel/'+S[1].f+'.mp4';sync();if(auto)vid.play().catch(()=>{{}});
+</script>'''
 
 
 def render(lang):
@@ -186,10 +203,7 @@ def render(lang):
 <p class="lede">{e(t(ABOUT['intro']))}</p>
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
-<figure class="scope">
-<svg viewBox="0 0 1000 150" preserveAspectRatio="none" role="img" aria-label="{e(t("Electrocardiogram trace"))}"><polyline points="{trace()}" pathLength="1"/></svg>
-<figcaption class="wrap">{e(t("MIT-BIH record 233, the signal built into my ECG monitor firmware"))}</figcaption>
-</figure>
+{pixel_banner()}
 </header>
 <main class="wrap">
 <section id="work"><h2>{e(t("Projects"))}</h2>
