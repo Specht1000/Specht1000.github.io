@@ -204,6 +204,7 @@ def render(lang):
 <p class="lede">{e(t(ABOUT['intro']))}</p>
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
+<div class="bench wrap"><iframe src="bancada/index.html#faixa" title="{e(t("Specht's interactive workbench"))}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><p>{e(t("Click the objects on the desk and shelf: oscilloscope, STM32, FPGA, laptop, passport."))}</p></div>
 {pixel_banner()}
 </header>
 <main class="wrap">
