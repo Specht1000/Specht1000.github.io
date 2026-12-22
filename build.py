@@ -152,19 +152,21 @@ def pixel_scenes():
 def pixel_banner():
     sc = pixel_scenes()
     first = sc[0]
+    series = ''.join(f'<button type="button" data-s="{e(n)}">{e(n)}</button>' for n in dict.fromkeys(x['s'] for x in sc))
     dots = ''.join(f'<button type="button" class="dot" data-i="{i}" aria-label="{e(x["s"])}: {e(x["w"])}"{" aria-current=true" if i == 0 else ""}></button>' for i, x in enumerate(sc))
     return f'''<figure class="pix wrap" aria-label="{e(t("Pixel art scenes"))}">
+<p class="series" role="group" aria-label="{e(t("Filter by series"))}"><button type="button" class="on" data-s="">{e(t("All"))}</button>{series}</p>
 <div class="frame"><video muted playsinline preload="auto" poster="pixel/{first['f']}.webp" src="pixel/{first['f']}.mp4"></video></div>
 <figcaption><p class="ref"><b>{e(first['s'])}</b><span>{e(first['w'])}</span><small>Fan art</small></p>
 <div class="ctl"><button type="button" class="step" data-d="-1" aria-label="{e(t("Previous scene"))}">&#8592;</button><span class="dots">{dots}</span><button type="button" class="step" data-d="1" aria-label="{e(t("Next scene"))}">&#8594;</button><button type="button" class="pp" aria-label="{e(t("Pause"))}" data-play="{e(t("Play"))}" data-pause="{e(t("Pause"))}">&#10074;&#10074;</button></div></figcaption>
 </figure>
 <script>
 const S={json.dumps(sc, ensure_ascii=False)},pix=document.querySelector('.pix'),vid=pix.querySelector('video'),ref=pix.querySelector('.ref'),pp=pix.querySelector('.pp'),dots=[...pix.querySelectorAll('.dot')],pre=document.createElement('video');
-let cur=0,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-const sync=()=>{{pp.textContent=auto?'\u275A\u275A':'\u25B6';pp.setAttribute('aria-label',pp.dataset[auto?'pause':'play']);}};
-const show=i=>{{cur=(i+S.length)%S.length;const x=S[cur];vid.poster='pixel/'+x.f+'.webp';vid.src='pixel/'+x.f+'.mp4';ref.innerHTML='<b></b><span></span><small>Fan art</small>';ref.firstChild.textContent=x.s;ref.children[1].textContent=x.w;dots.forEach((d,k)=>k==cur?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));pre.src='pixel/'+S[(cur+1)%S.length].f+'.mp4';if(auto)vid.play().catch(()=>{{}});}};
-vid.onended=()=>auto?show(cur+1):0;
-pix.onclick=e=>{{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)show(+b.dataset.i);else if(b.dataset.d)show(cur+ +b.dataset.d);else if(b===pp){{auto=!auto;sync();auto?vid.play():vid.pause();}}}};
+let cur=0,flt='',auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sync=()=>{{pp.textContent=auto?'\u275A\u275A':'\u25B6';pp.setAttribute('aria-label',pp.dataset[auto?'pause':'play']);}},vis=()=>S.map((_,i)=>i).filter(i=>!flt||S[i].s===flt),nxt=d=>{{const v=vis();return v[(v.indexOf(cur)+d+v.length)%v.length];}};
+const show=i=>{{cur=i;const x=S[cur];vid.poster='pixel/'+x.f+'.webp';vid.src='pixel/'+x.f+'.mp4';ref.innerHTML='<b></b><span></span><small>Fan art</small>';ref.firstChild.textContent=x.s;ref.children[1].textContent=x.w;dots.forEach((d,k)=>k==cur?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));pre.src='pixel/'+S[nxt(1)].f+'.mp4';if(auto)vid.play().catch(()=>{{}});}};
+vid.onended=()=>auto?show(nxt(1)):0;
+pix.onclick=e=>{{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)show(+b.dataset.i);else if(b.dataset.d)show(nxt(+b.dataset.d));else if(b.dataset.s!=null){{flt=b.dataset.s;pix.querySelectorAll('.series button').forEach(x=>x.classList.toggle('on',x===b));dots.forEach((d,k)=>d.hidden=!!flt&&S[k].s!==flt);show(vis()[0]);}}else if(b===pp){{auto=!auto;sync();auto?vid.play():vid.pause();}}}};
 pre.preload='auto';pre.muted=true;pre.src='pixel/'+S[1].f+'.mp4';sync();if(auto)vid.play().catch(()=>{{}});
 </script>'''
 

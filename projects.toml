@@ -441,6 +441,26 @@ series = "Pokémon"
 who = "Mudkip"
 
 [[pixel]]
+file = "32"
+series = "Pokémon"
+who = "A night in the room"
+
+[[pixel]]
+file = "34"
+series = "Pokémon"
+who = "Gengar and the ghosts · art by PIXELBENNY"
+
+[[pixel]]
+file = "35"
+series = "Pokémon"
+who = "Rayquaza in the clouds"
+
+[[pixel]]
+file = "36"
+series = "Pokémon"
+who = "Gyarados in the storm"
+
+[[pixel]]
 file = "17"
 series = "Adventure Time"
 who = "Finn and Jake, the sword"
