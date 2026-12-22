@@ -21,7 +21,8 @@ LOCAL_VIDEOS = {'sm4': {'pt': 'videos/SM4_Fault_Injection.mp4'}, 'ecg2': {'pt': 
                 'pallet': {'pt': 'videos/Palettiseur_Industrial.mp4'}, 'droid': {'pt': 'videos/SpeakDroid.mp4'},
                 'memory': {'pt': 'videos/Gerenciamento_de_Memoria_PSB.mp4'}, 'crossword': {'pt': 'videos/Crossword_AI.mp4'},
                 'lst': {'pt': 'videos/Least_Slack_Time_First.mp4'}, 'ring': {'pt': 'videos/Token_Ring_UDP.mp4'},
-                'icobs': {'pt': 'videos/GameIcobs_Arcade.mp4'}}
+                'icobs': {'pt': 'videos/GameIcobs_Arcade.mp4'},
+                'igate': {'pt': 'videos/iG9K_Reel.mp4'}}
 CUR = ['en']
 LOCALE = {'en': 'en_US', 'pt': 'pt_BR', 'fr': 'fr_FR'}
 PAGES = {'pt': ('index.html', 'PT', 'Português'), 'en': ('en.html', 'EN', 'English'), 'fr': ('fr.html', 'FR', 'Français')}
@@ -204,7 +205,8 @@ def render(lang):
 <p class="lede">{e(t(ABOUT['intro']))}</p>
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
-<div class="bench wrap"><iframe src="bancada/index.html#faixa" title="{e(t("Specht's interactive workbench"))}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><p>{e(t("Click the objects on the desk and shelf: oscilloscope, STM32, FPGA, laptop, passport."))}</p></div>
+<div class="bench wrap"><button type="button" class="room-btn" data-open="room" aria-label="{e(t("Enter Specht's Room"))}"><img src="bancada/preview.png" width="1440" height="504" alt="" loading="lazy"><span>{e(t("Enter Specht's Room"))}</span></button><p>{e(t("Click the objects on the desk and shelf: oscilloscope, STM32, FPGA, laptop, passport."))}</p></div>
+<dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/index.html" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
 {pixel_banner()}
 </header>
 <main class="wrap">
@@ -247,6 +249,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
 addEventListener('popstate', () => {{ const k = decodeURIComponent(location.hash.slice(1)), o = document.querySelector('dialog[open]'); if (o && o.id !== k) o.close(); if (k && !(o && o.id === k)) openKey(k); }});
 openKey(decodeURIComponent(location.hash.slice(1)));
 for (const a of document.querySelectorAll('.langs a')) a.addEventListener('click', () => {{ a.href = a.href.split('#')[0] + location.hash; }});
+{{ const r = document.getElementById('room'), f = r.querySelector('iframe'); document.querySelector('[data-open=room]').addEventListener('click', () => {{ f.src = f.dataset.src; }}); r.addEventListener('close', () => {{ f.removeAttribute('src'); }}); }}
 for (const d of document.querySelectorAll('dialog')) d.onclick = e => {{ const r = d.getBoundingClientRect(); if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); }};
 </script>
 </body>
