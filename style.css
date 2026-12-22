@@ -94,7 +94,9 @@ dialog[open]::backdrop{animation:fade .25s}
 .name{margin-top:18px;font-weight:750;font-stretch:108%;line-height:1.25;font-size:1.12rem}
 .lead .name{font-size:1.9rem}
 .short{margin-top:6px;line-height:1.5;color:#c3cfea}
-.tile .stack{margin-top:auto;padding-top:12px;padding-bottom:20px}
+.tile .stack{margin-top:auto;padding-top:12px;padding-bottom:12px}
+.tile .more{align-self:flex-start;margin:0 20px 20px;padding:7px 16px;font-size:.85rem;font-weight:650;color:var(--accent);border:1px solid var(--accent);border-radius:999px;transition:background .2s,color .2s}
+.tile:hover .more,.tile button:focus-visible .more{background:var(--accent);color:var(--bg)}
 .stack{color:var(--accent,var(--cyan));font-size:.88rem;font-weight:550}
 
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}

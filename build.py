@@ -81,7 +81,7 @@ def tile(p):
     return (f'<li class="{cls}" data-tags="{e("|".join(p["stack"]))}"><button type="button" data-open="{p["key"]}">'
             f'<img src="img/cover-{p["key"]}.webp" alt="{alt}" width="1600" height="1000">{wip}'
             f'<span class="name">{e(t(p["title"]))}</span><span class="short">{e(t(p["short"]))}</span>'
-            f'<span class="stack">{e(stack(p["stack"][:4]))}</span></button></li>')
+            f'<span class="stack">{e(stack(p["stack"][:4]))}</span><span class="more">{e(t("See more"))}</span></button></li>')
 
 
 def movie(key):
