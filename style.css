@@ -38,20 +38,14 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .pix .frame{aspect-ratio:20/7;background:#090914;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 48px -24px var(--cyan)}
 .pix video{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .pix figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px}
-.series{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.series button{font:inherit;font-size:.85rem;cursor:pointer;min-height:34px;padding:3px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink)}.series button:hover{border-color:var(--cyan)}.series button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg);font-weight:650}.dot[hidden]{display:none}
+.series{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.series button{font:inherit;font-size:.85rem;cursor:pointer;min-height:34px;padding:3px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink)}.series button:hover{border-color:var(--cyan)}.series button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg);font-weight:650}
 .ref{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .ref b{font-stretch:108%;font-weight:750}
 .ref span{color:var(--cyan);font-weight:550}
 .ref small{color:var(--mute);font-size:.8rem}
-.ctl{display:flex;align-items:center;gap:6px}
-.ctl button{cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;width:40px;height:40px;font:inherit;line-height:1}
-.ctl button:hover{border-color:var(--cyan)}
-.dots{display:flex}
-.ctl .dot{width:22px;height:40px;background:none;border:0;position:relative}
-.ctl .dot::before{content:"";position:absolute;left:5px;top:16px;width:12px;height:8px;border-radius:2px;background:var(--line);transition:background .2s}
-.ctl .dot:hover::before{background:var(--mute)}
-.ctl .dot[aria-current]::before{background:var(--amber)}
-@media (max-width:640px){.dots{display:none}}
+.ctl{display:flex;align-items:center;gap:6px}.cnt{min-width:64px;text-align:center;color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ctl button,.ctl .dl{display:inline-grid;place-items:center;text-decoration:none;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;width:40px;height:40px;font:inherit;line-height:1}
+.ctl button:hover,.ctl .dl:hover{border-color:var(--cyan)}.ctl .dl,.ctl .dlall{margin-left:6px}.ctl .dl+.dlall{margin-left:0}.ctl .busy{opacity:.5;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:1}}
 @media (prefers-reduced-motion:no-preference){
 /* hero: one staggered entrance on load */
 .who,h1,.lede,.actions{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}

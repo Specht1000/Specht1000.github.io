@@ -396,14 +396,89 @@ series = "God of War"
 who = "Kratos × Zeus"
 
 [[pixel]]
+file = "47"
+series = "God of War"
+who = "Kratos before his past"
+
+[[pixel]]
+file = "48"
+series = "God of War"
+who = "The call of the axe"
+
+[[pixel]]
+file = "49"
+series = "God of War"
+who = "The legacy of Sparta"
+
+[[pixel]]
+file = "50"
+series = "God of War"
+who = "Kratos and Atreus in the snow"
+
+[[pixel]]
+file = "51"
+series = "God of War"
+who = "Blades of Chaos"
+
+[[pixel]]
 file = "02"
-series = "Metal Gear Solid 3: Snake Eater"
-who = "Snake × The Boss"
+series = "Metal Gear Solid"
+who = "MGS3: Snake × The Boss"
+
+[[pixel]]
+file = "52"
+series = "Metal Gear Solid"
+who = "Infiltration in the rain"
+
+[[pixel]]
+file = "53"
+series = "Metal Gear Solid"
+who = "Solid Snake and Liquid Snake"
+
+[[pixel]]
+file = "54"
+series = "Metal Gear Solid"
+who = "Metal Gear REX"
+
+[[pixel]]
+file = "55"
+series = "Metal Gear Solid"
+who = "In the hangar"
+
+[[pixel]]
+file = "56"
+series = "Metal Gear Solid"
+who = "Shadow Moses"
 
 [[pixel]]
 file = "03"
 series = "Star Wars"
 who = "Luke × Darth Vader"
+
+[[pixel]]
+file = "57"
+series = "Star Wars"
+who = "In the Millennium Falcon cockpit"
+
+[[pixel]]
+file = "58"
+series = "Star Wars"
+who = "Grogu and the frog"
+
+[[pixel]]
+file = "59"
+series = "Star Wars"
+who = "AT-AT on Hoth"
+
+[[pixel]]
+file = "60"
+series = "Star Wars"
+who = "A New Hope"
+
+[[pixel]]
+file = "61"
+series = "Star Wars"
+who = "The two suns of Tatooine"
 
 [[pixel]]
 file = "04"
@@ -441,9 +516,94 @@ series = "Batman"
 who = "Batmobile"
 
 [[pixel]]
+file = "62"
+series = "Batman"
+who = "Wings in the dark"
+
+[[pixel]]
+file = "63"
+series = "Batman"
+who = "Batman Beyond · Neo-Gotham"
+
+[[pixel]]
+file = "64"
+series = "Batman"
+who = "Watching in the rain"
+
+[[pixel]]
+file = "65"
+series = "Batman"
+who = "Gotham in violet"
+
+[[pixel]]
+file = "66"
+series = "Batman"
+who = "The Dark Knight"
+
+[[pixel]]
+file = "67"
+series = "Batman"
+who = "Batman: The Animated Series"
+
+[[pixel]]
+file = "68"
+series = "Batman"
+who = "Under the Bat-Signal"
+
+[[pixel]]
+file = "69"
+series = "Batman"
+who = "Red alert"
+
+[[pixel]]
+file = "70"
+series = "Batman"
+who = "Combat armor"
+
+[[pixel]]
+file = "71"
+series = "Batman"
+who = "Batman × Superman"
+
+[[pixel]]
 file = "12"
 series = "Attack on Titan"
 who = "Eren × Colossal Titan"
+
+[[pixel]]
+file = "72"
+series = "Attack on Titan"
+who = "The Rumbling"
+
+[[pixel]]
+file = "73"
+series = "Attack on Titan"
+who = "Survey Corps squad"
+
+[[pixel]]
+file = "74"
+series = "Attack on Titan"
+who = "Eren and the Titans"
+
+[[pixel]]
+file = "75"
+series = "Attack on Titan"
+who = "Wings of Freedom"
+
+[[pixel]]
+file = "76"
+series = "Attack on Titan"
+who = "The Colossal Titan"
+
+[[pixel]]
+file = "77"
+series = "Attack on Titan"
+who = "Above the clouds"
+
+[[pixel]]
+file = "78"
+series = "Attack on Titan"
+who = "The Armored Titan"
 
 [[pixel]]
 file = "14"
@@ -524,3 +684,23 @@ who = "Jake with headphones"
 file = "18"
 series = "The Lord of the Rings"
 who = "Gandalf × Dragon"
+
+[[pixel]]
+file = "79"
+series = "The Lord of the Rings"
+who = "Campfire by moonlight"
+
+[[pixel]]
+file = "80"
+series = "The Lord of the Rings"
+who = "The siege of Helm's Deep"
+
+[[pixel]]
+file = "81"
+series = "The Lord of the Rings"
+who = "The wizard and the stones"
+
+[[pixel]]
+file = "82"
+series = "The Lord of the Rings"
+who = "Gandalf and the Balrog"
