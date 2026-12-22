@@ -411,6 +411,31 @@ series = "Elden Ring"
 who = "Untarnished"
 
 [[pixel]]
+file = "37"
+series = "Elden Ring"
+who = "Malenia × Radahn"
+
+[[pixel]]
+file = "38"
+series = "Elden Ring"
+who = "The Untarnished and the Erdtree"
+
+[[pixel]]
+file = "39"
+series = "Elden Ring"
+who = "The sword in the grass"
+
+[[pixel]]
+file = "40"
+series = "Elden Ring"
+who = "Magic in the storm"
+
+[[pixel]]
+file = "41"
+series = "Elden Ring"
+who = "Ranni the Witch"
+
+[[pixel]]
 file = "05"
 series = "Batman"
 who = "Batmobile"
