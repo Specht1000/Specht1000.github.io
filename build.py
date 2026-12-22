@@ -20,7 +20,8 @@ LOCAL_VIDEOS = {'sm4': {'pt': 'videos/SM4_Fault_Injection.mp4'}, 'ecg2': {'pt': 
                 'gc': {'pt': 'videos/GameCompanion_Gaming.mp4'}, 'dogs': {'pt': 'videos/Desktop_Animal_Fofinho.mp4'},
                 'pallet': {'pt': 'videos/Palettiseur_Industrial.mp4'}, 'droid': {'pt': 'videos/SpeakDroid.mp4'},
                 'memory': {'pt': 'videos/Gerenciamento_de_Memoria_PSB.mp4'}, 'crossword': {'pt': 'videos/Crossword_AI.mp4'},
-                'lst': {'pt': 'videos/Least_Slack_Time_First.mp4'}, 'ring': {'pt': 'videos/Token_Ring_UDP.mp4'}}
+                'lst': {'pt': 'videos/Least_Slack_Time_First.mp4'}, 'ring': {'pt': 'videos/Token_Ring_UDP.mp4'},
+                'icobs': {'pt': 'videos/GameIcobs_Arcade.mp4'}}
 CUR = ['en']
 LOCALE = {'en': 'en_US', 'pt': 'pt_BR', 'fr': 'fr_FR'}
 PAGES = {'pt': ('index.html', 'PT', 'Português'), 'en': ('en.html', 'EN', 'English'), 'fr': ('fr.html', 'FR', 'Français')}
