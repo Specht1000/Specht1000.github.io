@@ -76,9 +76,10 @@ dialog[open]::backdrop{animation:fade .25s}
 .tile.lead{grid-column:1/-1}
 @media (min-width:861px){.tile:nth-child(n+10){grid-column:span 3}} /* 13 tiles: last four in pairs */
 .tile:hover{border-color:var(--accent)}
-.tile button{all:unset;cursor:pointer;display:flex;flex-direction:column;width:100%}
+.tile button{all:unset;cursor:pointer;display:flex;flex-direction:column;width:100%;position:relative}
 .tile button:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
 .tile img{width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:3px solid var(--accent)}
+.tile .wip{position:absolute;top:10px;left:10px;padding:4px 10px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(10,12,20,.78);color:var(--amber);border:1px solid var(--amber)}
 .tile.lead img{aspect-ratio:21/9}
 .tile span{display:block;padding:0 20px}
 .name{margin-top:18px;font-weight:750;font-stretch:108%;line-height:1.25;font-size:1.12rem}
@@ -295,4 +296,4 @@ pre.log{white-space:pre-wrap;word-break:break-word}
 .palwrap{overflow-x:auto}
 @media(max-width:640px){.palsvg{min-width:560px}}
 
-.vid{margin:20px 0}.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#0b0f14}
+.vid{margin:20px 0}.vid iframe,.vid video{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#0b0f14}

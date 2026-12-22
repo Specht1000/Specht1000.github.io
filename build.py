@@ -12,12 +12,18 @@ with open('projects.toml', 'rb') as f:
 ABOUT = DATA['about']
 SITE = 'https://specht1000.github.io/'
 # Scrimba explainers (no ?claim= token in public links: it would let a visitor claim the draft)
-VIDEOS = {'sm4': {'en': 'guide0q6h5a38u', 'pt': 'guide0frlv88cm', 'fr': 'guide0ehs84uok'},
-          'ecg2': {'en': 'guide0k839n56i', 'pt': 'guide0bpt9cukl', 'fr': 'guide0v0vn0msk'},
+VIDEOS = {'sm4': {'pt': 'guide0frlv88cm', 'fr': 'guide0ehs84uok'},
+          'ecg2': {'pt': 'guide0bpt9cukl', 'fr': 'guide0v0vn0msk'},
           'gc': {'en': 'guide0017odqpq', 'pt': 'guide0dr3esdo1', 'fr': 'guide0v836jr8l'}}
+# Homemade animated videos, local files, take priority over the Scrimba embeds above
+LOCAL_VIDEOS = {'sm4': {'pt': 'videos/SM4_Fault_Injection.mp4'}, 'ecg2': {'pt': 'videos/ECG_V2_Monitor_Hospitalar.mp4'},
+                'gc': {'pt': 'videos/GameCompanion_Gaming.mp4'}, 'dogs': {'pt': 'videos/Desktop_Animal_Fofinho.mp4'},
+                'pallet': {'pt': 'videos/Palettiseur_Industrial.mp4'}, 'droid': {'pt': 'videos/SpeakDroid.mp4'},
+                'memory': {'pt': 'videos/Gerenciamento_de_Memoria_PSB.mp4'}, 'crossword': {'pt': 'videos/Crossword_AI.mp4'},
+                'lst': {'pt': 'videos/Least_Slack_Time_First.mp4'}, 'ring': {'pt': 'videos/Token_Ring_UDP.mp4'}}
 CUR = ['en']
 LOCALE = {'en': 'en_US', 'pt': 'pt_BR', 'fr': 'fr_FR'}
-PAGES = {'en': ('index.html', 'EN', 'English'), 'pt': ('pt.html', 'PT', 'Português'), 'fr': ('fr.html', 'FR', 'Français')}
+PAGES = {'pt': ('index.html', 'PT', 'Português'), 'en': ('en.html', 'EN', 'English'), 'fr': ('fr.html', 'FR', 'Français')}
 TR, MISSING = {}, []  # translation of the page being built
 
 
@@ -28,11 +34,11 @@ def t(text):
 
 
 def url(lang):
-    return SITE + ('' if lang == 'en' else PAGES[lang][0])
+    return SITE + ('' if lang == 'pt' else PAGES[lang][0])
 
 
 def projects():
-    items = [dict({'repo': None}, **p) for p in DATA['project']]
+    items = [dict({'repo': None, 'wip': False}, **p) for p in DATA['project']]
     first = DATA['featured']
     return sorted(items, key=lambda p: first.index(p['key']) if p['key'] in first else len(first))
 
@@ -68,8 +74,9 @@ FILTERS = _filters()
 def tile(p):
     cls = 'tile lead' if p['key'] == 'gc' else 'tile half' if p['key'] in DATA['featured'] else 'tile'
     alt = e(t('Mockup of the case design with the start screen')) if p['key'] == 'gc' else ''
+    wip = f'<span class="wip">{e(t("In development"))}</span>' if p['wip'] else ''
     return (f'<li class="{cls}" data-tags="{e("|".join(p["stack"]))}"><button type="button" data-open="{p["key"]}">'
-            f'<img src="img/cover-{p["key"]}.webp" alt="{alt}" width="1600" height="1000">'
+            f'<img src="img/cover-{p["key"]}.webp" alt="{alt}" width="1600" height="1000">{wip}'
             f'<span class="name">{e(t(p["title"]))}</span><span class="short">{e(t(p["short"]))}</span>'
             f'<span class="stack">{e(stack(p["stack"][:4]))}</span></button></li>')
 
@@ -83,10 +90,17 @@ def dialog(p):
     shots = ''.join(f'<figure><a href="img/{n}.webp" target="_blank"><img src="img/{n}.webp" alt="{e(t(a))}" loading="lazy"></a>'
                     f'<figcaption>{e(t(a))}</figcaption></figure>' for n, a in p['images'])
     repo = (f'<a class="btn" href="{p["repo"] if "://" in p["repo"] else GH + p["repo"]}" target="_blank" rel="noopener">{e(t("View the code on GitHub"))}</a>' if p['repo'] else '')
+    local = LOCAL_VIDEOS.get(p['key'], {}).get(CUR[0]) or next(iter(LOCAL_VIDEOS.get(p['key'], {}).values()), None)
     vid = VIDEOS.get(p['key'], {}).get(CUR[0])
-    video = f'<a class="btn" href="https://scrimba.com/explain/{vid}" target="_blank" rel="noopener">{e(t("Watch the video explainer"))}</a>' if vid else ''
-    player = (f'<div class="vid"><iframe loading="lazy" src="https://scrimba.com/explain/{vid}" title="{e(t("Watch the video explainer"))}" '
-              f'allow="autoplay; fullscreen" allowfullscreen></iframe></div>' if vid else '')
+    if local:
+        video = f'<a class="btn" href="{local}" target="_blank" rel="noopener">{e(t("Watch the video explainer"))}</a>'
+        player = f'<div class="vid"><video controls preload="metadata" src="{local}"></video></div>'
+    elif vid:
+        video = f'<a class="btn" href="https://scrimba.com/explain/{vid}" target="_blank" rel="noopener">{e(t("Watch the video explainer"))}</a>'
+        player = (f'<div class="vid"><iframe loading="lazy" src="https://scrimba.com/explain/{vid}" title="{e(t("Watch the video explainer"))}" '
+                  f'allow="autoplay; fullscreen" allowfullscreen></iframe></div>')
+    else:
+        video = player = ''
     link = (f'<div class="doclinks">{video}{repo}{"".join(doc_link(*d) for d in p.get("docs", []))}</div>'
             + ('' if p['repo'] else f'<p class="note">{e(t("The repository is private."))}</p>'))
     return (f'<dialog id="{p["key"]}" aria-labelledby="t-{p["key"]}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form>'
@@ -239,6 +253,7 @@ for lang, (out, _, _) in PAGES.items():
     page = render(lang)
     missing = [s for s in re.findall(r'src="(img/[^"]+)"', page) if not os.path.exists(s)]
     missing += [h for h in re.findall(r'href="(docs/[^"]+)"', page) if not os.path.exists(h)]
+    missing += [s for s in re.findall(r'src="(videos/[^"]+)"', page) if not os.path.exists(s)]
     assert not missing, missing
     assert GH + 'GameCompanion' not in page and 'tel:' not in page
     for text in dict.fromkeys(MISSING):

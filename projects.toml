@@ -166,6 +166,7 @@ degree = "B.Sc. in Computer Engineering."
 
 [[project]]
 key = "ecg2"
+wip = true
 title = "ECG Intelligent Arrhythmia Monitor V2"
 short = "Pocket ECG monitor with a neural network running on an STM32."
 desc = "Pocket-size ECG monitor on an STM32: live trace, heart rate, on-device neural network for beat classification and alarms. On 22 MIT-BIH patients never used in training: 99.1% QRS detection sensitivity and 91.3% ventricular beat sensitivity (64.6% precision). Supraventricular detection is still weak (15%). Research prototype, not a medical device."
@@ -176,28 +177,6 @@ images = [
   ["ecg2-2", "Device screen showing a ventricular run"],
   ["ecg2-3", "PCB render"],
   ["ecg2-4", "Confusion matrix on unseen patients"],
-]
-
-
-[[project]]
-key = "ecg1"
-title = "ECG Intelligent Arrhythmia Monitor V1"
-short = "My first ECG prototype: ESP32-S3 acquisition and a CNN on the PC."
-desc = "First version: low-cost ECG acquisition with an ESP32-S3, an AD8232 front end, a 16-bit ADC and an OLED, with R-peak detection and BPM estimation, plus a Python monitor that classifies heartbeats with a 1D CNN trained on the MIT-BIH database."
-note = "Photos, schematic and figures from the prototype. Not a medical device."
-stack = ["C++", "ESP32-S3", "FreeRTOS", "AD8232", "ADS1115", "KiCad", "Python", "TensorFlow"]
-docs = [
-  ["Documentation", "docs/ecg-v1-report.pdf"],
-]
-repo = "ECG-Intelligent-Arrhythmia-Monitor"
-images = [
-  ["ecg1-board", "Prototype: ESP32-S3, AD8232, ADS1115 and OLED"],
-  ["ecg1-bench", "Live monitoring with CNN classification on the PC"],
-  ["ecg1-schematic", "KiCad schematic"],
-  ["ecg1-terminal", "Medical terminal running in demo mode"],
-  ["ecg1-1", "Raw ECG signal acquired with AD8232 and ADS1115"],
-  ["ecg1-2", "Example of a ventricular beat"],
-  ["ecg1-3", "System architecture"],
 ]
 
 
@@ -219,6 +198,7 @@ images = [
 
 [[project]]
 key = "gc"
+wip = true
 title = "Game Companion"
 short = "A touchscreen companion for trophies, music and time, on a Raspberry Pi 5."
 desc = "A small device with an ultrawide 8.8 inch touchscreen that sits beside you while you play. It announces new PlayStation trophies about a minute after PSN receives them, keeps the full trophy library and statistics, suggests the next platinum and controls Spotify. A clock mode adds weather, calendar, alarms, timer and pixel art. Setup is done on the device or from a phone by QR code, over HTTPS with a pairing code. Updates arrive over the air with rollback."
