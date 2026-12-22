@@ -218,6 +218,36 @@ def bets():
     return ''.join(out)
 
 
+def socryo():
+    out = [rect(0, 0, W, H, NIGHT)]
+    out.append(rect(200, 260, 220, 480, '#1c2748', 14, f'stroke="{CYAN}" stroke-width="4"'))
+    out.append(rect(1180, 260, 220, 480, '#1c2748', 14, f'stroke="{CYAN}" stroke-width="4"'))
+    out.append(rect(420, 460, 760, 80, '#2c3a62', 10))
+    for i, (x, lit) in enumerate(((460, True), (660, True), (860, False), (1060, False))):
+        out.append(circle(x, 420, 46, PINK if lit else '#2c3a62'))
+        out.append(text(x, 390, f'Peltier {i + 1}', 28, SILK, 600, 'middle'))
+        out.append(text(x, 585, f'{"42.1" if lit else "21.6"} °C', 30, GOLD if lit else '#8fa0c2', 700, 'middle'))
+    out.append(rect(760, 700, 80, 140, '#101a36', 10, f'stroke="{CYAN}" stroke-width="4"'))
+    out.append(text(800, 900, 'STM32H735 · TouchGFX · FreeRTOS', 38, '#b9bfe0', 500, 'middle'))
+    return ''.join(out)
+
+
+def igate():
+    out = [rect(0, 0, W, H, NIGHT)]
+    for i, (name, y) in enumerate((('RTU #1', 260), ('RTU #2', 500), ('TCP', 740))):
+        out.append(rect(140, y - 60, 300, 120, '#1c2748', 14, f'stroke="{GOLD}" stroke-width="3"'))
+        out.append(text(290, y + 12, name, 40, SILK, 700, 'middle'))
+        out.append(f'<path d="M440 {y} H640" stroke="{GOLD}" stroke-width="5"/>')
+    out.append(rect(640, 300, 320, 400, '#101a36', 20, f'stroke="{CYAN}" stroke-width="6"'))
+    out.append(text(800, 470, 'ESP32', 60, SILK, 800, 'middle'))
+    out.append(text(800, 530, 'Modbus → MQTT', 34, CYAN, 600, 'middle'))
+    out.append(f'<path d="M960 500 H1160" stroke="{CYAN}" stroke-width="5"/>')
+    out.append(circle(1300, 500, 150, '#1c2748', f'stroke="{CYAN}" stroke-width="4"'))
+    out.append(text(1300, 490, 'MQTT', 44, SILK, 800, 'middle'))
+    out.append(text(1300, 540, 'broker', 32, '#8fa0c2', 500, 'middle'))
+    return ''.join(out)
+
+
 def ring():
     out = [rect(0, 0, W, H, NIGHT), circle(800, 540, 310, 'none', 'stroke="#22d3ee" stroke-width="10"')]
     for name, a in (('Alice', -90), ('Bob', 30), ('Carol', 150)):
@@ -229,7 +259,8 @@ def ring():
 
 
 COVERS = dict(gc=game_companion, ecg2=ecg2, ecg1=ecg1, sm4=sm4, dogs=dogs, droid=speakdroid, pallet=palletizer,
-              icobs=icobs, memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring)
+              icobs=icobs, memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring,
+              socryo=socryo, igate=igate)
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
