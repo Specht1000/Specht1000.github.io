@@ -219,32 +219,81 @@ def bets():
 
 
 def socryo():
-    out = [rect(0, 0, W, H, NIGHT)]
-    out.append(rect(200, 260, 220, 480, '#1c2748', 14, f'stroke="{CYAN}" stroke-width="4"'))
-    out.append(rect(1180, 260, 220, 480, '#1c2748', 14, f'stroke="{CYAN}" stroke-width="4"'))
-    out.append(rect(420, 460, 760, 80, '#2c3a62', 10))
-    for i, (x, lit) in enumerate(((460, True), (660, True), (860, False), (1060, False))):
-        out.append(circle(x, 420, 46, PINK if lit else '#2c3a62'))
-        out.append(text(x, 390, f'Peltier {i + 1}', 28, SILK, 600, 'middle'))
-        out.append(text(x, 585, f'{"42.1" if lit else "21.6"} °C', 30, GOLD if lit else '#8fa0c2', 700, 'middle'))
-    out.append(rect(760, 700, 80, 140, '#101a36', 10, f'stroke="{CYAN}" stroke-width="4"'))
-    out.append(text(800, 900, 'STM32H735 · TouchGFX · FreeRTOS', 38, '#b9bfe0', 500, 'middle'))
+    out = [rect(0, 0, W, H, NIGHT),
+           '<defs>'
+           '<linearGradient id="sTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24345f"/><stop offset="1" stop-color="#101a36"/></linearGradient>'
+           '<linearGradient id="sPipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a5aa8"/><stop offset=".5" stop-color="#4a6ec4"/><stop offset="1" stop-color="#3a5aa8"/></linearGradient>'
+           f'<radialGradient id="sHot"><stop offset="0" stop-color="#ff6f9e"/><stop offset="1" stop-color="{PINK}"/></radialGradient>'
+           '</defs>',
+           circle(240, 220, 420, CYAN, 'opacity=".10" style="filter:blur(140px)"'),
+           circle(1420, 820, 420, PINK, 'opacity=".09" style="filter:blur(150px)"')]
+    # reservoirs
+    out.append(rect(206, 266, 232, 492, '#000', 28, 'opacity=".3" style="filter:blur(18px)"'))
+    out.append(rect(200, 258, 232, 492, 'url(#sTank)', 26, f'stroke="{CYAN}" stroke-width="3" stroke-opacity=".8"'))
+    out.append(rect(1168, 258, 232, 492, 'url(#sTank)', 26, f'stroke="{PINK}" stroke-width="3" stroke-opacity=".8"'))
+    out.append(text(316, 330, 'COLD', 26, CYAN, 700, 'middle', 110))
+    out.append(text(1284, 330, 'HOT', 26, PINK, 700, 'middle', 110))
+    for ty, tfill in ((420, '#4a6ec4'), (520, '#3a5aa8'), (620, '#2c3a62')):
+        out.append(rect(224, ty, 184, 60, tfill, 10, 'opacity=".85"'))
+        out.append(rect(1192, ty, 184, 60, '#8a2f4e' if tfill == '#4a6ec4' else ('#6e2742' if tfill == '#3a5aa8' else '#4e1e32'), 10, 'opacity=".85"'))
+    # pipe + peltier array
+    out.append(rect(432, 470, 736, 68, 'url(#sPipe)', 34, 'opacity=".95"'))
+    out.append(rect(432, 470, 736, 24, '#ffffff', 12, 'opacity=".08"'))
+    for i, (x, lit) in enumerate(((520, True), (690, True), (860, False), (1030, False))):
+        if lit:
+            out.append(circle(x, 428, 54, '#ff6f9e', 'opacity=".28" style="filter:blur(18px)"'))
+        out.append(f'<line x1="{x}" y1="438" x2="{x}" y2="470" stroke="#4a5280" stroke-width="10"/>')
+        out.append(circle(x, 428, 34, 'url(#sHot)' if lit else '#263257', f'stroke="{"#ffb6cf" if lit else "#3b4670"}" stroke-width="3"'))
+        out.append(text(x, 392, f'Peltier {i + 1}', 25, SILK, 700, 'middle'))
+        out.append(text(x, 585, f'{"42.1" if lit else "21.6"}°C', 32, GOLD if lit else '#8fa0c2', 800, 'middle'))
+    # pump
+    out.append(circle(800, 760, 56, '#101a36', f'stroke="{CYAN}" stroke-width="4"'))
+    for a in range(3):
+        px, py = 800 + 26 * math.cos(a * math.tau / 3 - math.pi / 2), 760 + 26 * math.sin(a * math.tau / 3 - math.pi / 2)
+        out.append(circle(px, py, 11, CYAN, 'opacity=".85"'))
+    out.append(text(800, 850, 'water circulation', 26, '#8fa0c2', 500, 'middle'))
+    out.append(text(800, 940, 'STM32H735  ·  TouchGFX  ·  FreeRTOS', 38, '#d7dcf5', 650, 'middle'))
     return ''.join(out)
 
 
 def igate():
-    out = [rect(0, 0, W, H, NIGHT)]
-    for i, (name, y) in enumerate((('RTU #1', 260), ('RTU #2', 500), ('TCP', 740))):
-        out.append(rect(140, y - 60, 300, 120, '#1c2748', 14, f'stroke="{GOLD}" stroke-width="3"'))
-        out.append(text(290, y + 12, name, 40, SILK, 700, 'middle'))
-        out.append(f'<path d="M440 {y} H640" stroke="{GOLD}" stroke-width="5"/>')
-    out.append(rect(640, 300, 320, 400, '#101a36', 20, f'stroke="{CYAN}" stroke-width="6"'))
-    out.append(text(800, 470, 'ESP32', 60, SILK, 800, 'middle'))
-    out.append(text(800, 530, 'Modbus → MQTT', 34, CYAN, 600, 'middle'))
-    out.append(f'<path d="M960 500 H1160" stroke="{CYAN}" stroke-width="5"/>')
-    out.append(circle(1300, 500, 150, '#1c2748', f'stroke="{CYAN}" stroke-width="4"'))
-    out.append(text(1300, 490, 'MQTT', 44, SILK, 800, 'middle'))
-    out.append(text(1300, 540, 'broker', 32, '#8fa0c2', 500, 'middle'))
+    out = [rect(0, 0, W, H, NIGHT),
+           '<defs>'
+           '<linearGradient id="iNode" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15253f"/><stop offset="1" stop-color="#0d1730"/></linearGradient>'
+           '<radialGradient id="iBroker"><stop offset="0" stop-color="#1c3250"/><stop offset="1" stop-color="#101a36"/></radialGradient>'
+           f'<marker id="iArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+           f'<path d="M0 0 L10 5 L0 10 Z" fill="{GOLD}"/></marker>'
+           f'<marker id="iArrowC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+           f'<path d="M0 0 L10 5 L0 10 Z" fill="{CYAN}"/></marker>'
+           '</defs>',
+           circle(1500, 150, 440, GOLD, 'opacity=".07" style="filter:blur(160px)"'),
+           circle(120, 900, 420, CYAN, 'opacity=".08" style="filter:blur(150px)"')]
+    for name, y, icon in (('RTU #1', 250, 'bars'), ('RTU #2', 500, 'bars'), ('TCP', 750, 'plug')):
+        out.append(rect(146, y - 66, 310, 132, '#000', 18, 'opacity=".25" style="filter:blur(10px)"'))
+        out.append(rect(140, y - 72, 310, 132, '#16213d', 18, f'stroke="{GOLD}" stroke-width="3" stroke-opacity=".9"'))
+        if icon == 'bars':
+            for i, h in enumerate((16, 26, 36, 46)):
+                out.append(rect(176 + i * 22, y - 20 - h, 14, h, GOLD, 4, 'opacity=".9"'))
+        else:
+            out.append(rect(176, y - 16, 56, 34, GOLD, 6, 'opacity=".9"'))
+            out.append(rect(188, y - 30, 10, 16, GOLD) + rect(210, y - 30, 10, 16, GOLD))
+        out.append(text(330, y + 14, name, 38, SILK, 700, 'middle'))
+        out.append(f'<path d="M450 {y} H636" stroke="{GOLD}" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" marker-end="url(#iArrow)"/>')
+    out.append(rect(628, 282, 344, 436, '#000', 26, 'opacity=".3" style="filter:blur(20px)"'))
+    out.append(rect(620, 274, 344, 436, 'url(#iNode)', 24, f'stroke="{CYAN}" stroke-width="4"'))
+    for gy in range(336, 650, 58):
+        out.append(f'<line x1="620" y1="{gy}" x2="600" y2="{gy}" stroke="{CYAN}" stroke-width="4" opacity=".6"/>')
+        out.append(f'<line x1="964" y1="{gy}" x2="984" y2="{gy}" stroke="{CYAN}" stroke-width="4" opacity=".6"/>')
+    out.append(text(792, 470, 'ESP32', 66, SILK, 800, 'middle'))
+    out.append(rect(680, 520, 224, 64, '#0a1226', 14, f'stroke="{CYAN}" stroke-width="2" stroke-opacity=".7"'))
+    out.append(text(792, 562, 'Modbus → MQTT', 30, CYAN, 650, 'middle'))
+    out.append(f'<path d="M984 470 H1150" stroke="{CYAN}" stroke-width="5" marker-end="url(#iArrowC)"/>')
+    out.append(circle(1310, 470, 150, '#000', 'opacity=".25" style="filter:blur(18px)"'))
+    out.append(circle(1310, 470, 150, 'url(#iBroker)', f'stroke="{CYAN}" stroke-width="4"'))
+    out.append(f'<path d="M1270 420 l20 -24 l20 24 M1290 396 v50" stroke="{SILK}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>')
+    out.append(text(1310, 500, 'MQTT', 46, SILK, 800, 'middle'))
+    out.append(text(1310, 548, 'broker', 30, '#8fa0c2', 500, 'middle'))
+    out.append(text(800, 940, 'ESP32  ·  FreeRTOS  ·  PlatformIO', 38, '#d7dcf5', 650, 'middle'))
     return ''.join(out)
 
 
