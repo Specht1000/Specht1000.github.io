@@ -1,8 +1,10 @@
 """Draws the project covers into img/cover-*.webp. Needs Pillow and Microsoft Edge.
 
-python covers.py
+python tools/covers.py
 """
-import base64, csv, math, os, re, subprocess, tempfile
+import os as _os
+_os.chdir(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))  # paths below are relative to the repo root
+import base64, csv, math, os, re, subprocess, tempfile, zipfile
 from PIL import Image
 
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -73,15 +75,6 @@ def ecg2():
     return (rect(0, 0, W, H, '#000') + image(b64('assets/pcb.png'), 150, -40, 1300, 900)
             + rect(0, 700, W, 300, '#000', extra='opacity=".82"')
             + trace(samples, 0, 740, W, 220, CYAN, 6))
-
-
-def ecg1():
-    with open('assets/ecg_raw.csv') as f:
-        samples = [int(r['adc']) for r in csv.DictReader(f)][520:1120]
-    samples = [sum(samples[i:i + 6]) / 6 for i in range(len(samples) - 5)]  # light smoothing for legibility
-    grid = ''.join(f'<path d="M{x} 0V{H}" stroke="#1d2c4f" stroke-width="{3 if x % 200 == 0 else 1}"/>' for x in range(0, W + 1, 40))
-    grid += ''.join(f'<path d="M0 {y}H{W}" stroke="#1d2c4f" stroke-width="{3 if y % 200 == 0 else 1}"/>' for y in range(0, H + 1, 40))
-    return rect(0, 0, W, H, NIGHT) + grid + trace(samples, 0, 220, W, 560, PINK, 5)
 
 
 def sm4():
@@ -223,59 +216,6 @@ def chip(x, y, w, label, color, size=40):
             + text(x + w / 2, y + 54, label, size, SILK, 650, 'middle'))
 
 
-def socryo():
-    out = [rect(0, 0, W, H, NIGHT),
-           '<defs><clipPath id="sCard"><rect x="840" y="130" width="680" height="740" rx="44"/></clipPath>'
-           f'<linearGradient id="sBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{CYAN}"/><stop offset="1" stop-color="{PINK}"/></linearGradient></defs>',
-           circle(1180, 500, 520, CYAN, 'opacity=".16" style="filter:blur(150px)"'),
-           circle(150, 950, 420, PINK, 'opacity=".12" style="filter:blur(150px)"'),
-           rect(840, 150, 680, 740, '#000', 44, 'opacity=".45" style="filter:blur(30px)"'),
-           rect(840, 130, 680, 740, '#f4f6fa', 44),
-           image(b64('assets/socryo-product.png'), 820, 110, 720, 780, 'clip-path="url(#sCard)" preserveAspectRatio="xMidYMid slice"'),
-           rect(840, 130, 680, 740, 'none', 44, f'stroke="{CYAN}" stroke-width="4" stroke-opacity=".85"'),
-           text(110, 300, 'SOCRYO', 128, SILK, 800, 'start', 105),
-           text(114, 378, 'Thermal management system', 48, CYAN, 600),
-           # cold -> hot gauge with the four Peltier modules
-           rect(114, 470, 620, 20, 'url(#sBar)', 10, 'opacity=".9"')]
-    for i, lit in enumerate((True, True, False, False)):
-        x = 130 + i * 170
-        out.append(circle(x + 40, 480, 34, '#ff6f9e' if lit else '#1a2446', 'opacity=".35" style="filter:blur(14px)"' if lit else 'opacity="0"'))
-        out.append(circle(x + 40, 480, 26, PINK if lit else '#263257', f'stroke="{SILK}" stroke-width="4"'))
-        out.append(text(x + 40, 560, f'{"42.1" if lit else "21.6"}°C', 38, GOLD if lit else '#8fa0c2', 800, 'middle'))
-    out.append(text(114, 610, 'COLD', 30, CYAN, 700))
-    out.append(text(734, 610, 'HOT', 30, PINK, 700, 'end'))
-    out.append(chip(114, 690, 300, 'STM32H735', CYAN))
-    out.append(chip(434, 690, 320, 'TouchGFX', PINK))
-    out.append(chip(114, 800, 300, 'FreeRTOS', GOLD))
-    out.append(chip(434, 800, 320, 'Rivinnov', '#8fa0c2'))
-    return ''.join(out)
-
-
-def igate():
-    out = [rect(0, 0, W, H, NIGHT),
-           '<defs>'
-           f'<marker id="iArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="{GOLD}"/></marker>'
-           '</defs>',
-           circle(1200, 520, 540, GOLD, 'opacity=".13" style="filter:blur(160px)"'),
-           circle(1450, 800, 360, '#34d17a', 'opacity=".12" style="filter:blur(150px)"'),
-           circle(100, 120, 380, CYAN, 'opacity=".10" style="filter:blur(150px)"'),
-           rect(900, 880, 560, 40, '#000', 20, 'opacity=".55" style="filter:blur(26px)"'),
-           image(b64('assets/igate-product.png'), 840, 70, 720, 737 * 1.1, 'preserveAspectRatio="xMidYMid meet"'),
-           text(110, 300, 'iGate S', 150, SILK, 800, 'start', 105),
-           text(114, 378, 'Industrial IoT gateway', 48, GOLD, 600)]
-    # RTU / TCP -> ESP32 -> MQTT flow
-    for x, label, color, w in ((114, 'Modbus', GOLD, 220), (400, 'ESP32', CYAN, 190), (656, 'MQTT', '#34d17a', 170)):
-        out.append(rect(x, 480, w, 100, '#101a36', 26, f'stroke="{color}" stroke-width="3.5" stroke-opacity=".9"'))
-        out.append(text(x + w / 2, 546, label, 44, SILK, 750, 'middle'))
-    for x1, x2 in ((338, 396), (594, 652)):
-        out.append(f'<path d="M{x1} 530 H{x2}" stroke="{GOLD}" stroke-width="5" stroke-linecap="round" marker-end="url(#iArrow)"/>')
-    out.append(text(114, 650, 'Modbus RTU  /  TCP', 36, '#8fa0c2', 550))
-    out.append(chip(114, 740, 250, 'FreeRTOS', CYAN))
-    out.append(chip(384, 740, 280, 'PlatformIO', GOLD))
-    out.append(chip(114, 850, 250, 'iGoal', '#34d17a'))
-    return ''.join(out)
-
-
 def ring():
     out = [rect(0, 0, W, H, NIGHT), circle(800, 540, 310, 'none', 'stroke="#22d3ee" stroke-width="10"')]
     for name, a in (('Alice', -90), ('Bob', 30), ('Carol', 150)):
@@ -286,9 +226,9 @@ def ring():
     return ''.join(out)
 
 
-COVERS = dict(gc=game_companion, ecg2=ecg2, ecg1=ecg1, sm4=sm4, dogs=dogs, droid=speakdroid, pallet=palletizer,
-              icobs=icobs, memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring,
-              socryo=socryo, igate=igate)
+COVERS = dict(gc=game_companion, ecg2=ecg2, sm4=sm4, dogs=dogs, droid=speakdroid, pallet=palletizer,
+              icobs=icobs, memory=memory, crossword=crossword, lst=lst, bets=bets, ring=ring)
+PHOTOS = ['socryo', 'igate']  # finished artwork kept in assets/covers-src/, only resized here
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -303,3 +243,12 @@ if __name__ == '__main__':
                             'file:///' + src.replace('\\', '/')], capture_output=True, timeout=120, check=True)
             Image.open(png).convert('RGB').save(f'img/cover-{name}.webp', quality=86)
             print(name, end=' ', flush=True)
+    for name in PHOTOS:
+        Image.open(f'assets/covers-src/{name}.png').convert('RGB').resize((W, H), Image.LANCZOS).save(f'img/cover-{name}.webp', quality=88)
+        print(name, end=' ', flush=True)
+    # downloads/capas.zip: every cover, fixed timestamps so an unchanged set gives an identical file
+    with zipfile.ZipFile('downloads/capas.zip', 'w', zipfile.ZIP_STORED) as z:
+        for fn in sorted(os.listdir('img')):
+            if fn.startswith('cover-') and fn.endswith('.webp'):
+                z.writestr(zipfile.ZipInfo(fn[6:], (2026, 1, 1, 0, 0, 0)), open('img/' + fn, 'rb').read())
+    print('capas.zip')

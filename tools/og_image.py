@@ -2,6 +2,8 @@
 
 python og_image.py
 """
+import os as _os
+_os.chdir(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))  # paths below are relative to the repo root
 import os, subprocess, tempfile, time
 from PIL import Image
 import covers as c

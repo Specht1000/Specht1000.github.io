@@ -1,4 +1,6 @@
-"""Generates index.html. Page texts live in projects.toml, translations in lang/, the layout here. Run: python build.py"""
+"""Generates index.html. Page texts live in projects.toml, translations in lang/, the layout here. Run: python tools/build.py"""
+import os as _os
+_os.chdir(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))  # paths below are relative to the repo root
 import json, os, re, tomllib
 import demos
 from html import escape as e
@@ -211,7 +213,7 @@ def render(lang):
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
 <div class="bench wrap"><button type="button" class="room-btn" data-open="room">{e(t("Enter Specht's Room"))}</button></div>
-<dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/quarto3d.html" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
+<dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
 {pixel_banner()}
 </header>
 <main class="wrap">
