@@ -206,7 +206,7 @@ def render(lang):
 <p class="lede">{e(t(ABOUT['intro']))}</p>
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
-<div class="bench wrap"><button type="button" class="room-btn" data-open="room" aria-label="{e(t("Enter Specht's Room"))}"><img src="bancada/preview.png" width="1440" height="504" alt="" loading="lazy"><span>{e(t("Enter Specht's Room"))}</span></button><p>{e(t("Click the objects on the desk and shelf: oscilloscope, STM32, FPGA, laptop, passport."))}</p></div>
+<div class="bench wrap"><button type="button" class="room-btn" data-open="room">{e(t("Enter Specht's Room"))}</button></div>
 <dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/index.html" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
 {pixel_banner()}
 </header>
