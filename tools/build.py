@@ -132,6 +132,11 @@ def timeline():
     return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
 
 
+def certs():
+    return ''.join(f'<li><small>{e(t(c["kind"]))}</small><h3>{e(c["title"])}</h3><p>{e(c["issuer"])}</p>'
+                   + (f'<p class="when">{e(t(c["when"]))}</p>' if c.get('when') else '') + '</li>' for c in DATA['cert'])
+
+
 def chip(name, icon, note=''):
     if not icon:
         return f'<li class="text">{e(name)}</li>'
@@ -205,7 +210,7 @@ def render(lang):
 </head>
 <body>
 <header class="top">
-<nav class="wrap" aria-label="{e(t("Main"))}"><a href="#work">{e(t("Projects"))}</a><a href="#about">{e(t("About"))}</a><a href="#path">{e(t("Experience"))}</a><a href="#contact">{e(t("Contact"))}</a><span class="langs" role="group" aria-label="{e(t("Language"))}">{switch}</span></nav>
+<nav class="wrap" aria-label="{e(t("Main"))}"><a href="#work">{e(t("Projects"))}</a><a href="#about">{e(t("About"))}</a><a href="#path">{e(t("Experience"))}</a><a href="#certs">{e(t("Certifications"))}</a><a href="#contact">{e(t("Contact"))}</a><span class="langs" role="group" aria-label="{e(t("Language"))}">{switch}</span></nav>
 <div class="wrap hero">
 <div class="who"><img src="img/me.webp" alt="{e(t("Photo of Guilherme"))}" width="400" height="400"><p>{e(t(ABOUT['role']))}<br><span>{e(t(ABOUT['location']))}</span></p></div>
 <h1>Guilherme Martins Specht</h1>
@@ -233,6 +238,10 @@ def render(lang):
 <div class="timeline">
 {timeline()}
 </div>
+</section>
+
+<section id="certs"><h2>{e(t("Courses and certifications"))}</h2>
+<ul class="certs">{certs()}</ul>
 </section>
 
 <section id="contact"><h2>{e(t("Contact"))}</h2>

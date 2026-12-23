@@ -704,3 +704,22 @@ who = "The wizard and the stones"
 file = "82"
 series = "The Lord of the Rings"
 who = "Gandalf and the Balrog"
+
+
+# ---- Cursos e certificados (kind, when e os textos genericos sao traduzidos em lang/) ----
+[[cert]]
+kind = "Course"
+title = "Getting Started with Accelerated Computing in Modern CUDA C++"
+issuer = "NVIDIA"
+when = "Dec 2026"
+
+[[cert]]
+kind = "English test"
+title = "TOEIC"
+issuer = "TOEIC Program"
+when = "Nov 2026, valid until Nov 2028"
+
+[[cert]]
+kind = "French diploma"
+title = "DELF B1"
+issuer = "Alliance Française de Porto Alegre"

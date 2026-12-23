@@ -303,3 +303,10 @@ pre.log{white-space:pre-wrap;word-break:break-word}
 @media(max-width:640px){.palsvg{min-width:560px}}
 
 .vid{margin:20px 0}.vid iframe,.vid video{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#0b0f14}
+
+.certs{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.certs li{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:12px;padding:20px 22px}
+.certs li:nth-child(3n+2){border-top-color:var(--amber)}.certs li:nth-child(3n){border-top-color:var(--pink)}
+.certs small{color:var(--mute);font-size:.8rem}
+.certs h3{font-size:1.1rem;margin:6px 0 8px}
+.certs p{color:#c3cfea}.certs .when{color:var(--mute);font-size:.9rem;margin-top:4px}
