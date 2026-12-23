@@ -723,3 +723,65 @@ when = "Nov 2026, valid until Nov 2028"
 kind = "French diploma"
 title = "DELF B1"
 issuer = "Alliance Française de Porto Alegre"
+
+# musica: imagens paradas (still = true), pixel/mNN.webp
+
+[[pixel]]
+file = "m01"
+still = true
+series = "Music"
+who = "Slipknot"
+
+[[pixel]]
+file = "m02"
+still = true
+series = "Music"
+who = "Gorillaz"
+
+[[pixel]]
+file = "m03"
+still = true
+series = "Music"
+who = "Metallica"
+
+[[pixel]]
+file = "m04"
+still = true
+series = "Music"
+who = "Iron Maiden"
+
+[[pixel]]
+file = "m05"
+still = true
+series = "Music"
+who = "Linkin Park"
+
+[[pixel]]
+file = "m06"
+still = true
+series = "Music"
+who = "Avenged Sevenfold"
+
+[[pixel]]
+file = "m07"
+still = true
+series = "Music"
+who = "Pop art"
+
+[[pixel]]
+file = "m08"
+still = true
+series = "Music"
+who = "Disturbed"
+
+[[pixel]]
+file = "m09"
+still = true
+series = "Music"
+who = "System of a Down"
+
+[[pixel]]
+file = "m10"
+still = true
+series = "Music"
+who = "Tupac"
