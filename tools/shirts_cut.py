@@ -1,15 +1,14 @@
-"""Recorta as fotos de assets/football-shirts e monta img/shirts/atlas.webp (20 camisas, 4x5 ladrilhos de 512x409, com transparencia)
-para as camisas penduradas no armario 3D. Precisa de Python 3.11 + `pip install rembg onnxruntime numpy scipy pillow`.
-Imprime a lista de proporcoes (largura/altura) para colar em `const shirtAr` de bancada/index.html.
+"""Recorta as fotos de assets/football-shirts: img/shirts/cut/<nome>.webp (frente) e <nome>-b.webp (costas), com transparencia,
+para a camisa 3D da colecao. Precisa de Python 3.11 + `pip install rembg onnxruntime numpy scipy pillow`.
+Imprime a lista de proporcoes (largura/altura) para colar em `const cutAr` de bancada/index.html.
 Ordem = ordem de `shirts` em bancada/index.html. O Bayern usa a foto das costas (a da frente tem o jogador)."""
 import os, colorsys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ORDER = ['gremio2018','gremio2020','gremio2021','gremio2025','gremioceleste2023','gremio2019','gremio2026','rm2026','rm2019','rm2023','bayernkane','br1998','barca2015','internazionale2010','flamengo2009','vasco2024','tottenham2025','chape2016','napoli2025','miami2024']
-TW, TH = 512, 409
 ss = new_session('u2net')
 def hsv(a):
     r, g, b = a[..., 0] / 255., a[..., 1] / 255., a[..., 2] / 255.
@@ -43,11 +42,12 @@ def cut(n):
     a = ndi.gaussian_filter(m.astype(float), .8); a = (np.clip((a - .25) / .5, 0, 1) * 255).astype(np.uint8)
     ys, xs = np.where(m); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     return Image.fromarray(np.dstack([rgb, a]), 'RGBA').crop(box)
-atlas = Image.new('RGBA', (TW * 4, TH * 5), (0, 0, 0, 0)); ar = []
-for i, n in enumerate(ORDER):
-    c = cut(n); ar.append(round(c.width / c.height, 3)); c.thumbnail((TW - 6, TH - 6), Image.LANCZOS)
-    # preenche o ladrilho: o conteudo ocupa o canto superior esquerdo (u,v = 0..1 do conteudo -> w,h reais abaixo)
-    atlas.alpha_composite(c, ((i % 4) * TW + 3, (i // 4) * TH + 3)); ar[-1] = [ar[-1], round((c.width + 6) / TW, 4), round((c.height + 6) / TH, 4)]
+os.makedirs('img/shirts/cut', exist_ok=True); ar = []
+for n in ORDER:
+    c = cut(n); c.thumbnail((560, 560), Image.LANCZOS); c.save(f'img/shirts/cut/{n}.webp', quality=88, method=6); ar.append(round(c.width / c.height, 3))
+    if n == 'bayernkane': c.save(f'img/shirts/cut/{n}-b.webp', quality=88, method=6); continue   # ja e uma foto das costas
+    # costas: a frente espelhada e desfocada (sem logos), so as cores e listras; nome e numero entram por cima no navegador
+    r, g, b, al = c.split(); rgb = Image.merge('RGB', (r, g, b)).transpose(Image.FLIP_LEFT_RIGHT).filter(ImageFilter.GaussianBlur(7))
+    Image.merge('RGBA', (*rgb.split(), al.transpose(Image.FLIP_LEFT_RIGHT))).save(f'img/shirts/cut/{n}-b.webp', quality=85, method=6)
     print(n, ar[-1], flush=True)
-os.makedirs('img/shirts', exist_ok=True); atlas.save('img/shirts/atlas.webp', quality=88, method=6)
 print('AR=' + repr(ar).replace(' ', ''))

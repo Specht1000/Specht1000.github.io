@@ -60,15 +60,18 @@
 #info .labcard button{display:block;margin-top:15px}
 #info .wd{position:relative;height:410px;margin:10px 0;border-radius:14px;background:linear-gradient(90deg,#1a1410,#2e2219 50%,#1a1410);box-shadow:inset 0 0 40px #000a;overflow:hidden}
 #info .rod{position:absolute;left:0;right:0;top:34px;height:7px;background:linear-gradient(#e6e8ee,#8a8d99);box-shadow:0 3px 6px #0008}
-#info .jwrap{position:absolute;left:50%;top:34px;width:250px;height:360px;margin-left:-125px;perspective:1000px}
+#info .jwrap{position:absolute;left:50%;top:34px;width:340px;height:370px;margin-left:-170px;perspective:1100px}
 #info #jturn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s;cursor:grab;touch-action:pan-y;user-select:none;transform-origin:50% 0}
 #info #jturn:active{cursor:grabbing}
-#info .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#info .face.bk{transform:rotateY(180deg)}
-#info .card{position:absolute;left:12px;right:12px;top:40px;bottom:0;border-radius:12px;box-shadow:0 14px 26px #000b,inset 0 0 0 1px #0003}
-#info .hang{position:absolute;left:50%;top:-38px;width:110px;height:40px;margin-left:-55px}
-#info .pic{position:absolute;inset:0;border-radius:12px;overflow:hidden}
-#info .pic img,#info .pic svg{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#info #jst{position:absolute;left:50%;top:50px;transform-style:preserve-3d}
+#info #jst img,#info .bkf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#info #jst .sl{filter:brightness(.3)}
+#info #jst .fr,#info .bkf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#info #jst .fr{filter:drop-shadow(0 10px 12px #000a)}
+#info .bkf img{position:absolute;inset:0}
+#info .bt{position:absolute;left:0;right:0;top:19%;text-align:center;font:900 15px/1 'Arial Black',Arial,sans-serif;letter-spacing:1px}
+#info .bt i{display:block;font-style:normal;font-size:84px;line-height:1.1}
+#info .hang{position:absolute;left:50%;top:-40px;width:110px;height:46px;margin-left:-55px;transform:translateZ(0)}
 #info .jar{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;font-size:34px;line-height:1;padding:0 0 4px}
 #info .jar.l{left:12px}#info .jar.r{right:12px}
 #info .jcap{text-align:center;margin:6px 0}#info .jcap b{display:block;color:#ffbc83;font-size:19px}#info .jcap span{color:#d4d5e6}
@@ -79,7 +82,7 @@
 <canvas aria-label="Quarto 3D em primeira pessoa"></canvas>
 <header><strong>SPECHT <i>/</i> QUARTO 3D</strong><button id="points" aria-pressed="true" title="Mostrar ou ocultar pontos">Pontos</button><button id="light">☾ Noite</button><button id="full" aria-label="Tela cheia">⛶</button><button id="help" aria-label="Como explorar">?</button></header>
 <div id="joy"><span id="nub"></span></div>
-<footer><small>Clique nos objetos ou em + &nbsp; · &nbsp; W A S D para andar &nbsp; · &nbsp; Arraste para olhar</small><nav><button>Geral</button><button>Mesa</button><button>Estante</button><button>Cama</button><button>TV</button><button>De cima</button><button>Armário</button></nav></footer>
+<footer><small>Clique nos objetos ou em + &nbsp; · &nbsp; W A S D para andar &nbsp; · &nbsp; Arraste para olhar</small><nav><button>Geral</button><button>Mesa</button><button>Estante</button><button>Cama</button><button>TV</button><button>De cima</button></nav></footer>
 <dialog><button id="close">Fechar</button><h2>Como explorar</h2><p>Modelo baseado na panorâmica, com dimensões estimadas de 3,40 × 4,00 m e pé-direito de 2,80 m.</p><p>Clique nos sinais de + ou nos objetos. O monitor abre músicas, a TV mostra os filmes e o PS3 e o PS5 levam ao YGP. Use Esc para voltar.</p><p>Arraste a imagem para olhar ao redor. Use W A S D para andar e Shift para acelerar. As setas também movimentam a câmera. A roda do mouse ajusta o zoom.</p><p>No celular, ande com o controle circular e arraste a cena com outro dedo. Para ver o quarto inteiro, gire o celular na horizontal.</p><p>Escolha uma vista pelos botões ou pelas teclas de 1 a 6. Na vista de cima, arraste para deslocar o mapa. R volta ao início e N alterna a iluminação.</p></dialog>
 <div id="spots"></div><div hidden id="tip"></div>
 <dialog id="info" aria-labelledby="heading"><article><div class="topbar"><h2 id="heading"></h2><button id="leave" aria-label="Fechar">✕</button></div><section></section></article></dialog>
@@ -106,7 +109,6 @@ if(tag==3.){a=P.xz;float id=floor(a.x*4.);float k=a.y/1.65+hash(vec2(id));float 
 float grain=noise(vec2(32.,2.)*a);al*=.77+.3*grain+.21*noise(vec2(a.x*250.+grain*7.,a.y*6.));}
 if(tag==4.){al*=.82+.28*hash(floor(xy*460.))+.11*noise(xy*83.);}
 if(tag==5.||tag==6.||tag==8.)al=pow(texture2D(tex,U).rgb,vec3(2.2));
-if(tag==9.){vec4 tx=texture2D(tex,U);if(tx.a<.5)discard;al=pow(tx.rgb,vec3(2.2));if(!gl_FrontFacing){normal=-normal;al*=.7;}}
 vec3 sun=normalize(vec3(.16,.33,-1.));float diffuse=max(dot(normal,sun),0.);
 vec3 ambient=mix(vec3(.44,.49,.63),vec3(.11,.14,.26),night)*(.78+.36*normal.y+.09*normal.z);
 vec3 light=ambient+vec3(1.,.72,.45)*diffuse*(.7-.64*night);
@@ -115,7 +117,6 @@ float win=smoothstep(.0,.28,min(min(coord.y-1.,2.3-coord.y),min(coord.x+.86,.42-
 light+=vec3(1.,.96,.9)*win*diffuse*(1.15-1.12*night)*(.63+.37*smoothstep(.006,.17,abs(fract(coord.y*20.)-.5)));
 float edge=min(min(1.7-abs(P.x),P.z),4.-P.z);
 float ao=.59+.41*smoothstep(-.05,.44,abs(normal.y)>.6?edge:min(P.y,2.8-P.y));
-if(P.x<-1.14&&P.x>-1.72&&P.z>1.5&&P.z<4.&&P.y<2.7)ao*=.6;
 if(P.y<.05){ao*=1.-.84*nearB(vec3(-1.43,0.,2.75),vec3(.31,.1,1.24),8.);ao*=1.-.89*nearB(vec3(1.08,0.,1.15),vec3(.56,.2,1.08),8.);ao*=1.-.74*nearB(vec3(-.395,0.,1.285),vec3(.22,.1,.25),6.);}
 if(P.y<.76&&P.x<-.97&&P.z<1.6)ao*=.51;
 float ceiling=exp(-7.*length(vec2(2.8-P.y,edge)));
@@ -155,10 +156,9 @@ r(1195,918,485,153,'#12101c');str(1435,1021,89,'SPECHT','#ffba7d')
 r(1536,1500,512,548,'#101c22');for(let j=0;j<26;j++)r(1540,1500+21*j,504,1,'#30424a')
 for(let i=0;i<510;i++)r(1537+i,1760+64*sin(.035*i),2,8,'#34f7cb')
 }
-const a=[],pi=PI,shirtGeo=[]
-const shirtAr=[[0.799,0.6406,1.0],[0.755,0.6055,1.0],[0.812,0.3672,0.5623],[0.848,0.6797,1.0],[0.694,0.5586,1.0],[0.664,0.5332,1.0],[0.764,0.6133,1.0],[0.774,0.6211,1.0],[0.752,0.6035,1.0],[0.732,0.5879,1.0],[0.789,0.4727,0.7457],[0.791,0.6348,1.0],[0.773,0.6191,1.0],[1.134,0.9043,1.0],[0.641,0.5156,1.0],[0.748,0.5996,1.0],[0.912,0.6152,0.8435],[0.712,0.5723,1.0],[0.849,0.6797,1.0],[0.751,0.6035,1.0]]// [proporção, largura e altura usadas no ladrilho 512x409 do atlas]
+const a=[],pi=PI
 function vec(k){return [0,2,4].map(i=>parseInt(k.substr(i,2),16)/255)}
-function vert(p,n,k,m,u=0,v=0){a.push(...p,...n,...k,u/2048,v/4096,m)}
+function vert(p,n,k,m,u=0,v=0){a.push(...p,...n,...k,u/2048,v/2048,m)}
 function quad(p,q,r,s,n,k,m=0,uv=[0,0,0,0]){let [x,y,w,h]=uv,b=vec(k);for(let i of [0,1,2,0,2,3])vert([p,q,r,s][i],n,b,m,x+(i===1||i===2?w:0),y+(i<2?h:0))}
 function box(x,y,z,w,h,d,k,m=0,b=0){
 let co=cos(b),si=sin(b)
@@ -205,30 +205,11 @@ for(let y of [1.476,1.89,2.304]){
 
 
 
-// armário aberto: caixa, três pares de portas abertas, arara e as 20 camisas penduradas em cabides
-box(-1.675,1.37,2.75,.045,2.74,2.47,'c9c5bf')
-for(let zz of [1.54,3.96])box(-1.415,1.37,zz,.565,2.74,.05,'dad9d7')
-box(-1.415,2.715,2.75,.565,.05,2.47,'dad9d7');box(-1.415,.04,2.75,.565,.08,2.47,'bdb9b2')
-box(-1.40,2.06,2.75,.022,.022,2.40,'a9acb8')
+box(-1.415,1.37,2.75,.565,2.74,2.47,'dad9d7')
 for(let j=0;j<6;j++){
-let low=j%2===0,edge=1.73+.408*j+(low?-.2015:.2015)
-box(-.9135,1.39,edge+(low?.0225:-.0225),.045,2.66,.403,j%2?'fffefa':'fafaf7',0,pi/2)
-}
-for(let i=0;i<20;i++){
-let [ar,uw,vh]=shirtAr[i],H=i===2?.55:.72,W=min(H*ar,.82),ang=.96,nx=cos(ang),nz=-sin(ang),rx=sin(ang),rz=cos(ang)
-let cx=-1.40,cz=1.64+i*.114,top=2.03,x0=(i%4)*512+3,y0=2048+floor(i/4)*409+3,cw=uw*512-6,ch=vh*409-6,NX=12,NY=16
-let P=(ix,jy)=>{let s=ix/NX-.5,t=jy/NY,X=s*W,bu=.04*(1-4*s*s)*(.25+.75*sin(pi*min(1,t*1.15)));return [cx-rx*X+nx*bu,top-t*H,cz-rz*X+nz*bu,x0+(s+.5)*cw,y0+t*ch]}
-let G=[];for(let jy=0;jy<=NY;jy++)for(let ix=0;ix<=NX;ix++)G.push(P(ix,jy))
-let g=(ix,jy)=>G[jy*(NX+1)+ix]
-let N=(ix,jy)=>{let A=g(min(ix+1,NX),jy),B=g(max(ix-1,0),jy),C=g(ix,min(jy+1,NY)),D=g(ix,max(jy-1,0)),u=[0,1,2].map(k=>A[k]-B[k]),v=[0,1,2].map(k=>C[k]-D[k]),c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...c)||1,f=c[0]*nx+c[2]*nz<0?-1:1;return c.map(k=>k/l*f)}
-let W9=vec('ffffff')
-for(let jy=0;jy<NY;jy++)for(let ix=0;ix<NX;ix++){
-for(let tri of [[[ix,jy],[ix+1,jy],[ix+1,jy+1]],[[ix,jy],[ix+1,jy+1],[ix,jy+1]]]){
-let q=tri.map(([x,y])=>g(x,y)),u=[0,1,2].map(k=>q[1][k]-q[0][k]),v=[0,1,2].map(k=>q[2][k]-q[0][k])
-if((u[1]*v[2]-u[2]*v[1])*nx+(u[0]*v[1]-u[1]*v[0])*nz<0)tri=[tri[0],tri[2],tri[1]]
-for(let [x,y] of tri){let V=g(x,y);vert(V.slice(0,3),N(x,y),W9,9,V[3],V[4])}}}
-box(cx,top+.012,cz,.42,.012,.012,'7a5a3c',0,ang-pi/2);box(cx,top+.04,cz,.008,.06,.008,'b9bcc6')
-shirtGeo.push({c:[cx,top-H/2,cz],n:[nx,0,nz],r:[rx,0,rz],w:W,h:H})
+let z=1.73+.408*j
+box(-1.115,1.39,z,.045,2.66,.403,j%2?'fffefa':'fafaf7')
+box(-1.061,1.19,z+(j%2?-.155:.155),.022,.377,.021,'52535a')
 }
 let offset=a.length
 
@@ -391,7 +372,7 @@ soft(-.697,.47,3.267,.128,.128,.046,black,.8)
 function camera(x,y,z,yaw,pitch,fov,aspect){
 let s=sin(yaw),c=cos(yaw),d=sin(pitch),e=cos(pitch),f=1/Math.tan(fov*PI/360)
 return {eye:[x,y,z],right:[c,0,s],up:[-s*d,e,c*d],forward:[s*e,d,-c*e],lens:[f/aspect,f]}}
-const poses=[[.19,1.64,3.462,-.171,-.155,67],[-.283,1.66,1.524,-.212,-.336,73],[.565,1.364,2.244,2.97,-.168,70],[-.124,1.54,2.748,.694,-.309,67],[.022,1.51,1.784,3.089,-.134,70],[0,6.52,2,0,-1.5707,49],[.3,1.5,2.75,-1.571,-.06,72]]
+const poses=[[.19,1.64,3.462,-.171,-.155,67],[-.283,1.66,1.524,-.212,-.336,73],[.565,1.364,2.244,2.97,-.168,70],[-.124,1.54,2.748,.694,-.309,67],[.022,1.51,1.784,3.089,-.134,70],[0,6.52,2,0,-1.5707,49]]
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 const $=q=>document.querySelector(q),canvas=$('canvas'),gl=canvas.getContext('webgl',{antialias:true,alpha:false})
 if(!gl)throw Error('WebGL indisponível')
@@ -400,7 +381,7 @@ let prog=gl.createProgram()
 gl.attachShader(prog,shader(gl.VERTEX_SHADER,vsrc));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fsrc));gl.linkProgram(prog)
 if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
 gl.useProgram(prog)
-let atlas=document.createElement('canvas');atlas.width=2048;atlas.height=4096;artwork(atlas.getContext('2d'));build()
+let atlas=document.createElement('canvas');atlas.width=atlas.height=2048;artwork(atlas.getContext('2d'));build()
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW)
 for(let [n,k,m] of [['p',3,0],['n',3,3],['col',3,6],['uv',2,9],['mode',1,11]]){
 let j=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,k,gl.FLOAT,false,48,4*m)}
@@ -408,7 +389,6 @@ let loc={};for(let k of ['eye','forward','up','right','lens','time','night','top
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.enable(gl.DEPTH_TEST)
 gl.clearColor(.044,.045,.066,1)
-let shirtImg=new Image();shirtImg.onload=()=>{atlas.getContext('2d').drawImage(shirtImg,0,2048);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);dirty=true};shirtImg.src='../img/shirts/atlas.webp'
 let pose=poses[0].slice(),view=0,keys={},dark=0,night=0,last=0,drag=null,stick=[0,0],dirty=true,previous=-1
 let buttons=[...document.querySelectorAll('nav button')]
 function select(i){pose=poses[i].slice();view=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));dirty=true}
@@ -431,29 +411,27 @@ const targets=[
 [4,'Músicas',.43,.989,.30,.205,.36,.225],
 [4,'Músicas',1.77,.989,.30,.205,.36,.225],
 [9,'Iluminação',-.23,1.65,.095,1.22,1.25,.126],
-[11,'Camisas de futebol',-1.415,1.37,2.75,.565,2.74,2.47]
+[11,'Camisas de futebol',-1.1,1.37,2.75,.06,2.74,2.48]
 ]
 for(let j of [1,8,9]){let o=targets[j];o[2]=o[2]*.84-1.397;o[4]*=.894;o[5]*=.84;o[7]*=.894}
 const overlay=$('#info'),markers=$('#spots'),tip=$('#tip')
-let current,show=true,press,hover=null,lastRay=null
+let current,show=true,press,hover=null
 const icons=targets.map(([id,label],j)=>{
 if([8,9].includes(j))return null
-let b=document.createElement('button');b.setAttribute('aria-label',label);b.dataset.title=label;b.innerHTML='+';b.onclick=()=>{lastRay=null;inspect(id)};markers.append(b);return b})
+let b=document.createElement('button');b.setAttribute('aria-label',label);b.dataset.title=label;b.innerHTML='+';b.onclick=()=>inspect(id);markers.append(b);return b})
 function inspect(id){
 keys={};stick=[0,0];drag=press=null;tip.hidden=true
 if(id===9)return toggle()
 if(id===2)return window.open('https://yourgamerprofile.com/Specht1000','_blank','noopener,noreferrer')
-window.shirtPick=id===11&&lastRay?shirtAt(lastRay.o,lastRay.v):null
 window.roomPanel(id)
 }
-function shirtAt(o,v){let best=null,bt=1e9;shirtGeo.forEach((g,i)=>{let d=product(v,g.n);if(abs(d)<1e-6)return;let t=product([g.c[0]-o[0],g.c[1]-o[1],g.c[2]-o[2]],g.n)/d;if(t<=0||t>=bt)return;let q=[0,1,2].map(k=>o[k]+v[k]*t-g.c[k]);if(abs(product(q,g.r))<g.w/2&&abs(q[1])<g.h/2){bt=t;best=i}});return best}
 function product(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 function depth(o,v,b){
 let lo=0,hi=100
 for(let j=0;j<3;j++){let d=b[j]-o[j],h=b[j+3]/2,w=v[j]||1e-8
 lo=max(lo,min((d-h)/w,(d+h)/w));hi=min(hi,max((d-h)/w,(d+h)/w))}
 return hi>=lo?lo:Infinity}
-const solids=[[-1.675,1.37,2.75,.05,2.74,2.48],[-.61,.767,.418,2.17,.076,.792],[-.548,.91,1.535,.48,.88,.151],[1.08,.31,1.13,1.14,.6,2.15],[-.49,1.29,.266,.903,.616,.065],[1.369,.62,3.826,.625,1.24,.343]]
+const solids=[[-1.42,1.37,2.75,.65,2.74,2.48],[-.61,.767,.418,2.17,.076,.792],[-.548,.91,1.535,.48,.88,.151],[1.08,.31,1.13,1.14,.6,2.15],[-.49,1.29,.266,.903,.616,.065],[1.369,.62,3.826,.625,1.24,.343]]
 function unobstructed(cam,v,d){return !solids.some(b=>depth(cam.eye,v,b)<d-.025/hypot(...v))}
 function locate(cam){
 current=cam
@@ -466,7 +444,6 @@ if(!b.hidden){drawn.push([x,y]);b.style.left=x+'px';b.style.top=y+'px';b.classNa
 }
 function pick(x,y){
 let cam=current,v=cam.forward.map((k,i)=>k+cam.right[i]*(2*x/innerWidth-1)/cam.lens[0]+cam.up[i]*(1-2*y/innerHeight)/cam.lens[1]),near=100,obj
-lastRay={o:cam.eye,v}
 for(let tar of targets){let d=depth(cam.eye,v,tar.slice(2));if(d<near&&unobstructed(cam,v,d)){near=d;obj=tar}}
 return obj}
 canvas.addEventListener('pointerdown',e=>{if(e.isPrimary)press=[e.clientX,e.clientY]})
@@ -761,24 +738,17 @@ const shirts=[
 ['Chapecoense','Verde 2016','#0a8a3c','#fff','#fff'],['Napoli','Branca 2025',jWh,'#12a0d7','#12a0d7'],
 ['Inter Miami','2024','#f5a9c7','#111','#111']
 ]
-// fotos em img/shirts (tools/shirts.py): [arquivo, cor do fundo, foto das costas opcional]; sem foto das costas, desenha-se
-const shots=[['gremio2018', '#ffffff'], ['gremio2020', '#ffffff'], ['gremio2021', '#f7f7f7'], ['gremio2025', '#f6f6f6'], ['gremioceleste2023', '#161619'], ['gremio2019', '#121313'], ['gremio2026', '#ffffff'], ['rm2026', '#eaeeef'], ['rm2019', '#ffffff'], ['rm2023', '#90908e'], ['bayern2026', '#f8fafb', 'bayernkane'], ['br1998', '#e4e4e4'], ['barca2015', '#ffffff'], ['internazionale2010', '#71adc5'], ['flamengo2009', '#12110e'], ['vasco2024', '#beb7ac'], ['tottenham2025', '#8b8884'], ['chape2016', '#151714'], ['napoli2025', '#ffffff'], ['miami2024', '#ffffff']]
+// recortes de tools/shirts_cut.py (img/shirts/cut): nome do arquivo e proporção largura/altura, na ordem de `shirts`
+const cutFiles=['gremio2018','gremio2020','gremio2021','gremio2025','gremioceleste2023','gremio2019','gremio2026','rm2026','rm2019','rm2023','bayernkane','br1998','barca2015','internazionale2010','flamengo2009','vasco2024','tottenham2025','chape2016','napoli2025','miami2024'],cutAr=[0.799,0.755,0.812,0.848,0.695,0.664,0.764,0.774,0.752,0.732,0.789,0.791,0.773,1.134,0.641,0.748,0.912,0.713,0.848,0.751]
 let jN=0,jBack=0,jr=0,jdrag=null
-function shirtSVG(c,back,k){
-let [club,,base,trim,txt,pat,num,name,ls]=c,id='cp'+k+back
-let body=ls?'M70 20L40 32L10 165L38 172L52 92L52 205Q100 214 148 205L148 92L162 172L190 165L160 32L130 20Q100 '+(back?32:44)+' 70 20Z':'M70 20L40 32L8 72L34 92L52 74L52 205Q100 214 148 205L148 74L166 92L192 72L160 32L130 20Q100 '+(back?32:44)+' 70 20Z'
-let st=''
-if(pat){let [t,cols,n]=pat,m=cols.length*n,w=(t==='v'?200:200)/m
-for(let i=0;i<m;i++){let f=cols[i%cols.length];st+=t==='v'?'<rect x="'+(i*w)+'" y="0" width="'+(w+.5)+'" height="230" fill="'+f+'"/>':'<rect x="0" y="'+(20+i*(195/m))+'" width="200" height="'+(195/m+.5)+'" fill="'+f+'"/>'}}
-let tx=back?(name?'<text x="100" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" letter-spacing="1.5" fill="'+txt+'">'+name.toUpperCase()+'</text>':'')+(num?'<text x="100" y="140" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="78" fill="'+txt+'">'+num+'</text>':''):(num?'<text x="100" y="92" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="22" fill="'+txt+'" opacity=".0">'+num+'</text>':'')
-let collar=back?'<path d="M70 20Q100 32 130 20L124 17Q100 27 76 17Z" fill="'+trim+'"/>':'<path d="M70 20Q100 44 130 20L122 17Q100 35 78 17Z" fill="'+trim+'"/>'
-let cuff=ls?'<path d="M10 165L38 172L36 160L12 154Z M190 165L162 172L164 160L188 154Z" fill="'+trim+'"/>':'<path d="M8 72L34 92L38 86L14 66Z M192 72L166 92L162 86L186 66Z" fill="'+trim+'"/>'
-return '<svg viewBox="0 0 200 222" role="img" aria-label="'+club+(back?', costas':', frente')+'"><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><g transform="translate(0,2)"><path d="'+body+'" fill="'+base+'"/><g clip-path="url(#'+id+')">'+st+'<path d="M52 205Q100 214 148 205L148 190Q100 199 52 190Z" fill="#000" opacity=".12"/></g>'+cuff+collar+tx+'<path d="'+body+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/></g></svg>'}
 const hang='<svg class="hang" viewBox="0 0 120 44" aria-hidden="true"><path d="M60 22V10Q60 2 68 2" fill="none" stroke="#c9ccd6" stroke-width="3" stroke-linecap="round"/><path d="M60 22L8 42H112Z" fill="none" stroke="#6b4a2f" stroke-width="5" stroke-linejoin="round"/></svg>'
-const card=(bg,inner)=>'<div class="card" style="background:'+bg+'">'+hang+'<div class="pic">'+inner+'</div></div>'
 function jerseyShow(){
-let c=shirts[jN],[ph,bg,bk]=shots[jN],img=f=>'<img src="../img/shirts/'+f+'.webp" alt="'+c[0]+' '+c[1]+'" draggable="false">'
-$('#jf').innerHTML=card(bg,img(ph));$('#jb').innerHTML=bk?card(bg,img(bk)):card(bg,shirtSVG(c,1,'b'))
+let c=shirts[jN],f=cutFiles[jN],H=270,W=Math.round(min(H*cutAr[jN],310))
+let img=(n,cl,z)=>'<img class="'+cl+'" src="../img/shirts/cut/'+n+'.webp" alt="" draggable="false" style="transform:translateZ('+z+'px)">'
+let sl='';for(let k=-3;k<=3;k++)sl+=img(f,'sl',k*2)
+let bt=f!=='bayernkane'&&(c[6]||c[7])?'<div class="bt" style="color:'+c[4]+'">'+(c[7]?'<b>'+c[7].toUpperCase()+'</b>':'')+(c[6]?'<i>'+c[6]+'</i>':'')+'</div>':''
+$('#jst').style.cssText='width:'+W+'px;height:'+H+'px;margin-left:-'+W/2+'px'
+$('#jst').innerHTML=hang+sl+img(f,'fr',8)+'<div class="bkf" style="transform:translateZ(-8px) rotateY(180deg)"><img src="../img/shirts/cut/'+f+'-b.webp" alt="" draggable="false">'+bt+'</div>'
 $('#jcap').innerHTML='<b>'+c[0]+'</b><span>'+c[1]+(c[6]?' · N'+c[6]:'')+(c[7]?' · '+c[7]:'')+'</span>'
 $('#jcnt').textContent=(jN+1)+' / '+shirts.length;$('#jflipb').textContent=jBack?'Ver frente':'Ver costas'
 $('#jturn').style.transform='rotateY('+jr+'deg)'}
@@ -792,7 +762,7 @@ t.onpointermove=e=>{if(!jdrag)return;jdrag.m=max(jdrag.m,abs(e.clientX-jdrag.x))
 t.onpointerup=t.onpointercancel=()=>{if(!jdrag)return;let m=jdrag.m;jdrag=null;t.style.transition='';if(m<5)jerseyFlip();else jerseySet(Math.round(jr/180))}}
 function jerseyView(){
 setTimeout(()=>{jerseyShow();jerseyDrag()})
-return '<div class="wd"><i class="rod"></i><button class="jar l" aria-label="Camisa anterior" onclick="jerseyGo(-1)">‹</button><div class="jwrap"><div id="jturn"><div id="jf" class="face"></div><div id="jb" class="face bk"></div></div></div><button class="jar r" aria-label="Próxima camisa" onclick="jerseyGo(1)">›</button></div><p id="jcap" class="jcap"></p><div class="row"><button id="jflipb" onclick="jerseyFlip()"></button><span id="jcnt" class="jcnt"></span></div><p class="jnote">Use ← → para trocar de camisa. Arraste a camisa para girar em 3D ou clique para virar. As costas são desenhadas, exceto a do Bayern.</p>'
+return '<div class="wd"><i class="rod"></i><button class="jar l" aria-label="Camisa anterior" onclick="jerseyGo(-1)">‹</button><div class="jwrap"><div id="jturn"><div id="jst"></div></div></div><button class="jar r" aria-label="Próxima camisa" onclick="jerseyGo(1)">›</button></div><p id="jcap" class="jcap"></p><div class="row"><button id="jflipb" onclick="jerseyFlip()"></button><span id="jcnt" class="jcnt"></span></div><p class="jnote">Use ← → para trocar de camisa. Arraste a camisa para girar em 3D ou clique para virar. As costas são aproximadas: a frente espelhada, com nome e número por cima (a do Bayern é a foto real).</p>'
 }
 let shelfPage=0,fromShelf=false
 function shelfView(){
@@ -888,7 +858,6 @@ pen.clearRect(0,0,d.width,d.height);pen.imageSmoothingEnabled=false;pen.drawImag
 }
 window.roomPanel=function(i){
 fromShelf=false;shelfPage=0;
-if(i===11&&window.shirtPick!=null){jN=shirtPick;jr=jBack*180;shirtPick=null}
 idx=i;$('#heading').textContent=objects[i][0];render();modal.showModal();modal.scrollTop=0;$('#leave').focus({preventScroll:true})
 }
 $('#leave').onclick=()=>modal.close()
