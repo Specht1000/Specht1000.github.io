@@ -390,7 +390,8 @@ const targets=[
 [10,'Tecnologias e laboratório',1.22,.61,3.767,.245,.245,.27],
 [4,'Músicas',.43,.989,.30,.205,.36,.225],
 [4,'Músicas',1.77,.989,.30,.205,.36,.225],
-[9,'Iluminação',-.23,1.65,.095,1.22,1.25,.126]
+[9,'Iluminação',-.23,1.65,.095,1.22,1.25,.126],
+[11,'Camisas de futebol',-1.11,1.3,2.75,.04,1.3,1.5]
 ]
 for(let j of [1,8,9]){let o=targets[j];o[2]=o[2]*.84-1.397;o[4]*=.894;o[5]*=.84;o[7]*=.894}
 const overlay=$('#info'),markers=$('#spots'),tip=$('#tip')
@@ -635,7 +636,7 @@ for(let i=0;i<4;i++)r(264+i*2,146,1,5,i<=floor(t*4)?Y:D)
 
 const $=s=>document.querySelector(s),body=$('#info section'),ctx=document.createElement('canvas').getContext('2d')
 ctx.canvas.width=480;ctx.canvas.height=168
-const objects=[['Osciloscópio',10,53,100,63],['STM32',31,125,81,35],['PS5 · Specht1000 no YGP ↗',395,44,70,116],['FPGA',298,125,82,35],['Músicas favoritas',169,41,138,96],['Filmes e séries favoritos',309,40,82,77],['Passaporte',112,111,45,49],['Meus jogos favoritos',1,0,130,34],['Contato',350,0,68,31],['Contato',193,141,85,16],['Tecnologias e laboratório']]
+const objects=[['Osciloscópio',10,53,100,63],['STM32',31,125,81,35],['PS5 · Specht1000 no YGP ↗',395,44,70,116],['FPGA',298,125,82,35],['Músicas favoritas',169,41,138,96],['Filmes e séries favoritos',309,40,82,77],['Passaporte',112,111,45,49],['Meus jogos favoritos',1,0,130,34],['Contato',350,0,68,31],['Contato',193,141,85,16],['Tecnologias e laboratório'],['Coleção de camisas de futebol']]
 const songs=[
  ['People = Shit','Slipknot','p3LWd5JFYbs'],
  ['Afterlife','Avenged Sevenfold','HIRNdveLnJI'],
@@ -700,6 +701,19 @@ const shelfPages=[
 ['STM32','Alterne as saídas digitais e observe os LEDs.',[],1],
 ['FPGA','Teste as entradas de uma porta lógica e confira a saída.',[],3]
 ]]
+const jerseys=[
+['Grêmio',['Tricolor 2019 · N7','Tricolor 2020 · N29','Tricolor 2021 · N4','Tricolor 2025 · sem patrocínio da Alfa','Celeste 2022/2023 · N9, Suárez','Branca 2019 · N10','Tricolor 2026']],
+['Real Madrid',['Branca 2026','Azul-marinho 2019','Branca 2023 · manga longa']],
+['Bayern München',['Vermelha 2026 · versão Bola de Ouro, número dourado · N9, Kane']],
+['Seleção Brasileira',['1998 · N9, Ronaldo']],
+['Barcelona',['Principal 2015 · N15, Mascherano']],
+['Inter de Milão',['2010 · N22, Milito']],
+['Flamengo',['2009 · N10']],
+['Vasco',['Preta 2024']],['Tottenham',['Preta 2025']],['Chapecoense',['Verde 2016']],['Napoli',['Branca 2025']],['Inter Miami',['2024']]
+]
+function jerseyView(){
+return '<p>'+jerseys.reduce((n,j)=>n+j[1].length,0)+' camisas de futebol, de '+jerseys.length+' times.</p><div class="labgrid">'+jerseys.map(([club,l])=>'<div class="labcard"><h3>'+club+'</h3>'+l.map(t=>'<span class="labchip">'+t+'</span>').join('')+'</div>').join('')+'</div>'
+}
 let shelfPage=0,fromShelf=false
 function shelfView(){
 let tabs=['Tecnologias','Equipamentos','Simulações']
@@ -720,6 +734,7 @@ if(idx===6)a=passportView()
 if(idx===7)a='<div class="games covers">'+games.map((_,i)=>poster(i)).join('')+'</div>'
 if(idx===8||idx===9)a='<p><b>Guilherme Martins Specht</b><br>Firmware e sistemas embarcados · Montpellier, França</p><div class="row"><a href="mailto:gmspecht27@gmail.com">gmspecht27@gmail.com</a><a href="https://github.com/Specht1000" target="_blank" rel="noopener">GitHub · Specht1000 ↗</a><a href="https://specht1000.github.io/" target="_blank" rel="noopener">Portfólio ↗</a></div>'
 if(idx===10)a=shelfView()
+if(idx===11)a=jerseyView()
 body.innerHTML=(fromShelf?'<div class="row"><button onclick="labSwitch(10)">← Voltar ao laboratório</button></div>':'')+([1,3,5].includes(idx)?'<canvas class="screenbox" id="mini" width="340" height="'+(idx===5?290:160)+'"></canvas>':'')+a;refresh()}
 function channel(n){state.channel=n;document.querySelectorAll('section .case').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));refresh()}
 const trips=[
