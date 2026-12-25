@@ -58,6 +58,20 @@
 #info .labcard p{font-size:14px;line-height:1.55;color:#d4d5e6;margin:0 0 12px}
 #info .labchip{display:inline-block;border:1px solid #37545d;border-radius:6px;color:#a6eee0;background:#172b35;padding:5px 8px;margin:3px 4px 0 0;font:600 13px monospace}
 #info .labcard button{display:block;margin-top:15px}
+#info .wd{position:relative;height:320px;margin:10px 0;border-radius:14px;background:linear-gradient(90deg,#1a1410,#2e2219 50%,#1a1410);box-shadow:inset 0 0 40px #000a;overflow:hidden}
+#info .rod{position:absolute;left:0;right:0;top:34px;height:7px;background:linear-gradient(#e6e8ee,#8a8d99);box-shadow:0 3px 6px #0008}
+#info .jwrap{position:absolute;left:50%;top:36px;width:230px;height:250px;margin-left:-115px;perspective:900px}
+#info #jturn{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s;cursor:pointer;transform-origin:50% 0}
+#info #jturn.back{transform:rotateY(180deg)}
+#info .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#info .face.bk{transform:rotateY(180deg)}
+#info .face svg{width:100%;height:100%;filter:drop-shadow(0 8px 8px #0009)}
+#info .jar{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;font-size:34px;line-height:1;padding:0 0 4px}
+#info .jar.l{left:12px}#info .jar.r{right:12px}
+#info .jcap{text-align:center;margin:6px 0}#info .jcap b{display:block;color:#ffbc83;font-size:19px}#info .jcap span{color:#d4d5e6}
+#info .jcnt{color:#a6eee0;font:600 14px monospace;align-self:center}
+#info .jnote{font-size:12.5px;color:#9a9bb2;text-align:center}
+@media(prefers-reduced-motion:reduce){#info #jturn{transition:none}}
 </style>
 <canvas aria-label="Quarto 3D em primeira pessoa"></canvas>
 <header><strong>SPECHT <i>/</i> QUARTO 3D</strong><button id="points" aria-pressed="true" title="Mostrar ou ocultar pontos">Pontos</button><button id="light">☾ Noite</button><button id="full" aria-label="Tela cheia">⛶</button><button id="help" aria-label="Como explorar">?</button></header>
@@ -437,7 +451,7 @@ canvas.addEventListener('pointerup',e=>{if(e.isPrimary&&press&&hypot(e.clientX-p
 $('#points').onclick=()=>{show=!show;$('#points').setAttribute('aria-pressed',show);dirty=true}
 
 let help=$('dialog');$('#help').onclick=()=>help.showModal();$('#close').onclick=()=>help.close()
-addEventListener('keydown',e=>{if(overlay.open||help.open||e.altKey||e.metaKey||e.ctrlKey)return
+addEventListener('keydown',e=>{if(idx===11&&modal.open&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();jerseyGo(e.key==='ArrowRight'?1:-1);return}if(overlay.open||help.open||e.altKey||e.metaKey||e.ctrlKey)return
 let k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault()
 keys[k]=true;if(e.repeat)return
 if('123456'.includes(k)&&k.length===1)select(+k-1)
@@ -701,18 +715,44 @@ const shelfPages=[
 ['STM32','Alterne as saídas digitais e observe os LEDs.',[],1],
 ['FPGA','Teste as entradas de uma porta lógica e confira a saída.',[],3]
 ]]
-const jerseys=[
-['Grêmio',['Tricolor 2019 · N7','Tricolor 2020 · N29','Tricolor 2021 · N4','Tricolor 2025 · sem patrocínio da Alfa','Celeste 2022/2023 · N9, Suárez','Branca 2019 · N10','Tricolor 2026']],
-['Real Madrid',['Branca 2026','Azul-marinho 2019','Branca 2023 · manga longa']],
-['Bayern München',['Vermelha 2026 · versão Bola de Ouro, número dourado · N9, Kane']],
-['Seleção Brasileira',['1998 · N9, Ronaldo']],
-['Barcelona',['Principal 2015 · N15, Mascherano']],
-['Inter de Milão',['2010 · N22, Milito']],
-['Flamengo',['2009 · N10']],
-['Vasco',['Preta 2024']],['Tottenham',['Preta 2025']],['Chapecoense',['Verde 2016']],['Napoli',['Branca 2025']],['Inter Miami',['2024']]
+// cores aproximadas, desenhadas em SVG (sem fotos); [clube, camisa, base, detalhe, texto, listras, número, nome, manga longa]
+const jBl='#0d8bd6',jKk='#111',jWh='#f4f4f4',tri=['v',[jBl,jKk,jWh],3]
+const shirts=[
+['Grêmio','Tricolor 2019',jBl,jKk,jWh,tri,7],['Grêmio','Tricolor 2020',jBl,jKk,jWh,tri,29],['Grêmio','Tricolor 2021',jBl,jKk,jWh,tri,4],
+['Grêmio','Tricolor 2025 · sem patrocínio da Alfa',jBl,jKk,jWh,tri],['Grêmio','Celeste 2022/2023','#7fc4ee','#fff','#0b3a66',0,9,'Suárez'],
+['Grêmio','Branca 2019',jWh,jBl,'#0b3a66',0,10],['Grêmio','Tricolor 2026',jBl,jKk,jWh,tri],
+['Real Madrid','Branca 2026',jWh,'#c9a64b','#1a2a5a'],['Real Madrid','Azul-marinho 2019','#14214a','#c9a64b','#d9b95c'],
+['Real Madrid','Branca 2023 · manga longa',jWh,'#1a2a5a','#1a2a5a',0,0,0,1],
+['Bayern München','Vermelha 2026 · versão Bola de Ouro','#d0182b','#fff','#e8c34a',0,9,'Kane'],
+['Seleção Brasileira','1998','#ffd400','#0a7d3b','#0a7d3b',0,9,'Ronaldo'],
+['Barcelona','Principal 2015','#a50044','#edbb00','#edbb00',['v',['#a50044','#004d98'],4],15,'Mascherano'],
+['Inter de Milão','2010','#111','#d4af37','#fff',['v',['#0b4ea2','#111'],5],22,'Milito'],
+['Flamengo','2009','#d0182b','#fff','#fff',['h',['#d0182b','#111'],5],10],
+['Vasco','Preta 2024','#111','#fff','#fff'],['Tottenham','Preta 2025','#15151c','#c9c9d4','#fff'],
+['Chapecoense','Verde 2016','#0a8a3c','#fff','#fff'],['Napoli','Branca 2025',jWh,'#12a0d7','#12a0d7'],
+['Inter Miami','2024','#f5a9c7','#111','#111']
 ]
+let jN=0,jBack=0
+function shirtSVG(c,back,k){
+let [club,,base,trim,txt,pat,num,name,ls]=c,id='cp'+k+back
+let body=ls?'M70 20L40 32L10 165L38 172L52 92L52 205Q100 214 148 205L148 92L162 172L190 165L160 32L130 20Q100 '+(back?32:44)+' 70 20Z':'M70 20L40 32L8 72L34 92L52 74L52 205Q100 214 148 205L148 74L166 92L192 72L160 32L130 20Q100 '+(back?32:44)+' 70 20Z'
+let st=''
+if(pat){let [t,cols,n]=pat,m=cols.length*n,w=(t==='v'?200:200)/m
+for(let i=0;i<m;i++){let f=cols[i%cols.length];st+=t==='v'?'<rect x="'+(i*w)+'" y="0" width="'+(w+.5)+'" height="230" fill="'+f+'"/>':'<rect x="0" y="'+(20+i*(195/m))+'" width="200" height="'+(195/m+.5)+'" fill="'+f+'"/>'}}
+let tx=back?(name?'<text x="100" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" letter-spacing="1.5" fill="'+txt+'">'+name.toUpperCase()+'</text>':'')+(num?'<text x="100" y="140" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="78" fill="'+txt+'">'+num+'</text>':''):(num?'<text x="100" y="92" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="22" fill="'+txt+'" opacity=".0">'+num+'</text>':'')
+let collar=back?'<path d="M70 20Q100 32 130 20L124 17Q100 27 76 17Z" fill="'+trim+'"/>':'<path d="M70 20Q100 44 130 20L122 17Q100 35 78 17Z" fill="'+trim+'"/>'
+let cuff=ls?'<path d="M10 165L38 172L36 160L12 154Z M190 165L162 172L164 160L188 154Z" fill="'+trim+'"/>':'<path d="M8 72L34 92L38 86L14 66Z M192 72L166 92L162 86L186 66Z" fill="'+trim+'"/>'
+return '<svg viewBox="0 0 200 222" role="img" aria-label="'+club+(back?', costas':', frente')+'"><path d="M100 14V8Q100 0 108 0" fill="none" stroke="#c9ccd6" stroke-width="3" stroke-linecap="round"/><path d="M100 14L26 40M100 14L174 40" stroke="#6b4a2f" stroke-width="5" stroke-linecap="round"/><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><g transform="translate(0,2)"><path d="'+body+'" fill="'+base+'"/><g clip-path="url(#'+id+')">'+st+'<path d="M52 205Q100 214 148 205L148 190Q100 199 52 190Z" fill="#000" opacity=".12"/></g>'+cuff+collar+tx+'<path d="'+body+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/></g></svg>'}
+function jerseyShow(){
+let c=shirts[jN];$('#jf').innerHTML=shirtSVG(c,0,'f');$('#jb').innerHTML=shirtSVG(c,1,'b')
+$('#jcap').innerHTML='<b>'+c[0]+'</b><span>'+c[1]+(c[6]?' · N'+c[6]:'')+(c[7]?' · '+c[7]:'')+'</span>'
+$('#jcnt').textContent=(jN+1)+' / '+shirts.length;$('#jflipb').textContent=jBack?'Ver frente':'Ver costas'
+$('#jturn').classList.toggle('back',!!jBack)}
+function jerseyGo(d){jN=(jN+d+shirts.length)%shirts.length;jerseyShow()}
+function jerseyFlip(){jBack^=1;jerseyShow()}
 function jerseyView(){
-return '<p>'+jerseys.reduce((n,j)=>n+j[1].length,0)+' camisas de futebol, de '+jerseys.length+' times.</p><div class="labgrid">'+jerseys.map(([club,l])=>'<div class="labcard"><h3>'+club+'</h3>'+l.map(t=>'<span class="labchip">'+t+'</span>').join('')+'</div>').join('')+'</div>'
+setTimeout(jerseyShow)
+return '<div class="wd"><i class="rod"></i><button class="jar l" aria-label="Camisa anterior" onclick="jerseyGo(-1)">‹</button><div class="jwrap"><div id="jturn" onclick="jerseyFlip()"><div id="jf" class="face"></div><div id="jb" class="face bk"></div></div></div><button class="jar r" aria-label="Próxima camisa" onclick="jerseyGo(1)">›</button></div><p id="jcap" class="jcap"></p><div class="row"><button id="jflipb" onclick="jerseyFlip()"></button><span id="jcnt" class="jcnt"></span></div><p class="jnote">Desenhos aproximados das camisas, sem fotos. Use ← → para trocar e clique na camisa para virar.</p>'
 }
 let shelfPage=0,fromShelf=false
 function shelfView(){
