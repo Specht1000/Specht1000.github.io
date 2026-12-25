@@ -24,7 +24,7 @@ Static site served from the repo root (GitHub Pages, `main`). The three pages (`
 ## Common tasks
 
 - Rebuild the pages: `python tools/build.py` (Python 3.11+).
-- Change a jersey photo: replace the file in `assets/football-shirts/`, run `py -3.11 tools/shirts_cut.py` (writes `img/shirts/cut/`) and paste the printed `AR=` list into `cutAr` in `bancada/index.html`.
+- Change a jersey photo: replace the file in `assets/football-shirts/`, run `py -3.11 tools/shirts_cut.py` (writes `img/shirts/cut/`). All shirts come out in one common cut (the long-sleeve Real Madrid 2023 has its own), aligned to the hanger.
 - Change a cover: replace `assets/covers-src/<project>.webp` (1600 x 1000), then run `python tools/covers.py` (copies them to `img/` and rebuilds `downloads/capas.zip`) and `python tools/build.py`.
 - Add pixel-art scenes: copy `NN.mp4` and `NN.webp` into `pixel/`, add a `[[pixel]]` block to `projects.toml` (series and who, in English), add the PT/FR text to `lang/`, then rebuild.
 - Add a project video: put the file in `videos/` and map it in `LOCAL_VIDEOS` in `tools/build.py`.

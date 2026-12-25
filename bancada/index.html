@@ -63,7 +63,7 @@
 #info .jwrap{position:absolute;left:50%;top:34px;width:340px;height:370px;margin-left:-170px;perspective:1100px}
 #info #jturn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s;cursor:grab;touch-action:pan-y;user-select:none;transform-origin:50% 0}
 #info #jturn:active{cursor:grabbing}
-#info #jst{position:absolute;left:50%;top:50px;transform-style:preserve-3d}
+#info #jst{position:absolute;left:50%;top:2px;transform-style:preserve-3d}
 #info #jst img,#info .bkf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #info #jst .sl{filter:brightness(.3)}
 #info #jst .fr,#info .bkf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -71,7 +71,7 @@
 #info .bkf img{position:absolute;inset:0}
 #info .bt{position:absolute;left:0;right:0;top:19%;text-align:center;font:900 15px/1 'Arial Black',Arial,sans-serif;letter-spacing:1px}
 #info .bt i{display:block;font-style:normal;font-size:84px;line-height:1.1}
-#info .hang{position:absolute;left:50%;top:-40px;width:110px;height:46px;margin-left:-55px;transform:translateZ(0)}
+#info .hang{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(0);pointer-events:none}
 #info .jar{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;font-size:34px;line-height:1;padding:0 0 4px}
 #info .jar.l{left:12px}#info .jar.r{right:12px}
 #info .jcap{text-align:center;margin:6px 0}#info .jcap b{display:block;color:#ffbc83;font-size:19px}#info .jcap span{color:#d4d5e6}
@@ -738,12 +738,12 @@ const shirts=[
 ['Chapecoense','Verde 2016','#0a8a3c','#fff','#fff'],['Napoli','Branca 2025',jWh,'#12a0d7','#12a0d7'],
 ['Inter Miami','2024','#f5a9c7','#111','#111']
 ]
-// recortes de tools/shirts_cut.py (img/shirts/cut): nome do arquivo e proporção largura/altura, na ordem de `shirts`
-const cutFiles=['gremio2018','gremio2020','gremio2021','gremio2025','gremioceleste2023','gremio2019','gremio2026','rm2026','rm2019','rm2023','bayernkane','br1998','barca2015','internazionale2010','flamengo2009','vasco2024','tottenham2025','chape2016','napoli2025','miami2024'],cutAr=[0.799,0.755,0.812,0.848,0.695,0.664,0.764,0.774,0.752,0.732,0.789,0.791,0.773,1.134,0.641,0.748,0.912,0.713,0.848,0.751]
+// recortes de tools/shirts_cut.py (img/shirts/cut): nome do arquivo (todas no mesmo molde, 200x222), na ordem de `shirts`
+const cutFiles=['gremio2018','gremio2020','gremio2021','gremio2025','gremioceleste2023','gremio2019','gremio2026','rm2026','rm2019','rm2023','bayernkane','br1998','barca2015','internazionale2010','flamengo2009','vasco2024','tottenham2025','chape2016','napoli2025','miami2024']
 let jN=0,jBack=0,jr=0,jdrag=null
-const hang='<svg class="hang" viewBox="0 0 120 44" aria-hidden="true"><path d="M60 22V10Q60 2 68 2" fill="none" stroke="#c9ccd6" stroke-width="3" stroke-linecap="round"/><path d="M60 22L8 42H112Z" fill="none" stroke="#6b4a2f" stroke-width="5" stroke-linejoin="round"/></svg>'
+const hang='<svg class="hang" viewBox="0 0 200 222" aria-hidden="true"><path d="M100 11V6Q100 0 107 0" fill="none" stroke="#c9ccd6" stroke-width="2.4" stroke-linecap="round"/><path d="M100 11L26 36M100 11L174 36" stroke="#6b4a2f" stroke-width="3.6" stroke-linecap="round"/></svg>'
 function jerseyShow(){
-let c=shirts[jN],f=cutFiles[jN],H=270,W=Math.round(min(H*cutAr[jN],310))
+let c=shirts[jN],f=cutFiles[jN],W=300,H=333
 let img=(n,cl,z)=>'<img class="'+cl+'" src="../img/shirts/cut/'+n+'.webp" alt="" draggable="false" style="transform:translateZ('+z+'px)">'
 let sl='';for(let k=-3;k<=3;k++)sl+=img(f,'sl',k*2)
 let bt=f!=='bayernkane'&&(c[6]||c[7])?'<div class="bt" style="color:'+c[4]+'">'+(c[7]?'<b>'+c[7].toUpperCase()+'</b>':'')+(c[6]?'<i>'+c[6]+'</i>':'')+'</div>':''

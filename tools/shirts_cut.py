@@ -1,10 +1,10 @@
 """Recorta as fotos de assets/football-shirts: img/shirts/cut/<nome>.webp (frente) e <nome>-b.webp (costas), com transparencia,
 para a camisa 3D da colecao. Precisa de Python 3.11 + `pip install rembg onnxruntime numpy scipy pillow`.
-Imprime a lista de proporcoes (largura/altura) para colar em `const cutAr` de bancada/index.html.
+Todas as camisas saem no mesmo molde (curto; o do Real Madrid 2023 e de manga longa), alinhado ao cabide da janela.
 Ordem = ordem de `shirts` em bancada/index.html. O Bayern usa a foto das costas (a da frente tem o jogador)."""
 import os, colorsys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageDraw
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -42,12 +42,30 @@ def cut(n):
     a = ndi.gaussian_filter(m.astype(float), .8); a = (np.clip((a - .25) / .5, 0, 1) * 255).astype(np.uint8)
     ys, xs = np.where(m); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     return Image.fromarray(np.dstack([rgb, a]), 'RGBA').crop(box)
-os.makedirs('img/shirts/cut', exist_ok=True); ar = []
+# molde unico (coordenadas do viewBox 200x222 do cabide da janela): todas as camisas viram o mesmo corte
+SC = 2.5
+def bez(p0, p1, p2, n=24): return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0], (1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in [i/n for i in range(n+1)]]
+SHORT = [(70,20),(40,32),(8,66),(32,88),(52,70),(52,205)] + bez((52,205),(100,214),(148,205)) + [(148,70),(168,88),(192,66),(160,32),(130,20)] + bez((130,20),(100,44),(70,20))
+LONG = [(70,20),(40,32),(10,165),(38,172),(52,92),(52,205)] + bez((52,205),(100,214),(148,205)) + [(148,92),(162,172),(190,165),(160,32),(130,20)] + bez((130,20),(100,44),(70,20))
+def mold(poly):
+    m = Image.new('L', (int(200*SC*4), int(222*SC*4)), 0); ImageDraw.Draw(m).polygon([(x*SC*4, y*SC*4) for x, y in poly], fill=255)
+    return m.resize((int(200*SC), int(222*SC)), Image.LANCZOS)
+def standard(c, poly):
+    m = mold(poly); bx = m.getbbox(); w, h = bx[2]-bx[0], bx[3]-bx[1]
+    rgb = np.array(c.convert('RGB').resize((w, h), Image.LANCZOS)); al = np.array(c.getchannel('A').resize((w, h), Image.LANCZOS))
+    full = np.zeros((m.height, m.width, 3), np.uint8); fa = np.zeros((m.height, m.width), np.uint8)
+    full[bx[1]:bx[3], bx[0]:bx[2]] = rgb; fa[bx[1]:bx[3], bx[0]:bx[2]] = al
+    idx = ndi.distance_transform_edt(fa < 128, return_distances=False, return_indices=True); full = full[idx[0], idx[1]]   # cor do vizinho onde a foto nao cobre o molde
+    yy, xx = np.mgrid[0:m.height, 0:m.width]; u = (xx - (bx[0]+bx[2])/2) / (w/2); v = (yy - bx[1]) / h
+    shade = 1 - .16*np.clip(u, -1.2, 1.2)**2 - .07*v + .035*np.sin(xx*.045 + yy*.013) + .03*np.sin(xx*.02 - yy*.04 + 1)   # volume e leves dobras
+    full = np.clip(full * shade[..., None], 0, 255).astype(np.uint8)
+    # o molde so corta: onde a foto nao tem camisa (manga curta, etc.) a peca fica sem preencher, sem borrao
+    keep = ndi.binary_dilation(fa > 128, iterations=4)
+    return Image.fromarray(np.dstack([full, (np.array(m) * keep).astype(np.uint8)]), 'RGBA')
+os.makedirs('img/shirts/cut', exist_ok=True)
 for n in ORDER:
-    c = cut(n); c.thumbnail((560, 560), Image.LANCZOS); c.save(f'img/shirts/cut/{n}.webp', quality=88, method=6); ar.append(round(c.width / c.height, 3))
-    if n == 'bayernkane': c.save(f'img/shirts/cut/{n}-b.webp', quality=88, method=6); continue   # ja e uma foto das costas
+    f = standard(cut(n), LONG if n == 'rm2023' else SHORT); f.save(f'img/shirts/cut/{n}.webp', quality=88, method=6)
+    if n == 'bayernkane': f.save(f'img/shirts/cut/{n}-b.webp', quality=88, method=6); continue   # ja e uma foto das costas
     # costas: a frente espelhada e desfocada (sem logos), so as cores e listras; nome e numero entram por cima no navegador
-    r, g, b, al = c.split(); rgb = Image.merge('RGB', (r, g, b)).transpose(Image.FLIP_LEFT_RIGHT).filter(ImageFilter.GaussianBlur(7))
-    Image.merge('RGBA', (*rgb.split(), al.transpose(Image.FLIP_LEFT_RIGHT))).save(f'img/shirts/cut/{n}-b.webp', quality=85, method=6)
-    print(n, ar[-1], flush=True)
-print('AR=' + repr(ar).replace(' ', ''))
+    r, g, b, al = f.split(); rgb = Image.merge('RGB', (r, g, b)).transpose(Image.FLIP_LEFT_RIGHT).filter(ImageFilter.GaussianBlur(7))
+    Image.merge('RGBA', (*rgb.split(), al)).save(f'img/shirts/cut/{n}-b.webp', quality=85, method=6); print(n, flush=True)
