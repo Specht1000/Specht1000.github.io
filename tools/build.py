@@ -133,8 +133,8 @@ def timeline():
 
 
 def certs():
-    return ''.join(f'<li><small>{e(t(c["kind"]))}</small><h3>{e(c["title"])}</h3><p>{e(c["issuer"])}</p>'
-                   + (f'<p class="when">{e(t(c["when"]))}</p>' if c.get('when') else '') + '</li>' for c in DATA['cert'])
+    return ''.join(f'<li><img src="img/cert-{c["logo"]}.webp" alt="" width="52" height="52" loading="lazy"><div><small>{e(t(c["kind"]))}</small><h3>{e(c["title"])}</h3><p>{e(c["issuer"])}</p>'
+                   + (f'<p class="when">{e(t(c["when"]))}</p>' if c.get('when') else '') + '</div></li>' for c in DATA['cert'])
 
 
 def chip(name, icon, note=''):
