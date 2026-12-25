@@ -58,14 +58,17 @@
 #info .labcard p{font-size:14px;line-height:1.55;color:#d4d5e6;margin:0 0 12px}
 #info .labchip{display:inline-block;border:1px solid #37545d;border-radius:6px;color:#a6eee0;background:#172b35;padding:5px 8px;margin:3px 4px 0 0;font:600 13px monospace}
 #info .labcard button{display:block;margin-top:15px}
-#info .wd{position:relative;height:320px;margin:10px 0;border-radius:14px;background:linear-gradient(90deg,#1a1410,#2e2219 50%,#1a1410);box-shadow:inset 0 0 40px #000a;overflow:hidden}
+#info .wd{position:relative;height:410px;margin:10px 0;border-radius:14px;background:linear-gradient(90deg,#1a1410,#2e2219 50%,#1a1410);box-shadow:inset 0 0 40px #000a;overflow:hidden}
 #info .rod{position:absolute;left:0;right:0;top:34px;height:7px;background:linear-gradient(#e6e8ee,#8a8d99);box-shadow:0 3px 6px #0008}
-#info .jwrap{position:absolute;left:50%;top:36px;width:230px;height:250px;margin-left:-115px;perspective:900px}
-#info #jturn{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s;cursor:pointer;transform-origin:50% 0}
-#info #jturn.back{transform:rotateY(180deg)}
+#info .jwrap{position:absolute;left:50%;top:34px;width:250px;height:360px;margin-left:-125px;perspective:1000px}
+#info #jturn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s;cursor:grab;touch-action:pan-y;user-select:none;transform-origin:50% 0}
+#info #jturn:active{cursor:grabbing}
 #info .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #info .face.bk{transform:rotateY(180deg)}
-#info .face svg{width:100%;height:100%;filter:drop-shadow(0 8px 8px #0009)}
+#info .card{position:absolute;left:12px;right:12px;top:40px;bottom:0;border-radius:12px;box-shadow:0 14px 26px #000b,inset 0 0 0 1px #0003}
+#info .hang{position:absolute;left:50%;top:-38px;width:110px;height:40px;margin-left:-55px}
+#info .pic{position:absolute;inset:0;border-radius:12px;overflow:hidden}
+#info .pic img,#info .pic svg{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 #info .jar{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;font-size:34px;line-height:1;padding:0 0 4px}
 #info .jar.l{left:12px}#info .jar.r{right:12px}
 #info .jcap{text-align:center;margin:6px 0}#info .jcap b{display:block;color:#ffbc83;font-size:19px}#info .jcap span{color:#d4d5e6}
@@ -732,7 +735,9 @@ const shirts=[
 ['Chapecoense','Verde 2016','#0a8a3c','#fff','#fff'],['Napoli','Branca 2025',jWh,'#12a0d7','#12a0d7'],
 ['Inter Miami','2024','#f5a9c7','#111','#111']
 ]
-let jN=0,jBack=0
+// fotos em img/shirts (tools/shirts.py): [arquivo, cor do fundo, foto das costas opcional]; sem foto das costas, desenha-se
+const shots=[['gremio2018', '#ffffff'], ['gremio2020', '#ffffff'], ['gremio2021', '#f7f7f7'], ['gremio2025', '#f6f6f6'], ['gremioceleste2023', '#161619'], ['gremio2019', '#121313'], ['gremio2026', '#ffffff'], ['rm2026', '#eaeeef'], ['rm2019', '#ffffff'], ['rm2023', '#90908e'], ['bayern2026', '#f8fafb', 'bayernkane'], ['br1998', '#e4e4e4'], ['barca2015', '#ffffff'], ['internazionale2010', '#71adc5'], ['flamengo2009', '#12110e'], ['vasco2024', '#beb7ac'], ['tottenham2025', '#8b8884'], ['chape2016', '#151714'], ['napoli2025', '#ffffff'], ['miami2024', '#ffffff']]
+let jN=0,jBack=0,jr=0,jdrag=null
 function shirtSVG(c,back,k){
 let [club,,base,trim,txt,pat,num,name,ls]=c,id='cp'+k+back
 let body=ls?'M70 20L40 32L10 165L38 172L52 92L52 205Q100 214 148 205L148 92L162 172L190 165L160 32L130 20Q100 '+(back?32:44)+' 70 20Z':'M70 20L40 32L8 72L34 92L52 74L52 205Q100 214 148 205L148 74L166 92L192 72L160 32L130 20Q100 '+(back?32:44)+' 70 20Z'
@@ -742,17 +747,26 @@ for(let i=0;i<m;i++){let f=cols[i%cols.length];st+=t==='v'?'<rect x="'+(i*w)+'" 
 let tx=back?(name?'<text x="100" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" letter-spacing="1.5" fill="'+txt+'">'+name.toUpperCase()+'</text>':'')+(num?'<text x="100" y="140" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="78" fill="'+txt+'">'+num+'</text>':''):(num?'<text x="100" y="92" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="22" fill="'+txt+'" opacity=".0">'+num+'</text>':'')
 let collar=back?'<path d="M70 20Q100 32 130 20L124 17Q100 27 76 17Z" fill="'+trim+'"/>':'<path d="M70 20Q100 44 130 20L122 17Q100 35 78 17Z" fill="'+trim+'"/>'
 let cuff=ls?'<path d="M10 165L38 172L36 160L12 154Z M190 165L162 172L164 160L188 154Z" fill="'+trim+'"/>':'<path d="M8 72L34 92L38 86L14 66Z M192 72L166 92L162 86L186 66Z" fill="'+trim+'"/>'
-return '<svg viewBox="0 0 200 222" role="img" aria-label="'+club+(back?', costas':', frente')+'"><path d="M100 14V8Q100 0 108 0" fill="none" stroke="#c9ccd6" stroke-width="3" stroke-linecap="round"/><path d="M100 14L26 40M100 14L174 40" stroke="#6b4a2f" stroke-width="5" stroke-linecap="round"/><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><g transform="translate(0,2)"><path d="'+body+'" fill="'+base+'"/><g clip-path="url(#'+id+')">'+st+'<path d="M52 205Q100 214 148 205L148 190Q100 199 52 190Z" fill="#000" opacity=".12"/></g>'+cuff+collar+tx+'<path d="'+body+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/></g></svg>'}
+return '<svg viewBox="0 0 200 222" role="img" aria-label="'+club+(back?', costas':', frente')+'"><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><g transform="translate(0,2)"><path d="'+body+'" fill="'+base+'"/><g clip-path="url(#'+id+')">'+st+'<path d="M52 205Q100 214 148 205L148 190Q100 199 52 190Z" fill="#000" opacity=".12"/></g>'+cuff+collar+tx+'<path d="'+body+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/></g></svg>'}
+const hang='<svg class="hang" viewBox="0 0 120 44" aria-hidden="true"><path d="M60 22V10Q60 2 68 2" fill="none" stroke="#c9ccd6" stroke-width="3" stroke-linecap="round"/><path d="M60 22L8 42H112Z" fill="none" stroke="#6b4a2f" stroke-width="5" stroke-linejoin="round"/></svg>'
+const card=(bg,inner)=>'<div class="card" style="background:'+bg+'">'+hang+'<div class="pic">'+inner+'</div></div>'
 function jerseyShow(){
-let c=shirts[jN];$('#jf').innerHTML=shirtSVG(c,0,'f');$('#jb').innerHTML=shirtSVG(c,1,'b')
+let c=shirts[jN],[ph,bg,bk]=shots[jN],img=f=>'<img src="../img/shirts/'+f+'.webp" alt="'+c[0]+' '+c[1]+'" draggable="false">'
+$('#jf').innerHTML=card(bg,img(ph));$('#jb').innerHTML=bk?card(bg,img(bk)):card(bg,shirtSVG(c,1,'b'))
 $('#jcap').innerHTML='<b>'+c[0]+'</b><span>'+c[1]+(c[6]?' · N'+c[6]:'')+(c[7]?' · '+c[7]:'')+'</span>'
 $('#jcnt').textContent=(jN+1)+' / '+shirts.length;$('#jflipb').textContent=jBack?'Ver frente':'Ver costas'
-$('#jturn').classList.toggle('back',!!jBack)}
+$('#jturn').style.transform='rotateY('+jr+'deg)'}
 function jerseyGo(d){jN=(jN+d+shirts.length)%shirts.length;jerseyShow()}
-function jerseyFlip(){jBack^=1;jerseyShow()}
+function jerseySet(k){jr=k*180;jBack=((k%2)+2)%2;jerseyShow()}
+function jerseyFlip(){jerseySet(Math.round(jr/180)+1)}
+// arrastar gira a camisa; ao soltar encaixa na frente ou nas costas; toque sem arrastar vira
+function jerseyDrag(){let t=$('#jturn')
+t.onpointerdown=e=>{jdrag={x:e.clientX,r:jr,m:0};t.setPointerCapture(e.pointerId);t.style.transition='none'}
+t.onpointermove=e=>{if(!jdrag)return;jdrag.m=max(jdrag.m,abs(e.clientX-jdrag.x));jr=jdrag.r+(e.clientX-jdrag.x)*.7;t.style.transform='rotateY('+jr+'deg)'}
+t.onpointerup=t.onpointercancel=()=>{if(!jdrag)return;let m=jdrag.m;jdrag=null;t.style.transition='';if(m<5)jerseyFlip();else jerseySet(Math.round(jr/180))}}
 function jerseyView(){
-setTimeout(jerseyShow)
-return '<div class="wd"><i class="rod"></i><button class="jar l" aria-label="Camisa anterior" onclick="jerseyGo(-1)">‹</button><div class="jwrap"><div id="jturn" onclick="jerseyFlip()"><div id="jf" class="face"></div><div id="jb" class="face bk"></div></div></div><button class="jar r" aria-label="Próxima camisa" onclick="jerseyGo(1)">›</button></div><p id="jcap" class="jcap"></p><div class="row"><button id="jflipb" onclick="jerseyFlip()"></button><span id="jcnt" class="jcnt"></span></div><p class="jnote">Desenhos aproximados das camisas, sem fotos. Use ← → para trocar e clique na camisa para virar.</p>'
+setTimeout(()=>{jerseyShow();jerseyDrag()})
+return '<div class="wd"><i class="rod"></i><button class="jar l" aria-label="Camisa anterior" onclick="jerseyGo(-1)">‹</button><div class="jwrap"><div id="jturn"><div id="jf" class="face"></div><div id="jb" class="face bk"></div></div></div><button class="jar r" aria-label="Próxima camisa" onclick="jerseyGo(1)">›</button></div><p id="jcap" class="jcap"></p><div class="row"><button id="jflipb" onclick="jerseyFlip()"></button><span id="jcnt" class="jcnt"></span></div><p class="jnote">Use ← → para trocar de camisa. Arraste a camisa para girar em 3D ou clique para virar. As costas são desenhadas, exceto a do Bayern.</p>'
 }
 let shelfPage=0,fromShelf=false
 function shelfView(){
