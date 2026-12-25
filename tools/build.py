@@ -132,6 +132,10 @@ def timeline():
     return '\n'.join(study(**x) if 'school' in x else entry(**x) for x in items)
 
 
+import hashlib
+ROOM_V = hashlib.md5(open('bancada/index.html', 'rb').read()).hexdigest()[:8]  # muda a URL do quarto quando ele muda (evita cache antigo)
+
+
 def certs():
     return ''.join(f'<li><img src="img/cert-{c["logo"]}.webp" alt="" width="52" height="52" loading="lazy"><div><small>{e(t(c["kind"]))}</small><h3>{e(c["title"])}</h3><p>{e(c["issuer"])}</p>'
                    + (f'<p class="when">{e(t(c["when"]))}</p>' if c.get('when') else '') + '</div></li>' for c in DATA['cert'])
@@ -219,7 +223,7 @@ def render(lang):
 <p class="actions"><a class="btn solid" href="#work">{e(t("See projects"))}</a><a class="btn" href="mailto:gmspecht27@gmail.com">{e(t("Email me"))}</a><a class="btn" href="docs/CV_Guilherme_Martins_Specht.pdf" target="_blank" rel="noopener">{e(t("Download CV (EN)"))}</a><a class="btn" href="{GH[:-1]}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
 </div>
 <div class="bench wrap"><button type="button" class="room-btn" data-open="room">{e(t("Enter Specht's Room"))}</button></div>
-<dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
+<dialog id="room" class="room" aria-label="{e(t("Specht's interactive workbench"))}"><form method="dialog"><button class="close">{e(t("Close"))}</button></form><iframe data-src="bancada/?v={ROOM_V}" title="{e(t("Specht's interactive workbench"))}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
 {pixel_banner()}
 </header>
 <main class="wrap">
