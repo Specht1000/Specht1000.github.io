@@ -188,6 +188,7 @@ def render(lang):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060912">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="dark">
 <title>{e(t("Guilherme Martins Specht, embedded software and firmware engineer"))}</title>
 <meta name="description" content="{e(t("Portfolio of Guilherme Martins Specht: embedded systems, firmware, hardware and AI projects."))}">
