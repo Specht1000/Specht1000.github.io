@@ -36,7 +36,7 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .room{width:min(1400px,calc(100% - 16px));height:calc(100dvh - 16px);max-height:none;padding:8px;overflow:hidden;display:none}.room[open]{display:flex;flex-direction:column}.room form{float:none;margin:0 0 8px;align-self:flex-end}.room iframe{flex:1;width:100%;border:0;border-radius:8px;background:#0a0915}.bench p{color:var(--mute);font-size:.85rem;margin:10px 0 0}
 .pix{margin-top:28px;padding-bottom:28px}
 .pix .frame{aspect-ratio:20/7;background:#090914;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 48px -24px var(--cyan)}
-.pix [hidden]{display:none}.pix img.still{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.pix [hidden]{display:none}.pix .frame{position:relative}.pix img.still{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.pix .frame video+img.still{position:absolute;inset:0}
 .pix video{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .pix figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px}
 .series{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.series button{font:inherit;font-size:.85rem;cursor:pointer;min-height:34px;padding:3px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink)}.series button:hover{border-color:var(--cyan)}.series button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg);font-weight:650}
@@ -46,6 +46,7 @@ h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850;font-stretch:105%;letter
 .ref small{color:var(--mute);font-size:.8rem}
 .ctl{display:flex;align-items:center;gap:6px}.cnt{min-width:64px;text-align:center;color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-nums}
 .ctl button,.ctl .dl{display:inline-grid;place-items:center;text-decoration:none;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;width:40px;height:40px;font:inherit;line-height:1}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}.ctl .pp{position:relative;overflow:hidden;isolation:isolate}.ctl .pp::before{content:'';position:absolute;inset:0;z-index:-1;background:conic-gradient(rgba(34,211,238,.4) calc(var(--p)*360deg),transparent 0)}.ctl .pp.run::before{animation:clk 4.8s linear forwards}.ctl .pp.hold::before{animation-play-state:paused}@keyframes clk{to{--p:1}}
 .ctl button:hover,.ctl .dl:hover{border-color:var(--cyan)}.ctl .dl,.ctl .dlall{margin-left:6px}.ctl .dl+.dlall{margin-left:0}.ctl .busy{opacity:.5;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:1}}
 @media (prefers-reduced-motion:no-preference){
 /* hero: one staggered entrance on load */
