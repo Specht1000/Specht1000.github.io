@@ -159,7 +159,7 @@ r(1195,918,485,153,'#12101c');str(1435,1021,89,'SPECHT','#ffba7d')
 r(1536,1500,512,548,'#101c22');for(let j=0;j<26;j++)r(1540,1500+21*j,504,1,'#30424a')
 for(let i=0;i<510;i++)r(1537+i,1760+64*sin(.035*i),2,8,'#34f7cb')
 }
-const a=[],pi=PI,LAPX=1.03,LAPY=.56,LAPZ=1.4
+const a=[],pi=PI,LAPX=1.03,LAPY=.66,LAPZ=1.4
 function vec(k){return [0,2,4].map(i=>parseInt(k.substr(i,2),16)/255)}
 function vert(p,n,k,m,u=0,v=0){a.push(...p,...n,...k,u/2048,v/2048,m)}
 function quad(p,q,r,s,n,k,m=0,uv=[0,0,0,0]){let [x,y,w,h]=uv,b=vec(k);for(let i of [0,1,2,0,2,3])vert([p,q,r,s][i],n,b,m,x+(i===1||i===2?w:0),y+(i<2?h:0))}
@@ -510,6 +510,20 @@ joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))steer(e)}
 joy.onlostpointercapture=()=>{stick=[0,0];nub.style.transform=''}
 function walkable(x,z){
 return x>-.915&&x<1.484&&z>.996&&z<3.51&&!(x>.307&&z<2.397)&&!(x> .819&&z>3.432)&&!(x<-.296&&z>2.941)&&hypot(x+.395,z-1.285)>.476}
+// Simba anda no chão do quarto: o iframe transparente é posicionado pela projeção do ponto no piso
+let lastCam=null
+const dog={x:.55,z:1.3,dir:1,mode:'parado',until:0,mir:1,frame:null,ready:false},DOGZ=[.85,1.75]
+function dogAct(m){dog.mode=m;dog.frame.contentWindow.postMessage({simba:m},'*')}
+{const f=document.createElement('iframe');f.src='Simba.html?mascote';f.title='Simba';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:200px;height:200px;border:0;background:transparent;pointer-events:none;transform-origin:0 0;display:none';document.body.insertBefore(f,document.querySelector('footer')||null);dog.frame=f;f.addEventListener('load',()=>{dog.ready=true;dogAct('parado')})}
+function dogTick(ms,dt){
+if(!dog.ready||!lastCam)return
+if(ms>dog.until){const n={andar:'sentar',sentar:'deitar',deitar:'andar',parado:'andar'}[dog.mode];dogAct(n);dog.until=ms+{andar:7000,sentar:5000,deitar:11000}[n];if(n==='andar'&&Math.random()<.5)dog.dir*=-1}
+if(dog.mode==='andar'){dog.z+=dog.dir*.22*dt;if(dog.z>DOGZ[1]){dog.z=DOGZ[1];dog.dir=-1}if(dog.z<DOGZ[0]){dog.z=DOGZ[0];dog.dir=1}}
+const c=lastCam,q=[dog.x-c.eye[0],-c.eye[1],dog.z-c.eye[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],d=dot(q,c.forward),f=dog.frame
+if(view===5||d<.35){f.style.display='none';return}
+const W=innerWidth,H=innerHeight,sx=(dot(q,c.right)*c.lens[0]/d*.5+.5)*W,sy=(.5-dot(q,c.up)*c.lens[1]/d*.5)*H,sz=.55*c.lens[1]/d*H/2
+const sc=c.right[2]*dog.dir;if(dog.mode==='andar'&&abs(sc)>.15)dog.mir=sc>0?1:-1
+f.style.display='block';f.style.transform='translate('+(sx-sz/2)+'px,'+(sy-sz*.93)+'px) scale('+(sz/200*dog.mir)+','+(sz/200)+')';f.style.transformOrigin=dog.mir>0?'0 0':'100% 0'}
 function draw(ms){
 let dt=min(.05,(ms-last)/1000);last=ms
 let held=k=>keys[k]?1:0,dx=held('d')-held('a')+stick[0],dz=held('w')-held('s')+held('arrowup')-held('arrowdown')+stick[1],turn=held('arrowright')-held('arrowleft')
@@ -527,12 +541,12 @@ if(dirty||ms-previous>120){
 previous=ms;dirty=false
 let aspect=canvas.width/canvas.height,pp=pose.slice()
 if(aspect<1.55){if(view===5)pp[1]=max(pp[1],2.3+4.4/aspect);else pp[5]=min(99,pp[5]+(1.55-aspect)*26)}
-let cam=camera(...pp,aspect);locate(cam)
+let cam=camera(...pp,aspect);locate(cam);lastCam=cam
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 for(let k in cam)if(k==='lens')gl.uniform2fv(loc[k],cam[k]);else gl.uniform3fv(loc[k],cam[k])
 gl.uniform1f(loc.time,ms/1000);gl.uniform1f(loc.night,night);gl.uniform1f(loc.topView,view===5?1:0)
 gl.drawArrays(gl.TRIANGLES,0,a.length/12)}
-requestAnimationFrame(draw)}
+dogTick(ms,dt);requestAnimationFrame(draw)}
 function resize(){let s=min(devicePixelRatio,1.8,sqrt(2400000/(innerWidth*innerHeight)));canvas.width=roundSize(innerWidth*s);canvas.height=roundSize(innerHeight*s);gl.viewport(0,0,canvas.width,canvas.height);dirty=true}
 function roundSize(n){return max(1,Math.round(n))}
 addEventListener('resize',resize);resize();select(0);draw(0);$('#loading').hidden=true
@@ -890,7 +904,7 @@ let mm={mode:'V',vs:9,r:1000}
 function mmView(){const R1=1000,I=mm.vs/(R1+mm.r),fm=(v,u)=>v.toFixed(2).replace('.',',')+' '+u
 const lcd=mm.mode==='V'?fm(I*mm.r,'V'):mm.mode==='A'?fm(I*1000,'mA'):(mm.r>=1000?(mm.r/1000).toFixed(2).replace('.',',')+' kΩ':mm.r+' Ω')
 const how={V:'Mede em <b>paralelo</b>, com as pontas nos dois lados do resistor R2. V = I × R2.',A:'Mede em <b>série</b>: o circuito passa pelo multímetro. I = Vs ÷ (R1 + R2).',R:'Mede com o circuito <b>desligado</b>: o multímetro injeta uma corrente pequena e calcula R.'}[mm.mode]
-return '<div class="row">'+[['V','Tensão (V)'],['A','Corrente (mA)'],['R','Resistência (Ω)']].map(([k,t])=>button(t,"mm.mode='"+k+"';render()",mm.mode===k)).join('')+'</div><div class="mmfig"><div class="lcd">'+lcd+'</div><svg viewBox="0 0 300 90" width="100%" aria-label="Circuito com fonte, R1 e R2"><path d="M20 20H80M120 20H180M220 20H280V70H20Z" fill="none" stroke="#ffbb89" stroke-width="2"/><rect x="80" y="12" width="40" height="16" fill="#12131b" stroke="#ffbb89"/><rect x="180" y="12" width="40" height="16" fill="#12131b" stroke="'+(mm.mode==='R'?'#e8b21c':'#ffbb89')+'"/><text x="100" y="42" fill="#fff4ea" font-size="11" text-anchor="middle">R1 1 kΩ</text><text x="200" y="42" fill="#fff4ea" font-size="11" text-anchor="middle">R2</text><text x="150" y="84" fill="#fff4ea" font-size="11" text-anchor="middle">Vs = '+mm.vs+' V</text><circle cx="180" cy="20" r="4" fill="#d62336"/><circle cx="220" cy="20" r="4" fill="#111"/></svg></div><p>'+how+'</p><div class="row"><label>Vs <input type="range" min="1" max="12" value="'+mm.vs+'" oninput="mm.vs=+this.value;render()"> '+mm.vs+' V</label><label>R2 <input type="range" min="100" max="10000" step="100" value="'+mm.r+'" oninput="mm.r=+this.value;render()"> '+mm.r+' Ω</label></div>'}
+return '<div class="row">'+[['V','Tensão (V)'],['A','Corrente (mA)'],['R','Resistência (Ω)']].map(([k,t])=>button(t,"mm.mode='"+k+"';render()",mm.mode===k)).join('')+'</div><div class="mmfig"><div class="lcd">'+lcd+'</div><svg viewBox="0 0 300 90" width="100%" aria-label="Circuito com fonte, R1 e R2"><path d="M20 38V20H80M120 20H180M220 20H280V70H20V52" fill="none" stroke="#ffbb89" stroke-width="2"/><path d="M10 38H30M15 52H25" stroke="#ffbb89" stroke-width="3"/><text x="38" y="49" fill="#ffbb89" font-size="11">+</text><rect x="80" y="12" width="40" height="16" fill="#12131b" stroke="#ffbb89"/><rect x="180" y="12" width="40" height="16" fill="#12131b" stroke="'+(mm.mode==='R'?'#e8b21c':'#ffbb89')+'"/><text x="100" y="42" fill="#fff4ea" font-size="11" text-anchor="middle">R1 1 kΩ</text><text x="200" y="42" fill="#fff4ea" font-size="11" text-anchor="middle">R2</text><text x="150" y="84" fill="#fff4ea" font-size="11" text-anchor="middle">Vs = '+mm.vs+' V</text><circle cx="180" cy="20" r="4" fill="#d62336"/><circle cx="220" cy="20" r="4" fill="#111"/></svg></div><p>'+how+'</p><div class="row"><label>Vs <input type="range" min="1" max="12" value="'+mm.vs+'" oninput="mm.vs=+this.value;render()"> '+mm.vs+' V</label><label>R2 <input type="range" min="100" max="10000" step="100" value="'+mm.r+'" oninput="mm.r=+this.value;render()"> '+mm.r+' Ω</label></div>'}
 // --- analisador lógico ---
 let la={proto:'UART',hex:'4B'}
 function laSig(){const b=parseInt(la.hex,16)||0,bits=n=>[...Array(8)].map((_,i)=>(b>>i)&1),ms=[...Array(8)].map((_,i)=>(b>>(7-i))&1),H=[],ch={};let L=[],note=[]
@@ -1119,4 +1133,4 @@ $('#leave').onclick=()=>modal.close()
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
 modal.addEventListener('close',()=>{idx=-1;body.innerHTML=''})
 setInterval(()=>{if(modal.open&&[0,1,3,5].includes(idx)){frame=(frame+1)%48;refresh()}},100)
-</script><style>#mascote-simba{pointer-events:none}</style><script defer src="./mascote.js" data-tamanho="150"></script></html>
+</script></html>
