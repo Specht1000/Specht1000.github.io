@@ -260,7 +260,7 @@ fetch('https://abacus.jasoncameron.dev/'+(sessionStorage.seen?'get':'hit')+'/spe
 let pushed = false;
 const openKey = k => {{ const o = document.querySelector('[data-open="' + k.replace(/[^\\w-]/g, '') + '"]'); if (o) o.click(); return !!o; }};
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {{ const d = document.getElementById(b.dataset.open); if (!d.open) d.showModal(); if (location.hash !== '#' + d.id) {{ history.pushState(null, '', '#' + d.id); pushed = true; }} }};
-for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => {{ if (location.hash !== '#' + d.id) return; if (pushed) {{ pushed = false; history.back(); }} else history.replaceState(null, '', location.href.split('#')[0]); }});
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => {{ d.querySelectorAll('video,audio').forEach(m => m.pause()); if (location.hash !== '#' + d.id) return; if (pushed) {{ pushed = false; history.back(); }} else history.replaceState(null, '', location.href.split('#')[0]); }});
 addEventListener('popstate', () => {{ const k = decodeURIComponent(location.hash.slice(1)), o = document.querySelector('dialog[open]'); if (o && o.id !== k) o.close(); if (k && !(o && o.id === k)) openKey(k); }});
 openKey(decodeURIComponent(location.hash.slice(1)));
 for (const a of document.querySelectorAll('.langs a')) a.addEventListener('click', () => {{ a.href = a.href.split('#')[0] + location.hash; }});
