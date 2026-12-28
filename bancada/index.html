@@ -42,7 +42,7 @@
 #info .travel svg:not(.flag){width:100%}
 #info .deck iframe{width:100%}
 #info label{display:flex;align-items:center;gap:8px}
-#info input{accent-color:#ffbb89}
+#info input{accent-color:#ffbb89}#plq{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit}#pll{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}#pll li{display:grid;grid-template-columns:34px 86px 1fr;gap:8px;padding:5px 2px;border-bottom:1px solid #ffffff1a;font-size:14px}#pll i{font-style:normal;opacity:.55;text-align:right}#pll time{opacity:.7;font-variant-numeric:tabular-nums}
 #info small{display:block;letter-spacing:1px;color:#ffbc83}
 #info .screenbox{display:block;width:min(100%,400px);background:#0b0c1a;margin:0 auto 15px;border-radius:10px;image-rendering:pixelated}
 @media(max-width:680px){#info article{padding:0 12px 15px}#info .stamps button{padding:8px 6px;font-size:12px}#info .travel>div:first-child{position:static}header{gap:4px}header strong{font-size:10px;max-width:90px}#points{font-size:11px}}
@@ -399,12 +399,12 @@ $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();
 if(!document.fullscreenEnabled)$('#full').hidden=true
 const targets=[
 
-[2,'PS5 · YGP ↗',-1.237,1.057,.298,.182,.474,.268],
+[2,'PS5 · Platinas',-1.237,1.057,.298,.182,.474,.268],
 
 [4,'Músicas',1.08,1.29,.297,1.09,.64,.097],
 [5,'Filmes e séries',-.519,1.585,3.825,.802,.56,.11],
 [6,'Passaporte',.221,.82,.624,.203,.035,.244],
-[2,'PS3 · YGP ↗',-.52,.86,3.726,.47,.128,.275],
+[2,'PS3 · Platinas',-.52,.86,3.726,.47,.128,.275],
 [8,'Contato',.308,.896,.334,.244,.154,.038],
 [7,'Jogos favoritos',1.51,.92,3.762,.25,.25,.27],
 [10,'Tecnologias e laboratório',1.22,.61,3.767,.245,.245,.27],
@@ -421,7 +421,6 @@ let b=document.createElement('button');b.setAttribute('aria-label',label);b.data
 function inspect(id){
 keys={};stick=[0,0];drag=press=null;tip.hidden=true
 if(id===9)return toggle()
-if(id===2)return window.open('https://yourgamerprofile.com/Specht1000','_blank','noopener,noreferrer')
 window.roomPanel(id)
 }
 function product(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
@@ -655,7 +654,7 @@ for(let i=0;i<4;i++)r(264+i*2,146,1,5,i<=floor(t*4)?Y:D)
 
 const $=s=>document.querySelector(s),body=$('#info section'),ctx=document.createElement('canvas').getContext('2d')
 ctx.canvas.width=480;ctx.canvas.height=168
-const objects=[['Osciloscópio',10,53,100,63],['STM32',31,125,81,35],['PS5 · Specht1000 no YGP ↗',395,44,70,116],['FPGA',298,125,82,35],['Músicas favoritas',169,41,138,96],['Filmes e séries favoritos',309,40,82,77],['Passaporte',112,111,45,49],['Meus jogos favoritos',1,0,130,34],['Contato',350,0,68,31],['Contato',193,141,85,16],['Tecnologias e laboratório'],['Coleção de camisas de futebol']]
+const objects=[['Osciloscópio',10,53,100,63],['STM32',31,125,81,35],['Platinas · Specht1000',395,44,70,116],['FPGA',298,125,82,35],['Músicas favoritas',169,41,138,96],['Filmes e séries favoritos',309,40,82,77],['Passaporte',112,111,45,49],['Meus jogos favoritos',1,0,130,34],['Contato',350,0,68,31],['Contato',193,141,85,16],['Tecnologias e laboratório'],['Coleção de camisas de futebol']]
 const songs=[
  ['People = Shit','Slipknot','p3LWd5JFYbs'],
  ['Afterlife','Avenged Sevenfold','HIRNdveLnJI'],
@@ -784,7 +783,124 @@ if(idx===7)a='<div class="games covers">'+games.map((_,i)=>poster(i)).join('')+'
 if(idx===8||idx===9)a='<p><b>Guilherme Martins Specht</b><br>Firmware e sistemas embarcados · Montpellier, França</p><div class="row"><a href="mailto:gmspecht27@gmail.com">gmspecht27@gmail.com</a><a href="https://github.com/Specht1000" target="_blank" rel="noopener">GitHub · Specht1000 ↗</a><a href="https://specht1000.github.io/" target="_blank" rel="noopener">Portfólio ↗</a></div>'
 if(idx===10)a=shelfView()
 if(idx===11)a=jerseyView()
+if(idx===2)a=platView()
 body.innerHTML=(fromShelf?'<div class="row"><button onclick="labSwitch(10)">← Voltar ao laboratório</button></div>':'')+([1,3,5].includes(idx)?'<canvas class="screenbox" id="mini" width="340" height="'+(idx===5?290:160)+'"></canvas>':'')+a;refresh()}
+const PLAT=`19/07/2015|Far Cry 4
+01/01/2016|LEGO Batman 2: DC Super Heroes
+07/03/2016|Goat Simulator
+02/04/2016|Counter-Strike: Global Offensive
+04/06/2016|Battlefield Hardline
+23/07/2016|Goat Simulator
+17/09/2016|Rocket League
+20/07/2017|Until Dawn
+02/08/2017|Life is Strange
+13/10/2018|inFamous: Second Son
+03/11/2018|Marvel's Spider-Man
+27/12/2018|God of War III Remastered
+06/01/2019|God of War
+26/01/2019|Batman: The Telltale Series
+04/02/2019|South Park: The Fractured But Whole
+18/02/2019|Realm Royale
+19/02/2019|Horizon Zero Dawn
+17/03/2019|Grim Fandango
+20/10/2019|Minecraft
+21/12/2019|Naruto Shippuden: Ultimate Ninja Storm 4
+02/01/2020|Watch Dogs 2
+31/01/2020|Batman: Arkham Knight
+05/02/2020|Drowning
+07/02/2020|Tom Clancy's Rainbow Six Siege
+27/02/2020|Adam's Venture: Origins
+29/02/2020|Bully
+21/03/2020|Overwatch
+27/06/2020|Stretch
+02/08/2020|Call of Duty: WWII
+03/08/2020|Erica
+23/08/2020|Call of Duty: Modern Warfare 2 Campaign Remastered
+17/09/2020|Grand Theft Auto: San Andreas
+08/10/2020|Metal Gear Solid V: The Phantom Pain
+14/11/2020|The Last of Us Part II
+02/12/2020|Need for Speed Payback
+10/12/2020|Detroit: Become Human
+23/12/2020|Tom Clancy's The Division
+26/12/2020|Road Bustle
+26/12/2020|My Name is Mayo 2
+16/01/2021|Star Wars Jedi: Fallen Order
+22/01/2021|Uncharted 4: A Thief's End
+25/01/2021|South Park: The Stick of Truth
+01/02/2021|inFamous: First Light
+06/02/2021|Marvel's Spider-Man: Miles Morales
+11/02/2021|Subnautica
+21/03/2021|We Were Here
+08/04/2021|Castle Crashers
+21/04/2021|Grand Theft Auto V
+20/11/2021|Batman: The Enemy Within
+04/12/2021|Far Cry 4
+23/12/2021|Grand Theft Auto: Vice City
+31/12/2021|Prototype 2
+29/01/2022|Uncharted: Drake's Fortune Remastered
+05/02/2022|Uncharted 2: Among Thieves Remastered
+17/02/2022|Dragon Ball Z: Kakarot
+22/02/2022|Uncharted 3: Drake's Deception Remastered
+28/02/2022|Assassin's Creed II
+06/03/2022|Call of Duty: Modern Warfare Remastered
+07/01/2023|God of War Ragnarök
+14/01/2023|Stray
+06/02/2023|Far Cry 3: Classic Edition
+04/07/2023|Untitled Goose Game
+10/07/2023|Stranded Deep
+20/07/2023|Ghost of Tsushima
+22/07/2023|Undertale
+07/10/2023|Unpacking
+11/11/2023|Battlefield 1
+05/12/2023|Marvel's Spider-Man 2
+07/12/2023|Astro's Playroom
+15/12/2023|Ratchet & Clank: Rift Apart
+27/12/2023|Star Wars Jedi: Survivor
+08/01/2024|Game of Thrones
+16/01/2024|Celeste
+21/01/2024|Naruto: Ultimate Ninja Storm
+30/01/2024|Assassin's Creed III
+13/02/2024|L.A. Noire
+14/02/2024|Grand Theft Auto V
+31/03/2024|The Order: 1886
+03/05/2024|Dragon Ball Z: Kakarot
+05/05/2024|Hitman 3
+12/05/2024|LEGO Batman 3: Beyond Gotham
+15/05/2024|The Walking Dead
+19/05/2024|Overwatch
+24/05/2024|Days Gone
+27/05/2024|Marvel's Spider-Man: Miles Morales
+09/06/2024|Resident Evil 2
+09/06/2024|Resident Evil 2
+10/07/2024|Battlefield 4
+22/12/2024|The Last of Us Part I
+06/01/2025|Elden Ring
+13/01/2025|Resident Evil 3
+13/01/2025|Resident Evil 3
+24/01/2025|Batman: Arkham Asylum
+11/02/2025|Batman: Arkham City
+23/02/2025|Uncharted: The Lost Legacy
+21/04/2025|Marvel's Spider-Man Remastered
+09/06/2025|Astro Bot
+20/06/2025|LEGO Star Wars II: The Original Trilogy
+11/07/2025|Resident Evil 4
+11/07/2025|Resident Evil 4
+16/07/2025|Elden Ring
+18/07/2025|Donut County
+25/07/2025|Call of Duty: Modern Warfare
+06/08/2025|Elden Ring: Nightreign
+10/05/2026|God of War
+03/06/2026|God of War II
+13/07/2026|God of War: Chains of Olympus
+07/08/2026|God of War: Ghost of Sparta
+10/08/2026|God of War III
+13/08/2026|God of War: Ascension
+17/08/2026|Star Wars: The Force Unleashed
+20/08/2026|Star Wars: The Force Unleashed II
+04/09/2026|LEGO Star Wars III: The Clone Wars
+30/09/2026|Dante's Inferno`.split('\n').map((l,i)=>{const [d,n]=l.split('|');return {i:i+1,d,n}}).reverse()
+function platList(q){q=(q||'').toLowerCase();const $l=document.getElementById('pll');if($l)$l.innerHTML=PLAT.filter(x=>!q||x.n.toLowerCase().includes(q)).map(x=>'<li><i>'+x.i+'</i><time>'+x.d+'</time><span>'+x.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></li>').join('')||'<li><span>Nenhuma platina encontrada.</span></li>'}
+function platView(){setTimeout(()=>platList(''));return '<p><b>'+PLAT.length+' platinas</b> · PSN Specht1000 · de '+PLAT[PLAT.length-1].d.slice(-4)+' a '+PLAT[0].d.slice(-4)+'</p><input id="plq" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo" oninput="platList(this.value)"><ol id="pll"></ol><div class="row"><a href="https://yourgamerprofile.com/Specht1000" target="_blank" rel="noopener noreferrer">Ver perfil no YGP ↗</a></div>'}
 function channel(n){state.channel=n;document.querySelectorAll('section .case').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));refresh()}
 const trips=[
 ['Brasil','BR',64,95,'Porto Alegre · Santa Catarina (estado) · São Paulo'],
