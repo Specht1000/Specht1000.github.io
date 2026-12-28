@@ -411,9 +411,11 @@ gl.attachShader(prog,shader(gl.VERTEX_SHADER,vsrc));gl.attachShader(prog,shader(
 if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
 gl.useProgram(prog)
 let atlas=document.createElement('canvas');atlas.width=atlas.height=2048;artwork(atlas.getContext('2d'));build()
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW)
+const mainBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mainBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW)
+function bindMain(){gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,mainBuf)
 for(let [n,k,m] of [['p',3,0],['n',3,3],['col',3,6],['uv',2,9],['mode',1,11]]){
-let j=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,k,gl.FLOAT,false,48,4*m)}
+let j=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,k,gl.FLOAT,false,48,4*m)}}
+bindMain()
 let loc={};for(let k of ['eye','forward','up','right','lens','time','night','topView'])loc[k]=gl.getUniformLocation(prog,k)
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.enable(gl.DEPTH_TEST)
@@ -510,20 +512,30 @@ joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))steer(e)}
 joy.onlostpointercapture=()=>{stick=[0,0];nub.style.transform=''}
 function walkable(x,z){
 return x>-.915&&x<1.484&&z>.996&&z<3.51&&!(x>.307&&z<2.397)&&!(x> .819&&z>3.432)&&!(x<-.296&&z>2.941)&&hypot(x+.395,z-1.285)>.476}
-// Simba anda no chão do quarto: o iframe transparente é posicionado pela projeção do ponto no piso
-let lastCam=null
-const dog={x:-.85,z:1.7,dir:1,mode:'parado',until:0,mir:1,frame:null,ready:false},DOGZ=[1.25,2.25]
+// Simba: o iframe (invisível) desenha o cão; o canvas dele vira textura de um quadro no piso, com teste de profundidade do quarto
+const dog={x:-.85,z:1.7,dir:1,mode:'parado',until:0,mir:1,frame:null,cv:null,ready:false,t:0},DOGZ=[1.25,2.25]
 function dogAct(m){dog.mode=m;dog.frame.contentWindow.postMessage({simba:m},'*')}
-{const f=document.createElement('iframe');f.src='Simba.html?mascote';f.title='Simba';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:200px;height:200px;border:0;background:transparent;pointer-events:none;transform-origin:0 0;display:none';document.body.insertBefore(f,document.querySelector('footer')||null);dog.frame=f;f.addEventListener('load',()=>{dog.ready=true;dogAct('parado')})}
+{const f=document.createElement('iframe');f.src='Simba.html?mascote';f.title='Simba';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:256px;height:256px;border:0;opacity:0;pointer-events:none';document.body.insertBefore(f,document.querySelector('footer')||null);dog.frame=f;f.addEventListener('load',()=>{dog.cv=f.contentDocument.querySelector('canvas');dog.ready=!!dog.cv;if(dog.ready)dogAct('parado')})}
+const dp=gl.createProgram();{const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o};gl.attachShader(dp,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 uv;uniform vec3 eye,forward,up,right;uniform vec2 lens;varying vec2 U;void main(){vec3 q=p-eye;float d=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,d*1.0015-.05004,d);U=uv;}'));gl.attachShader(dp,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D tex;uniform float dim;varying vec2 U;void main(){vec4 c=texture2D(tex,U);if(c.a<.03)discard;gl_FragColor=vec4(c.rgb*dim,c.a);}'));gl.bindAttribLocation(dp,0,'p');gl.bindAttribLocation(dp,1,'uv');gl.linkProgram(dp)}
+const dogBuf=gl.createBuffer(),dogTex=gl.createTexture()
 function dogTick(ms,dt){
-if(!dog.ready||!lastCam)return
+if(!dog.ready)return
 if(ms>dog.until){const n={andar:'sentar',sentar:'deitar',deitar:'andar',parado:'andar'}[dog.mode];dogAct(n);dog.until=ms+{andar:7000,sentar:5000,deitar:11000}[n];if(n==='andar'&&Math.random()<.5)dog.dir*=-1}
-if(dog.mode==='andar'){dog.z+=dog.dir*.22*dt;if(dog.z>DOGZ[1]){dog.z=DOGZ[1];dog.dir=-1}if(dog.z<DOGZ[0]){dog.z=DOGZ[0];dog.dir=1}}
-const c=lastCam,q=[dog.x-c.eye[0],-c.eye[1],dog.z-c.eye[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],d=dot(q,c.forward),f=dog.frame
-if(view===5||d<.35){f.style.display='none';return}
-const W=innerWidth,H=innerHeight,sx=(dot(q,c.right)*c.lens[0]/d*.5+.5)*W,sy=(.5-dot(q,c.up)*c.lens[1]/d*.5)*H,sz=.55*c.lens[1]/d*H/2
+if(dog.mode==='andar'){dog.z+=dog.dir*.22*dt;if(dog.z>DOGZ[1]){dog.z=DOGZ[1];dog.dir=-1}if(dog.z<DOGZ[0]){dog.z=DOGZ[0];dog.dir=1}}}
+function dogDraw(c){
+if(!dog.ready||view===5)return
 const sc=c.right[2]*dog.dir;if(dog.mode==='andar'&&abs(sc)>.15)dog.mir=sc>0?1:-1
-f.style.display='block';f.style.transform='translate('+(sx-sz/2)+'px,'+(sy-sz*.93)+'px) scale('+(sz/200*dog.mir)+','+(sz/200)+')';f.style.transformOrigin=dog.mir>0?'0 0':'100% 0'}
+const rl=Math.hypot(c.right[0],c.right[2])||1,rx=c.right[0]/rl*.275,rz=c.right[2]/rl*.275,y0=-.07*.55,y1=.93*.55,u0=dog.mir>0?0:1,u1=1-u0
+const B=[dog.x,dog.z],V=[[-1,y0,u0,1],[1,y0,u1,1],[1,y1,u1,0],[-1,y0,u0,1],[1,y1,u1,0],[-1,y1,u0,0]].flatMap(([k,y,u,v])=>[B[0]+k*rx,y,B[1]+k*rz,u,v])
+gl.useProgram(dp);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dogTex)
+try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dog.cv)}catch(e){gl.activeTexture(gl.TEXTURE0);bindMain();return}
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+gl.bindBuffer(gl.ARRAY_BUFFER,dogBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW)
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12)
+for(const k of ['eye','forward','up','right'])gl.uniform3fv(gl.getUniformLocation(dp,k),c[k]);gl.uniform2fv(gl.getUniformLocation(dp,'lens'),c.lens);gl.uniform1i(gl.getUniformLocation(dp,'tex'),1);gl.uniform1f(gl.getUniformLocation(dp,'dim'),1-.45*night)
+gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND)
+gl.activeTexture(gl.TEXTURE0);bindMain()}
+let dogT=0
 function draw(ms){
 let dt=min(.05,(ms-last)/1000);last=ms
 let held=k=>keys[k]?1:0,dx=held('d')-held('a')+stick[0],dz=held('w')-held('s')+held('arrowup')-held('arrowdown')+stick[1],turn=held('arrowright')-held('arrowleft')
@@ -536,16 +548,17 @@ if(walkable(x,pose[2]))pose[0]=x
 if(walkable(pose[0],z))pose[2]=z
 if(dx||dz)pose[1]+=(1.61-pose[1])*dt*5
 }dirty=true}
+if(dog.ready&&ms-dogT>55){dirty=true;dogT=ms}
 if(abs(night-dark)>.001){night+=(dark-night)*dt*7;dirty=true}
 if(dirty||ms-previous>120){
 previous=ms;dirty=false
 let aspect=canvas.width/canvas.height,pp=pose.slice()
 if(aspect<1.55){if(view===5)pp[1]=max(pp[1],2.3+4.4/aspect);else pp[5]=min(99,pp[5]+(1.55-aspect)*26)}
-let cam=camera(...pp,aspect);locate(cam);lastCam=cam
+let cam=camera(...pp,aspect);locate(cam)
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 for(let k in cam)if(k==='lens')gl.uniform2fv(loc[k],cam[k]);else gl.uniform3fv(loc[k],cam[k])
 gl.uniform1f(loc.time,ms/1000);gl.uniform1f(loc.night,night);gl.uniform1f(loc.topView,view===5?1:0)
-gl.drawArrays(gl.TRIANGLES,0,a.length/12)}
+gl.drawArrays(gl.TRIANGLES,0,a.length/12);dogDraw(cam)}
 dogTick(ms,dt);requestAnimationFrame(draw)}
 function resize(){let s=min(devicePixelRatio,1.8,sqrt(2400000/(innerWidth*innerHeight)));canvas.width=roundSize(innerWidth*s);canvas.height=roundSize(innerHeight*s);gl.viewport(0,0,canvas.width,canvas.height);dirty=true}
 function roundSize(n){return max(1,Math.round(n))}
