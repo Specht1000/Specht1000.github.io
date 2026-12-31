@@ -26,16 +26,17 @@ paragraphs = [
 languages = [
   ["flag-br", "Portuguese", "native"],
   ["flag-gb", "English", "C1, TOEIC"],
-  ["flag-fr", "French", "B2, FLE-UM"],
+  ["flag-fr", "French", "B2, FLE-UM; DELF B1"],
 ]
 
 # ---- Tecnologias: "grupo" = [itens] ----
 [skills]
 "Programming" = ["C", "C++", "Python", "C#", "MATLAB", "CUDA"]
 "Embedded systems" = ["STM32", "ESP32", "Raspberry Pi", "FreeRTOS", "TouchGFX", "Qt"]
+"Artificial intelligence" = ["Edge AI", "Machine Learning", "Computer Vision", "Deep Learning", "CNN"]
 "Protocols" = ["UART", "SPI", "I2C", "CAN", "Modbus", "MQTT"]
-"Hardware & digital design" = ["VHDL", "FPGA", "RISC-V", "Vivado", "KiCad", "Virtuoso"]
-"Tools" = ["Linux", "Git", "GitHub", "Docker"]
+"Hardware & digital design" = ["VHDL", "FPGA", "RISC-V", "Vivado", "KiCad", "Altium", "Virtuoso"]
+"Tools" = ["Linux", "Git", "GitHub", "Docker", "Microsoft Office"]
 
 # Ícone de cada tecnologia: arquivo em img/ (.svg pode ficar de fora). Sem ícone aqui, aparece só o nome.
 [icons]
