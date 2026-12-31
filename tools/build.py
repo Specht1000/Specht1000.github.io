@@ -127,6 +127,7 @@ def timeline():
 
 import hashlib
 ROOM_V = hashlib.md5(open('bancada/index.html', 'rb').read()).hexdigest()[:8]  # muda a URL do quarto quando ele muda (evita cache antigo)
+CSS_V = hashlib.md5(open("style.css", "rb").read()).hexdigest()[:8]  # idem para o CSS
 
 
 def certs():
@@ -205,7 +206,7 @@ def render(lang):
 <meta property="og:image:alt" content="{e(t("Guilherme Martins Specht, embedded software and firmware engineer"))}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={CSS_V}">
 </head>
 <body>
 <header class="top">
