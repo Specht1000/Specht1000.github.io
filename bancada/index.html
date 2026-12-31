@@ -19,6 +19,7 @@
 
 .deck{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;margin-top:22px}.deck iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:none;border-radius:10px;background:#090914}.deck p,.deck a{font-size:13px}.deck a{padding:5px}.queue{display:flex;flex-direction:column;gap:7px}.queue small{margin-bottom:5px}.queue button{display:grid;grid-template-columns:30px 1fr 16px;text-align:left;align-items:center;font-size:15px}.queue em{display:block;font:13px system-ui;opacity:.85}.queue span:first-child{font:13px monospace}@media(max-width:800px){.deck{grid-template-columns:1fr;gap:6px}}
 .stamps .flag{height:20px;width:30px;flex-shrink:0}.deck iframe.audio{min-height:0;height:152px;aspect-ratio:auto}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:22px}.case{display:flex;align-items:center;gap:14px;background:#211e37;border:1px solid #494263;padding:10px;border-radius:8px}.case b{color:#100f23;display:grid;place-items:center;min-width:50px;height:60px;border-top:7px solid #3888e6;font:bold 16px monospace;border-radius:3px}.case span{font-weight:600}.row a{max-width:100%;overflow-wrap:anywhere}#lab button{touch-action:manipulation}button.case{text-align:left;color:#fff}button.case[aria-pressed=true],button.case:hover{background:#203642;border-color:#7eeedc}.case em{display:block;color:#b9c9dd;font:13px system-ui;margin-top:3px}.games.covers{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.gamecard{flex-direction:column;align-items:stretch;gap:12px;padding:12px}.jacket{width:100%;aspect-ratio:3/4;position:relative;background:#100f23;border-radius:5px;overflow:hidden}.jacket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.jacket img+img{opacity:0;background:#100f23;transition:opacity .2s}.gamecard span{font-size:clamp(14px,1.3vw,18px);line-height:1.28;padding-bottom:4px}@media(max-width:700px){.games.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gamecard{padding:7px;gap:8px}}#spots{position:fixed;inset:0;pointer-events:none}
+#wx{position:fixed;left:3vw;top:78px;z-index:2;display:grid;gap:3px;padding:12px 16px;border-radius:12px;background:#120f1de6;border:1px solid #ffffff26;font:14px system-ui;pointer-events:none;max-width:min(300px,80vw)}#wx .t{font-size:34px;font-weight:700;line-height:1.1}#wx i{font-style:normal;color:#cfc8e0;font-size:12px}
 #spots button{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;line-height:20px;border:1.5px solid #fff4d9;color:white;font:600 17px system-ui;border-radius:50%;background:#160f15bc;box-shadow:0 0 0 4px #ffcc9040,0 2px 6px #0006;pointer-events:auto}
 #spots button:hover,#spots button:focus-visible{background:#ffbb89;color:black}
 #spots button:hover:after,#spots button:focus-visible:after,#tip{content:attr(data-title);position:absolute;left:34px;top:-3px;background:#120f1df5;font:600 13px system-ui;color:#fff4ea;white-space:nowrap;border-radius:8px;padding:7px 10px;pointer-events:none;z-index:3}
@@ -87,7 +88,7 @@
 <div id="joy"><span id="nub"></span></div>
 <footer><small>Clique nos objetos ou em + &nbsp; · &nbsp; W A S D para andar &nbsp; · &nbsp; Arraste para olhar</small><nav><button>Geral</button><button>Mesa</button><button>Estante</button><button>Cama</button><button>TV</button><button>De cima</button><button>Prateleiras</button></nav></footer>
 <dialog><button id="close">Fechar</button><h2>Como explorar</h2><p>Modelo baseado na panorâmica, com dimensões estimadas de 3,40 × 4,00 m e pé-direito de 2,80 m.</p><p>Clique nos sinais de + ou nos objetos. O monitor abre músicas, a TV mostra os filmes e o PS3 e o PS5 levam ao YGP. Use Esc para voltar.</p><p>Arraste a imagem para olhar ao redor. Use W A S D para andar e Shift para acelerar. As setas também movimentam a câmera. A roda do mouse ajusta o zoom.</p><p>No celular, ande com o controle circular e arraste a cena com outro dedo. Para ver o quarto inteiro, gire o celular na horizontal.</p><p>Escolha uma vista pelos botões ou pelas teclas de 1 a 6. Na vista de cima, arraste para deslocar o mapa. R volta ao início e N alterna a iluminação.</p></dialog>
-<div id="spots"></div><div hidden id="tip"></div>
+<div id="wx" hidden></div><div id="spots"></div><div hidden id="tip"></div>
 <dialog id="info" aria-labelledby="heading"><article><div class="topbar"><h2 id="heading"></h2><button id="leave" aria-label="Fechar">✕</button></div><section></section></article></dialog>
 <div id="loading">Carregando o quarto 3D…</div>
 <script>
@@ -95,9 +96,9 @@
 const {sin,cos,PI,abs,sqrt,hypot,min,max,floor,atan2,pow}=Math
 const black='12131b',iron='30303b',ivory='e1dcd5',oak='9c6749',wall='354050',red='d62336',glow='ffad62'
 const vsrc=`attribute vec3 p,n,col;attribute vec2 uv;attribute float mode;
-uniform vec3 eye,right,up,forward;uniform vec2 lens;
+uniform vec3 eye,right,up,forward;uniform vec2 lens;uniform float blind;
 varying vec3 P,N,C;varying vec2 U;varying float M;
-void main(){vec3 q=p-eye;float d=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,d*1.0015-.05004,d);P=p;N=n;C=col;U=uv;M=mode;}`
+void main(){vec3 pp=p;if(mode>8.5)pp.y=2.27+(p.y-2.27)*(1.-.9*blind);vec3 q=pp-eye;float d=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,d*1.0015-.05004,d);P=pp;N=n;C=col;U=uv;M=mode;}`
 const fsrc=`precision highp float;varying vec3 P,N,C;varying vec2 U;varying float M;
 uniform vec3 eye;uniform sampler2D tex;uniform float time,night,topView;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -191,7 +192,7 @@ box(0,2.85,2,3.4,.1,4,'fcfcfc')
 let white='fffdf6',alum='a7a5a1'
 box(-.23,1.65,.047,1.33,1.37,.09,white)
 face(-.23,1.65,.095,1.22,1.25,[2,2,2044,896],6)
-for(let j=0;j<25;j++)box(-.23,2.25-j*.048,.105,1.21,.042,.021,j%2?'dddcc9':'d1d1c1')
+for(let j=0;j<25;j++)box(-.23,2.25-j*.048,.105,1.21,.042,.021,j%2?'dddcc9':'d1d1c1',9)
 for(let x of [-.85,-.23,.39])box(x,1.65,.126,.041,1.26,.051,white)
 box(-.23,2.39,.103,1.42,.25,.19,white)
 box(-.23,1,.1,1.4,.053,.22,white)
@@ -416,11 +417,40 @@ function bindMain(){gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,mainBuf)
 for(let [n,k,m] of [['p',3,0],['n',3,3],['col',3,6],['uv',2,9],['mode',1,11]]){
 let j=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,k,gl.FLOAT,false,48,4*m)}}
 bindMain()
-let loc={};for(let k of ['eye','forward','up','right','lens','time','night','topView'])loc[k]=gl.getUniformLocation(prog,k)
-gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D)
+let loc={};for(let k of ['eye','forward','up','right','lens','time','night','topView','blind'])loc[k]=gl.getUniformLocation(prog,k)
+const mainTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,mainTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.enable(gl.DEPTH_TEST)
 gl.clearColor(.044,.045,.066,1)
 let pose=poses[0].slice(),view=0,keys={},dark=0,night=0,last=0,drag=null,stick=[0,0],dirty=true,previous=-1
+
+// Janela: persiana que sobe e vista com o clima real de Porto Alegre (Open-Meteo, sem chave)
+const blinds={v:0,t:0},WX={d:null,t:0,fail:0}
+function wxText(k){return {0:'Céu limpo',1:'Quase sem nuvens',2:'Parcialmente nublado',3:'Nublado',45:'Neblina',48:'Neblina com geada',51:'Garoa fraca',53:'Garoa',55:'Garoa forte',56:'Garoa congelante',57:'Garoa congelante',61:'Chuva fraca',63:'Chuva',65:'Chuva forte',66:'Chuva congelante',67:'Chuva congelante',71:'Neve fraca',73:'Neve',75:'Neve forte',77:'Grãos de neve',80:'Pancadas de chuva fracas',81:'Pancadas de chuva',82:'Pancadas de chuva fortes',85:'Pancadas de neve',86:'Pancadas de neve',95:'Trovoadas',96:'Trovoadas com granizo',99:'Trovoadas com granizo'}[k]||'Tempo variável'}
+function weatherArt(c,w){
+let sd=7;const R=()=>(sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296
+const r=(x,y,a,b,k)=>{c.fillStyle=k;c.fillRect(x,y,a,b)},dot=(x,y,q,k)=>{c.beginPath();c.arc(x,y,q,0,7);c.fillStyle=k;c.fill()}
+const code=w.code,day=!!w.day,cl=w.cloud/100,storm=code>=95,snow=(code>=71&&code<=77)||code===85||code===86,rain=(code>=51&&code<=67)||(code>=80&&code<=82)||storm,fog=code===45||code===48,grey=rain||cl>.7
+const top=day?(grey?['#6d7f93','#8c9bab','#aab5bf','#c0c8cd']:['#2f6fc4','#5b9be0','#8fc0ee','#c3def3']):(grey?['#0b0f1b','#151b2a','#222939','#2e3646']:['#040918','#0a1430','#142450','#27386e'])
+let g=c.createLinearGradient(0,0,0,900);top.forEach((k,i)=>g.addColorStop(i/3,k));r(0,0,2048,900,g)
+if(!day&&cl<.6)for(let i=0;i<170;i++)r(R()*2048,R()*430,2,2,'#dfe6ff')
+if(cl<.85&&!rain){let gl2=c.createRadialGradient(1390,290,0,1390,290,300);gl2.addColorStop(0,day?'#fff6b8aa':'#c8d4ff55');gl2.addColorStop(1,'#ffffff00');r(1090,0,600,600,gl2)
+if(day)dot(1390,290,84,'#fff6b8');else{dot(1390,290,62,'#eef0ff');dot(1418,276,56,top[1])}}
+const cc=day?(grey?'#8b97a4':'#ffffff'):(grey?'#2a3140':'#46526d')
+for(let i=0,n=Math.round(cl*16)+(rain?5:0);i<n;i++){let x=R()*2048,y=40+R()*380,sc=.7+R()*1.1;for(let j=0;j<5;j++)dot(x+(j-2)*46*sc,y+Math.sin(j*1.7)*18*sc,(44+R()*28)*sc,cc);r(x-100*sc,y+14*sc,200*sc,34*sc,cc)}
+for(let j=0;j<3;j++)for(let x=0;x<2048;){let w2=36+Math.floor(R()*78),y=440+j*124+R()*185,k=(day?(grey?['#7d8c9b','#566676','#394654']:['#8aa0b6','#60778f','#3c4f66']):['#503f65','#222840','#111522'])[j];r(x,y,w2,900-y,k);r(x+w2*.23,y-13,w2*.45,14,k);if(R()<.4)r(x+w2*.4,y-70,4,70,k);if(!day)for(let i=x+8;i<x+w2-9;i+=14)for(let l=y+14;l<899;l+=18)if(R()<.36)r(i,l,7,9,'#ffcd82');x+=w2+4}
+if(fog)r(0,260,2048,640,'rgba(215,222,228,.6)')
+if(rain){c.strokeStyle=day?'rgba(205,225,245,.65)':'rgba(170,195,235,.6)';c.lineWidth=3;c.beginPath();for(let i=0,n=code===51||code===61||code===80?420:900;i<n;i++){let x=R()*2100,y=R()*900;c.moveTo(x,y);c.lineTo(x-16,y+58)}c.stroke()}
+if(snow)for(let i=0;i<260;i++)dot(R()*2048,R()*900,3+R()*4,'#fff')
+if(storm){c.strokeStyle='#fffbd0';c.lineWidth=9;c.beginPath();c.moveTo(1000,0);c.lineTo(950,210);c.lineTo(1010,230);c.lineTo(930,480);c.stroke()}}
+function wxHud(){const e=$('#wx');if(!blinds.t){e.hidden=true;return}e.hidden=false;const d=WX.d
+e.innerHTML=d?`<b>Porto Alegre agora</b><span class="t">${d.temp}°C</span><span>${d.txt}</span><i>Sensação ${d.feel}° · Umidade ${d.hum}% · Vento ${d.wind} km/h</i><i>Hoje ${d.min}° a ${d.max}° · chuva ${d.pop}%</i>`:'<b>Porto Alegre</b><i>'+(WX.fail?'Não consegui buscar o clima agora.':'Buscando o clima…')+'</i>'}
+function wxLoad(){WX.t=Date.now();WX.fail=0
+fetch('https://api.open-meteo.com/v1/forecast?latitude=-30.0346&longitude=-51.2177&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=1').then(r=>r.ok?r.json():Promise.reject()).then(j=>{const c=j.current,y=j.daily
+WX.d={temp:Math.round(c.temperature_2m),feel:Math.round(c.apparent_temperature),hum:c.relative_humidity_2m,wind:Math.round(c.wind_speed_10m),txt:wxText(c.weather_code),min:Math.round(y.temperature_2m_min[0]),max:Math.round(y.temperature_2m_max[0]),pop:y.precipitation_probability_max[0]}
+weatherArt(atlas.getContext('2d'),{code:c.weather_code,day:c.is_day,cloud:c.cloud_cover})
+gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mainTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D)
+dirty=true;wxHud()}).catch(()=>{WX.fail=1;wxHud()})}
+function toggleBlinds(){blinds.t=1-blinds.t;if(blinds.t&&Date.now()-WX.t>9e5)wxLoad();wxHud();dirty=true}
 let buttons=[...document.querySelectorAll('nav button')]
 function select(i){pose=poses[i].slice();view=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));dirty=true}
 buttons.forEach((b,j)=>b.onclick=()=>select(j))
@@ -441,7 +471,7 @@ const targets=[
 [10,'Tecnologias e laboratório',-1.56,1.54,1.05,.14,.1,.22],
 [4,'Músicas',.43,.989,.30,.205,.36,.225],
 [4,'Músicas',1.77,.989,.30,.205,.36,.225],
-[9,'Iluminação',-.23,1.65,.095,1.22,1.25,.126],
+[9,'Persiana e clima · Porto Alegre',-.23,1.65,.095,1.22,1.25,.126],
 [12,'Notebook · Terminal e IA',LAPX,LAPY+.09,LAPZ,.26,.22,.38],
 [13,'Multímetro',-1.56,2.0,.5,.06,.2,.11],
 [14,'Analisador lógico',-1.56,1.935,1.1,.1,.05,.12],
@@ -456,7 +486,7 @@ if([8,9].includes(j))return null
 let b=document.createElement('button');b.setAttribute('aria-label',label);b.dataset.title=label;b.innerHTML='+';b.onclick=()=>inspect(id);markers.append(b);return b})
 function inspect(id){
 keys={};stick=[0,0];drag=press=null;tip.hidden=true
-if(id===9)return toggle()
+if(id===9)return toggleBlinds()
 window.roomPanel(id)
 }
 function product(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
@@ -513,19 +543,18 @@ joy.onlostpointercapture=()=>{stick=[0,0];nub.style.transform=''}
 function walkable(x,z){
 return x>-.915&&x<1.484&&z>.996&&z<3.51&&!(x>.307&&z<2.397)&&!(x> .819&&z>3.432)&&!(x<-.296&&z>2.941)&&hypot(x+.395,z-1.285)>.476}
 // Simba: o iframe (invisível) desenha o cão; o canvas dele vira textura de um quadro no piso, com teste de profundidade do quarto
-const dog={x:-.85,z:1.7,dir:1,mode:'parado',until:0,mir:1,frame:null,cv:null,ready:false,t:0},DOGZ=[1.25,2.25]
+const dog={x:.78,z:.95,dir:1,mode:'parado',until:0,mir:1,frame:null,cv:null,ready:false,t:0},DOGZ=[1.25,2.25],DOGY=.6
 function dogAct(m){dog.mode=m;dog.frame.contentWindow.postMessage({simba:m},'*')}
-{const f=document.createElement('iframe');f.src='Simba.html?mascote';f.title='Simba';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:256px;height:256px;border:0;opacity:0;pointer-events:none';document.body.insertBefore(f,document.querySelector('footer')||null);dog.frame=f;f.addEventListener('load',()=>{dog.cv=f.contentDocument.querySelector('canvas');dog.ready=!!dog.cv;if(dog.ready)dogAct('parado')})}
+{const f=document.createElement('iframe');f.src='Simba.html?mascote';f.title='Simba';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:256px;height:256px;border:0;opacity:0;pointer-events:none';document.body.insertBefore(f,document.querySelector('footer')||null);dog.frame=f;f.addEventListener('load',()=>{dog.cv=f.contentDocument.querySelector('canvas');dog.ready=!!dog.cv;if(dog.ready){dogAct('deitar');dog.until=1e15}})}
 const dp=gl.createProgram();{const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o};gl.attachShader(dp,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 uv;uniform vec3 eye,forward,up,right;uniform vec2 lens;varying vec2 U;void main(){vec3 q=p-eye;float d=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,d*1.0015-.05004,d);U=uv;}'));gl.attachShader(dp,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D tex;uniform float dim;varying vec2 U;void main(){vec4 c=texture2D(tex,U);if(c.a<.03)discard;gl_FragColor=vec4(c.rgb*dim,c.a);}'));gl.bindAttribLocation(dp,0,'p');gl.bindAttribLocation(dp,1,'uv');gl.linkProgram(dp)}
 const dogBuf=gl.createBuffer(),dogTex=gl.createTexture()
 function dogTick(ms,dt){
 if(!dog.ready)return
-if(ms>dog.until){const n={andar:'sentar',sentar:'deitar',deitar:'andar',parado:'andar',carinho:'andar'}[dog.mode];dogAct(n);dog.until=ms+{andar:7000,sentar:5000,deitar:11000}[n];if(n==='andar'&&Math.random()<.5)dog.dir*=-1}
-if(dog.mode==='andar'){dog.z+=dog.dir*.22*dt;if(dog.z>DOGZ[1]){dog.z=DOGZ[1];dog.dir=-1}if(dog.z<DOGZ[0]){dog.z=DOGZ[0];dog.dir=1}}}
+if(ms>dog.until&&dog.mode!=='deitar'){dogAct('deitar');dog.until=1e15}}
 function dogDraw(c){
 if(!dog.ready||view===5)return
 const sc=c.right[2]*dog.dir;if(dog.mode==='andar'&&abs(sc)>.15)dog.mir=sc>0?1:-1
-const rl=Math.hypot(c.right[0],c.right[2])||1,rx=c.right[0]/rl*.275,rz=c.right[2]/rl*.275,y0=-.07*.55,y1=.93*.55,u0=dog.mir>0?0:1,u1=1-u0
+const rl=Math.hypot(c.right[0],c.right[2])||1,rx=c.right[0]/rl*.275,rz=c.right[2]/rl*.275,y0=DOGY-.07*.55,y1=DOGY+.93*.55,u0=dog.mir>0?0:1,u1=1-u0
 const B=[dog.x,dog.z],V=[[-1,y0,u0,1],[1,y0,u1,1],[1,y1,u1,0],[-1,y0,u0,1],[1,y1,u1,0],[-1,y1,u0,0]].flatMap(([k,y,u,v])=>[B[0]+k*rx,y,B[1]+k*rz,u,v])
 gl.useProgram(dp);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dogTex)
 try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dog.cv)}catch(e){gl.activeTexture(gl.TEXTURE0);bindMain();return}
@@ -536,7 +565,7 @@ for(const k of ['eye','forward','up','right'])gl.uniform3fv(gl.getUniformLocatio
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND)
 gl.activeTexture(gl.TEXTURE0);bindMain()}
 let dogT=0
-window.wakeSimba=()=>{if(!dog.ready)return false;dogAct('carinho');dog.until=performance.now()+3800;dog.z=1.6;return true}
+window.wakeSimba=()=>{if(!dog.ready)return false;dogAct('carinho');dog.until=performance.now()+3800;return true}
 function draw(ms){
 let dt=min(.05,(ms-last)/1000);last=ms
 let held=k=>keys[k]?1:0,dx=held('d')-held('a')+stick[0],dz=held('w')-held('s')+held('arrowup')-held('arrowdown')+stick[1],turn=held('arrowright')-held('arrowleft')
@@ -550,6 +579,7 @@ if(walkable(pose[0],z))pose[2]=z
 if(dx||dz)pose[1]+=(1.61-pose[1])*dt*5
 }dirty=true}
 if(dog.ready&&ms-dogT>55){dirty=true;dogT=ms}
+if(blinds.v!==blinds.t){blinds.v+=(blinds.t-blinds.v)*min(1,dt*4);if(abs(blinds.v-blinds.t)<.004)blinds.v=blinds.t;dirty=true}
 if(abs(night-dark)>.001){night+=(dark-night)*dt*7;dirty=true}
 if(dirty||ms-previous>120){
 previous=ms;dirty=false
@@ -558,12 +588,12 @@ if(aspect<1.55){if(view===5)pp[1]=max(pp[1],2.3+4.4/aspect);else pp[5]=min(99,pp
 let cam=camera(...pp,aspect);locate(cam)
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 for(let k in cam)if(k==='lens')gl.uniform2fv(loc[k],cam[k]);else gl.uniform3fv(loc[k],cam[k])
-gl.uniform1f(loc.time,ms/1000);gl.uniform1f(loc.night,night);gl.uniform1f(loc.topView,view===5?1:0)
+gl.uniform1f(loc.time,ms/1000);gl.uniform1f(loc.night,night);gl.uniform1f(loc.topView,view===5?1:0);gl.uniform1f(loc.blind,blinds.v)
 gl.drawArrays(gl.TRIANGLES,0,a.length/12);dogDraw(cam)}
 dogTick(ms,dt);requestAnimationFrame(draw)}
 function resize(){let s=min(devicePixelRatio,1.8,sqrt(2400000/(innerWidth*innerHeight)));canvas.width=roundSize(innerWidth*s);canvas.height=roundSize(innerHeight*s);gl.viewport(0,0,canvas.width,canvas.height);dirty=true}
 function roundSize(n){return max(1,Math.round(n))}
-addEventListener('resize',resize);resize();select(0);draw(0);$('#loading').hidden=true
+addEventListener('resize',resize);resize();select(0);draw(0);wxLoad();$('#loading').hidden=true
 }catch(err){document.getElementById('loading').textContent='O quarto precisa de WebGL. Abra o arquivo no Chrome, Edge ou Firefox com aceleração gráfica ativada. '+err.message;console.error(err)}
 })();</script><script>
 
